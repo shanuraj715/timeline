@@ -1,0 +1,13 @@
+node_modules
+.next
+storage/originals
+storage/thumbnails
+storage/previews
+.env
+.env.local
+.git
+.gitignore
+*.log
+_test-*
+_debug-*
+_verify-*

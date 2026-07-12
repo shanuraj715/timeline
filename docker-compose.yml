@@ -1,0 +1,30 @@
+services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      # env_file values (a dev-oriented .env) would otherwise override the
+      # Dockerfile's own ENV NODE_ENV=production, so pin it explicitly here.
+      NODE_ENV: production
+      STORAGE_LOCAL_PATH: /app/storage
+    volumes:
+      - media_storage:/app/storage
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["node", "scripts/worker.js"]
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      STORAGE_LOCAL_PATH: /app/storage
+    volumes:
+      - media_storage:/app/storage
+    restart: unless-stopped
+
+volumes:
+  media_storage:

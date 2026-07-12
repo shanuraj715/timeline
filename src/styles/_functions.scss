@@ -1,0 +1,40 @@
+@use "sass:map";
+@use "sass:math";
+@use "variables" as vars;
+
+@function bp($name) {
+  @if not map.has-key(vars.$breakpoints, $name) {
+    @error "Unknown breakpoint `#{$name}`. Available: #{map.keys(vars.$breakpoints)}";
+  }
+  @return map.get(vars.$breakpoints, $name);
+}
+
+@function z($name) {
+  @if not map.has-key(vars.$z-index, $name) {
+    @error "Unknown z-index layer `#{$name}`. Available: #{map.keys(vars.$z-index)}";
+  }
+  @return map.get(vars.$z-index, $name);
+}
+
+@function duration($name) {
+  @if not map.has-key(vars.$duration, $name) {
+    @error "Unknown duration `#{$name}`. Available: #{map.keys(vars.$duration)}";
+  }
+  @return map.get(vars.$duration, $name);
+}
+
+// Accepts either a unitless number or a px value — rem(16) and rem(16px)
+// are equivalent — since Sass division silently produces bogus units
+// (e.g. `calc(20rem / 1px)`) if a unitless number sneaks past a bare
+// `math.div($px, 16px)`.
+@function rem($px) {
+  $value: $px;
+
+  @if math.is-unitless($value) {
+    $value: $value * 1px;
+  } @else if math.unit($value) != "px" {
+    @error "rem() expects a unitless number or a px value, got `#{$px}`.";
+  }
+
+  @return math.div($value, 16px) * 1rem;
+}

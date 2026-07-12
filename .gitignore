@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+build/
+
+# env
+.env
+.env.local
+.env.*.local
+
+# storage (local media root — never commit family media)
+storage/originals/
+storage/thumbnails/
+!storage/.gitkeep
+
+# logs
+*.log
+npm-debug.log*
+
+# os
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# local dev-only scratch files (not part of the app)
+_devmongo.mjs
+_gen-test-image.mjs
+_test-photo*.jpg
+_test-video.mp4
+_debug-*.mjs
+_verify-*.mjs
+
+# Claude Code tool state
+.claude/

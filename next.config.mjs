@@ -1,0 +1,65 @@
+import path from "node:path";
+
+// script-src allows 'unsafe-inline' because a fully nonce-based CSP needs
+// per-request nonce wiring through middleware into Next's own script tags,
+// which risks silently breaking hydration app-wide if misconfigured. React
+// escapes all rendered content by default and the app never uses
+// dangerouslySetInnerHTML, so this CSP is defense-in-depth on top of an
+// already-safe rendering path, not the only thing preventing XSS. A
+// nonce-based strict-dynamic policy is documented as a future improvement.
+//
+// 'unsafe-eval' is added in development only — Next's dev-mode React
+// Refresh / eval-based source maps require it; the production build does not.
+const isDev = process.env.NODE_ENV !== "production";
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data:",
+  "media-src 'self' blob:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+/** @type {import('next').NextConfig} */
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(self)",
+  },
+  {
+    key: "Strict-Transport-Security",
+    value: "max-age=63072000; includeSubDomains; preload",
+  },
+  { key: "Content-Security-Policy", value: CSP },
+];
+
+const nextConfig = {
+  reactStrictMode: true,
+  eslint: {
+    dirs: ["src", "scripts"],
+  },
+  images: {
+    remotePatterns: [],
+  },
+  sassOptions: {
+    includePaths: [path.join(process.cwd(), "src/styles")],
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders,
+      },
+    ];
+  },
+};
+
+export default nextConfig;

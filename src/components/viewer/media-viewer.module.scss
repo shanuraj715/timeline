@@ -1,0 +1,123 @@
+@use "mixins" as *;
+
+.wrapper {
+  position: fixed;
+  inset: 0;
+  z-index: z(modal);
+}
+
+.loadingOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: z(modal);
+  @include flex-center;
+  @include glass-dark($blur: 32px, $opacity: 88%, $border-opacity: 0%);
+}
+
+.spinnerIcon {
+  width: rem(24);
+  height: rem(24);
+  color: color-mix(in srgb, white 70%, transparent);
+  @include spin;
+}
+
+.edgeNavButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: auto !important;
+  padding: 0 16px !important;
+  font-size: rem(12);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, white 88%, transparent);
+
+  &:hover {
+    color: white;
+  }
+}
+
+.edgeNavDate {
+  display: none;
+
+  @include respond-to(sm) {
+    display: inline;
+  }
+}
+
+// Reskins yet-another-react-lightbox toward the app's glassmorphism
+// language via its documented CSS custom properties + a handful of class
+// overrides, rather than fighting its DOM. Selectors are :global() because
+// the library injects these classNames itself (they're not ours to scope).
+:global(.yarl__portal) {
+  --yarl__color_backdrop: rgba(0, 0, 0, 0.92);
+  --yarl__color_button: rgba(255, 255, 255, 0.85);
+  --yarl__color_button_active: #fff;
+  --yarl__color_button_disabled: rgba(255, 255, 255, 0.25);
+  --yarl__toolbar_width: 64px;
+  --yarl__navigation_button_width: 56px;
+}
+
+:global(.yarl__toolbar) {
+  margin: 14px;
+  padding: 8px;
+  border-radius: 999px;
+  @include glass-dark($blur: 20px, $saturate: 1.9, $opacity: 40%, $border-opacity: 16%);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
+}
+
+:global(.yarl__button) {
+  backdrop-filter: blur(12px);
+  border-radius: 999px;
+  transition:
+    background-color duration(base) var(--ease-apple),
+    transform duration(fast) var(--ease-apple),
+    box-shadow duration(base) var(--ease-apple);
+
+  &:hover {
+    background-color: color-mix(in srgb, white 14%, transparent);
+    transform: scale(1.06);
+    @include glow(var(--color-accent), 14px, 45%);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+:global(.yarl__navigation_prev),
+:global(.yarl__navigation_next) {
+  margin: 0 18px;
+  @include glass-dark($blur: 16px, $saturate: 1.8, $opacity: 34%, $border-opacity: 14%);
+}
+
+:global(.yarl__thumbnails_container) {
+  --yarl__thumbnails_container_background_color: transparent;
+  @include glass-dark($blur: 22px, $saturate: 1.6, $opacity: 36%, $border-opacity: 14%);
+  margin: 0 14px 14px;
+  padding: 8px;
+  border-radius: 18px;
+}
+
+:global(.yarl__thumbnails_thumbnail) {
+  border-radius: 10px;
+  overflow: hidden;
+  transition:
+    transform duration(fast) var(--ease-apple),
+    box-shadow duration(base) var(--ease-apple);
+
+  &:hover {
+    transform: scale(1.05);
+  }
+}
+
+:global(.yarl__thumbnails_thumbnail.yarl__thumbnails_thumbnail_active) {
+  box-shadow:
+    0 0 0 2px var(--color-accent),
+    0 0 16px 2px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+:global(.yarl__slide_title),
+:global(.yarl__slide_description) {
+  font-family: var(--font-sans);
+}

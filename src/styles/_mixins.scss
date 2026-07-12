@@ -1,0 +1,92 @@
+// Single entry point for component modules: `@use "mixins" as *;` pulls in
+// variables, functions and animations too, so nothing else needs importing.
+@forward "variables";
+@forward "functions";
+@forward "animations";
+
+@use "functions" as fn;
+
+@mixin respond-to($breakpoint) {
+  @media (min-width: fn.bp($breakpoint)) {
+    @content;
+  }
+}
+
+@mixin flex-center($direction: row) {
+  display: flex;
+  flex-direction: $direction;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@mixin focus-ring($color: var(--color-accent)) {
+  &:focus-visible {
+    outline: 2px solid $color;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@mixin scrollbar-hidden {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// Base translucent surface. Kept separate from `glass`/`glass-dark` so both
+// can share the blur/border mechanics while varying which CSS custom
+// property backs the surface color and how strongly it shows through.
+@mixin glass-surface(
+  $surface: var(--color-surface),
+  $blur: 24px,
+  $saturate: 1.8,
+  $opacity: 68%,
+  $border-opacity: 40%
+) {
+  background: color-mix(in srgb, $surface $opacity, transparent);
+  backdrop-filter: blur($blur) saturate($saturate);
+  -webkit-backdrop-filter: blur($blur) saturate($saturate);
+  border: 1px solid color-mix(in srgb, white $border-opacity, transparent);
+}
+
+// Theme-reactive glass panel — mirrors globals.css's old `.glass`/
+// `.glass-panel` utilities. Use for surfaces that live inside the normal
+// (theme-aware) app chrome.
+@mixin glass($blur: 24px, $saturate: 1.8, $light-opacity: 68%, $dark-opacity: 55%) {
+  @include glass-surface(var(--color-surface), $blur, $saturate, $light-opacity, 40%);
+
+  :global([data-theme="dark"]) & {
+    @include glass-surface(var(--color-surface-dark), $blur, $saturate, $dark-opacity, 8%);
+  }
+}
+
+// Always-dark glass surface, theme-invariant — for the immersive media
+// viewer (lightbox + metadata panel), which stays a dark, cinema-like
+// surface regardless of the app's own light/dark setting (Apple/Google
+// Photos convention). Never pair with theme-aware text colors.
+@mixin glass-dark($blur: 32px, $saturate: 1.6, $opacity: 78%, $border-opacity: 12%) {
+  @include glass-surface(var(--color-surface-dark), $blur, $saturate, $opacity, $border-opacity);
+}
+
+@mixin glow($color: var(--color-accent), $size: 18px, $strength: 55%) {
+  box-shadow: 0 0 $size color-mix(in srgb, $color $strength, transparent);
+}

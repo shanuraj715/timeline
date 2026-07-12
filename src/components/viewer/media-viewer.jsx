@@ -1,0 +1,195 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import Lightbox from "yet-another-react-lightbox";
+import Zoom from "yet-another-react-lightbox/plugins/zoom";
+import Video from "yet-another-react-lightbox/plugins/video";
+import Thumbnails from "yet-another-react-lightbox/plugins/thumbnails";
+import "yet-another-react-lightbox/styles.css";
+import "yet-another-react-lightbox/plugins/thumbnails.css";
+import { ChevronLeft, ChevronRight, Info, Loader2 } from "lucide-react";
+import { format } from "date-fns";
+import { useDayMedia } from "@/hooks/useDayMedia";
+import { MetadataPanel } from "@/components/viewer/metadata-panel";
+import styles from "@/components/viewer/media-viewer.module.scss";
+
+function toSlide(item) {
+  if (item.type === "video") {
+    return {
+      type: "video",
+      width: item.width || 1920,
+      height: item.height || 1080,
+      poster: item.thumbnailUrl || undefined,
+      sources: [{ src: item.fileUrl, type: item.mimeType }],
+      media: item,
+    };
+  }
+  return {
+    src: item.previewUrl || item.fileUrl,
+    width: item.width || 1600,
+    height: item.height || 1200,
+    media: item,
+  };
+}
+
+export function MediaViewer({ slug, days, initialDayKey, initialMediaId, role, onClose }) {
+  const [dayKey, setDayKey] = useState(initialDayKey);
+  const [index, setIndex] = useState(0);
+  const [pendingEdge, setPendingEdge] = useState(null); // "prev" | "next" | null
+  const [pendingMediaId, setPendingMediaId] = useState(initialMediaId || null);
+  const [panelOpen, setPanelOpen] = useState(false);
+
+  const { data: media, isLoading } = useDayMedia(slug, dayKey);
+
+  const dayIndex = useMemo(() => days.findIndex((d) => d.dayKey === dayKey), [days, dayKey]);
+  const prevDay = dayIndex > 0 ? days[dayIndex - 1] : null;
+  const nextDay = dayIndex >= 0 && dayIndex < days.length - 1 ? days[dayIndex + 1] : null;
+
+  // Opening straight to a specific search result: once that day's media has
+  // loaded, land on that exact item instead of the start of the stack.
+  useEffect(() => {
+    if (!pendingMediaId || !media) return;
+    const targetIndex = media.findIndex((m) => m.id === pendingMediaId);
+    if (targetIndex >= 0) setIndex(targetIndex);
+    setPendingMediaId(null);
+  }, [pendingMediaId, media]);
+
+  // Once a day switch triggered by hitting an edge finishes loading, land on
+  // the correct end of the new day's stack instead of always index 0.
+  useEffect(() => {
+    if (!pendingEdge || !media) return;
+    setIndex(pendingEdge === "next" ? 0 : Math.max(media.length - 1, 0));
+    setPendingEdge(null);
+  }, [pendingEdge, media]);
+
+  // Deleting the last item in a day (or the whole day emptying out from
+  // under the viewer) should close the lightbox instead of showing nothing.
+  useEffect(() => {
+    if (!isLoading && media && media.length === 0) {
+      onClose();
+      return;
+    }
+    if (media && index > media.length - 1) {
+      setIndex(Math.max(media.length - 1, 0));
+    }
+  }, [media, isLoading, index, onClose]);
+
+  const goToDay = useCallback(
+    (direction) => {
+      const target = direction === "next" ? nextDay : prevDay;
+      if (!target) return;
+      setPendingEdge(direction);
+      setDayKey(target.dayKey);
+    },
+    [nextDay, prevDay]
+  );
+
+  const slides = useMemo(() => (media || []).map(toSlide), [media]);
+  const current = media?.[index];
+
+  // The library owns arrow-key handling internally and simply no-ops at a
+  // finite carousel's edge, so cross-day navigation needs its own listener —
+  // capture phase, so it runs before the library's handler on the same keys.
+  useEffect(() => {
+    function onKeyDown(e) {
+      if (e.key === "ArrowRight" && index === slides.length - 1 && nextDay) {
+        e.preventDefault();
+        e.stopPropagation();
+        goToDay("next");
+      } else if (e.key === "ArrowLeft" && index === 0 && prevDay) {
+        e.preventDefault();
+        e.stopPropagation();
+        goToDay("prev");
+      }
+    }
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [index, slides.length, nextDay, prevDay, goToDay]);
+
+  if (isLoading || !media) {
+    return (
+      <div className={styles.loadingOverlay}>
+        <Loader2 className={styles.spinnerIcon} />
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.wrapper}>
+      <Lightbox
+        open
+        close={onClose}
+        index={index}
+        slides={slides}
+        on={{
+          view: ({ index: i }) => setIndex(i),
+          click: () => {},
+        }}
+        carousel={{ finite: true }}
+        plugins={[Zoom, Video, Thumbnails]}
+        zoom={{ maxZoomPixelRatio: 4, scrollToZoom: true }}
+        thumbnails={{ position: "bottom", border: 0, padding: 4, gap: 8 }}
+        styles={{ container: { backgroundColor: "rgba(0,0,0,0.92)" } }}
+        toolbar={{
+          buttons: [
+            <button
+              key="info"
+              type="button"
+              className="yarl__button"
+              aria-label="Toggle info"
+              onClick={() => setPanelOpen((v) => !v)}
+            >
+              <Info size={20} />
+            </button>,
+            "close",
+          ],
+        }}
+        render={{
+          buttonPrev: index === 0 && prevDay
+            ? () => <EdgeNavButton direction="prev" date={prevDay.date} onClick={() => goToDay("prev")} />
+            : undefined,
+          buttonNext: index === slides.length - 1 && nextDay
+            ? () => <EdgeNavButton direction="next" date={nextDay.date} onClick={() => goToDay("next")} />
+            : undefined,
+        }}
+      />
+
+      {panelOpen &&
+        current &&
+        createPortal(
+          // The lightbox library portals itself to document.body at
+          // z-index 9999 (see .yarl__portal in its stylesheet). This panel
+          // was previously a non-portaled child of the z-50 wrapper above,
+          // which traps any z-index it sets inside that wrapper's own
+          // stacking context — no z-index value there can ever out-stack a
+          // sibling of the wrapper itself. Portaling here too makes it a
+          // sibling of .yarl__portal at the body level, where its z-index
+          // actually gets compared against the lightbox's.
+          <MetadataPanel
+            media={current}
+            role={role}
+            onClose={() => setPanelOpen(false)}
+            onDeleted={() => setPanelOpen(false)}
+          />,
+          document.body
+        )}
+    </div>
+  );
+}
+
+function EdgeNavButton({ direction, date, onClick }) {
+  const Icon = direction === "prev" ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`yarl__button ${styles.edgeNavButton}`}
+      title={`Go to ${format(new Date(date), "MMM d, yyyy")}`}
+    >
+      {direction === "prev" && <Icon size={16} />}
+      <span className={styles.edgeNavDate}>{format(new Date(date), "MMM d, yyyy")}</span>
+      {direction === "next" && <Icon size={16} />}
+    </button>
+  );
+}

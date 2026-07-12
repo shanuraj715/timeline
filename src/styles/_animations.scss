@@ -1,0 +1,89 @@
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes zoom-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(2.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-out-right {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(2.5rem);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@mixin spin($duration: 1s) {
+  animation: spin $duration linear infinite;
+}
+
+// Replaces the Radix `data-[state=open]:animate-in` / tw-animate-css
+// pairing: attach to any element whose Radix primitive toggles
+// data-state="open"/"closed" (Dialog, DropdownMenu, Select, Tabs,
+// AlertDialog, Popover, ...).
+@mixin enter-exit-animation(
+  $enter: fade-in,
+  $exit: fade-out,
+  $duration: 200ms,
+  $easing: var(--ease-apple, cubic-bezier(0.32, 0.72, 0, 1))
+) {
+  &[data-state="open"] {
+    animation: $enter $duration $easing both;
+  }
+  &[data-state="closed"] {
+    animation: $exit $duration $easing both;
+  }
+}
