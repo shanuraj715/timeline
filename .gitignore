@@ -14,6 +14,7 @@ build/
 # storage (local media root — never commit family media)
 storage/originals/
 storage/thumbnails/
+storage/previews/
 !storage/.gitkeep
 
 # logs
