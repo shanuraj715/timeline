@@ -76,14 +76,10 @@
 }
 
 .grid {
+  position: relative; // anchors the rubber-band marquee overlay's coordinates
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: rem(8);
-  // Drag-to-select paints a pointer across many tiles in one gesture;
-  // without this, the drag also fires the browser's native text/image
-  // selection highlight across the grid.
-  user-select: none;
-  -webkit-user-select: none;
 
   @include respond-to(sm) {
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -92,6 +88,15 @@
   @include respond-to(md) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
+}
+
+.marquee {
+  position: absolute;
+  z-index: z(sticky);
+  pointer-events: none;
+  border-radius: 2px;
+  border: 1px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
 }
 
 .skeletonTile {

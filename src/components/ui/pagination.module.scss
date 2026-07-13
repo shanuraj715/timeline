@@ -60,3 +60,13 @@
     color: var(--color-ink-muted-dark);
   }
 }
+
+.loader {
+  @include flex-center;
+  margin-left: 4px;
+  color: var(--color-accent);
+
+  svg {
+    @include spin;
+  }
+}

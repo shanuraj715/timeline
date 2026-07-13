@@ -27,7 +27,11 @@
 
 .container {
   margin-inline: auto;
-  max-width: 64rem;
+  // Wider than a typical form page (64rem) on purpose — the Library/Trash
+  // tabs are photo grids that need real screen width for their rubber
+  // -band drag-select to have somewhere to happen at wide viewports;
+  // General/Members/Activity just get a bit more breathing room.
+  max-width: 80rem;
   padding: rem(40) rem(16);
 
   @include respond-to(sm) {

@@ -65,6 +65,20 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* App-wide: text is not selectable by default (this is an app, not a
+     document) except inside actual text-entry controls. */
+  * {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"] {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
   :root[data-theme="dark"] body {
     background: var(--color-canvas-dark);
     color: var(--color-ink-dark);

@@ -6,7 +6,8 @@ import { AlertCircle, Clock, Heart, Square, SquareCheck, Trash2, Upload as Uploa
 import { useMediaLibrary } from "@/hooks/useMediaLibrary";
 import { useUpdateMedia, useDeleteMedia } from "@/hooks/useDayMedia";
 import { useUpload } from "@/components/providers/upload-provider";
-import { useDragSelect } from "@/hooks/useDragSelect";
+import { useRubberBandSelect } from "@/hooks/useRubberBandSelect";
+import { MediaPreviewLightbox } from "@/components/dashboard/media-preview-lightbox";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -14,18 +15,51 @@ import { Pagination } from "@/components/ui/pagination";
 import { cn } from "@/lib/utils";
 import styles from "@/components/dashboard/media-library-panel.module.scss";
 
-const PAGE_SIZE = 60;
+const PAGE_SIZE = 24;
 
 export function MediaLibraryPanel({ slug, canUpload }) {
   const [page, setPage] = useState(1);
-  const { data, isLoading } = useMediaLibrary(slug, { page, limit: PAGE_SIZE });
+  const { data, isLoading, isFetching } = useMediaLibrary(slug, { page, limit: PAGE_SIZE });
   const media = data?.media;
   const pageCount = data?.pageCount ?? 1;
   const [selected, setSelected] = useState(new Set());
+  const [previewIndex, setPreviewIndex] = useState(null);
   const updateMedia = useUpdateMedia();
   const deleteMedia = useDeleteMedia();
   const { enqueue } = useUpload(slug);
-  const { onItemPointerDown } = useDragSelect(selected, setSelected);
+
+  function openPreview(id) {
+    const idx = (media ?? []).findIndex((item) => item.id === id);
+    if (idx >= 0) setPreviewIndex(idx);
+  }
+
+  const { containerRef, onPointerDown, selectionRect } = useRubberBandSelect({
+    selected,
+    setSelected,
+    onPreview: openPreview,
+  });
+
+  function toggleSelect(id) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  // Native <button> click events also fire from a keyboard Enter/Space on
+  // the focused tile — those have event.detail === 0, unlike a real mouse
+  // click (detail >= 1), which is already fully handled by the pointer
+  // -based drag/select logic above. This branch exists purely so keyboard
+  // users retain the same click-to-preview / ctrl+click-to-select behavior.
+  function handleTileClick(id) {
+    return (e) => {
+      if (e.detail !== 0) return;
+      if (e.ctrlKey || e.metaKey) toggleSelect(id);
+      else openPreview(id);
+    };
+  }
 
   const allOnPageSelected = Boolean(media?.length) && media.every((item) => selected.has(item.id));
 
@@ -40,23 +74,6 @@ export function MediaLibraryPanel({ slug, canUpload }) {
       }
       return next;
     });
-  }
-
-  function toggleSelect(id) {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  function handleTileKeyDown(id) {
-    return (e) => {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      e.preventDefault();
-      toggleSelect(id);
-    };
   }
 
   async function bulkFavorite() {
@@ -133,7 +150,11 @@ export function MediaLibraryPanel({ slug, canUpload }) {
       )}
 
       {media?.length > 0 && (
-        <div className={styles.grid}>
+        <div
+          ref={containerRef}
+          className={styles.grid}
+          onPointerDown={canUpload ? onPointerDown : undefined}
+        >
           {media.map((item) => (
             <button
               key={item.id}
@@ -141,8 +162,7 @@ export function MediaLibraryPanel({ slug, canUpload }) {
               data-drag-select-id={item.id}
               disabled={!canUpload}
               aria-pressed={canUpload ? selected.has(item.id) : undefined}
-              onPointerDown={canUpload ? onItemPointerDown(item.id) : undefined}
-              onKeyDown={canUpload ? handleTileKeyDown(item.id) : undefined}
+              onClick={canUpload ? handleTileClick(item.id) : undefined}
               className={cn(
                 styles.tile,
                 selected.has(item.id) && styles.tileSelected,
@@ -173,12 +193,31 @@ export function MediaLibraryPanel({ slug, canUpload }) {
               )}
             </button>
           ))}
+
+          {selectionRect && (
+            <div
+              className={styles.marquee}
+              style={{
+                left: selectionRect.left,
+                top: selectionRect.top,
+                width: selectionRect.width,
+                height: selectionRect.height,
+              }}
+            />
+          )}
         </div>
       )}
 
       {media?.length > 0 && (
-        <Pagination page={page} pageCount={pageCount} onPageChange={setPage} />
+        <Pagination page={page} pageCount={pageCount} onPageChange={setPage} isLoading={isFetching} />
       )}
+
+      <MediaPreviewLightbox
+        media={media ?? []}
+        index={previewIndex}
+        onClose={() => setPreviewIndex(null)}
+        onIndexChange={setPreviewIndex}
+      />
     </div>
   );
 }

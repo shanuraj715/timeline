@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { Loader2, RotateCcw, Trash2 } from "lucide-react";
 import { useTrash, useRestoreMedia } from "@/hooks/useMediaLibrary";
 import { useDeleteMedia } from "@/hooks/useDayMedia";
-import { useDragSelect } from "@/hooks/useDragSelect";
+import { useRubberBandSelect } from "@/hooks/useRubberBandSelect";
+import { MediaPreviewLightbox } from "@/components/dashboard/media-preview-lightbox";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Pagination } from "@/components/ui/pagination";
@@ -23,15 +24,28 @@ import {
 import { cn } from "@/lib/utils";
 import styles from "@/components/dashboard/trash-panel.module.scss";
 
+const PAGE_SIZE = 24;
+
 export function TrashPanel({ slug, canRestore }) {
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(new Set());
-  const { data, isLoading } = useTrash(slug, { page, limit: 60 });
+  const [previewIndex, setPreviewIndex] = useState(null);
+  const { data, isLoading, isFetching } = useTrash(slug, { page, limit: PAGE_SIZE });
   const media = data?.media;
   const pageCount = data?.pageCount ?? 1;
   const restoreMedia = useRestoreMedia(slug);
   const deleteMedia = useDeleteMedia();
-  const { onItemPointerDown } = useDragSelect(selected, setSelected);
+
+  function openPreview(id) {
+    const idx = (media ?? []).findIndex((item) => item.id === id);
+    if (idx >= 0) setPreviewIndex(idx);
+  }
+
+  const { containerRef, onPointerDown, selectionRect } = useRubberBandSelect({
+    selected,
+    setSelected,
+    onPreview: openPreview,
+  });
 
   async function handleRestore(id) {
     try {
@@ -134,13 +148,16 @@ export function TrashPanel({ slug, canRestore }) {
         </div>
       )}
 
-      <div className={styles.grid}>
+      <div
+        ref={containerRef}
+        className={styles.grid}
+        onPointerDown={canRestore ? onPointerDown : undefined}
+      >
         {media?.map((item) => (
           <div
             key={item.id}
             data-drag-select-id={item.id}
             className={cn(styles.tile, selected.has(item.id) && styles.tileSelected)}
-            onPointerDown={canRestore ? onItemPointerDown(item.id) : undefined}
           >
             {item.thumbnailUrl && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -174,13 +191,33 @@ export function TrashPanel({ slug, canRestore }) {
             )}
           </div>
         ))}
+
+        {selectionRect && (
+          <div
+            className={styles.marquee}
+            style={{
+              left: selectionRect.left,
+              top: selectionRect.top,
+              width: selectionRect.width,
+              height: selectionRect.height,
+            }}
+          />
+        )}
       </div>
 
       <Pagination
         page={page}
         pageCount={pageCount}
         onPageChange={setPage}
+        isLoading={isFetching}
         className={styles.pagination}
+      />
+
+      <MediaPreviewLightbox
+        media={media ?? []}
+        index={previewIndex}
+        onClose={() => setPreviewIndex(null)}
+        onIndexChange={setPreviewIndex}
       />
     </div>
   );

@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, MoreHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import styles from "@/components/ui/pagination.module.scss";
 
@@ -25,7 +25,7 @@ function getPageRange(current, total, siblings = 1) {
   return pages;
 }
 
-export function Pagination({ page, pageCount, onPageChange, className }) {
+export function Pagination({ page, pageCount, onPageChange, isLoading, className }) {
   if (pageCount <= 1) return null;
 
   const pages = getPageRange(page, pageCount);
@@ -36,7 +36,7 @@ export function Pagination({ page, pageCount, onPageChange, className }) {
         type="button"
         className={styles.navButton}
         onClick={() => onPageChange(page - 1)}
-        disabled={page <= 1}
+        disabled={page <= 1 || isLoading}
         aria-label="Previous page"
       >
         <ChevronLeft size={16} />
@@ -49,6 +49,7 @@ export function Pagination({ page, pageCount, onPageChange, className }) {
             type="button"
             className={cn(styles.pageButton, p === page && styles.pageButtonActive)}
             aria-current={p === page ? "page" : undefined}
+            disabled={isLoading}
             onClick={() => onPageChange(p)}
           >
             {p}
@@ -64,11 +65,17 @@ export function Pagination({ page, pageCount, onPageChange, className }) {
         type="button"
         className={styles.navButton}
         onClick={() => onPageChange(page + 1)}
-        disabled={page >= pageCount}
+        disabled={page >= pageCount || isLoading}
         aria-label="Next page"
       >
         <ChevronRight size={16} />
       </button>
+
+      {isLoading && (
+        <span className={styles.loader} aria-label="Loading page" role="status">
+          <Loader2 size={16} />
+        </span>
+      )}
     </nav>
   );
 }
