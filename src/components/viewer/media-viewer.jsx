@@ -15,6 +15,19 @@ import { MetadataPanel } from "@/components/viewer/metadata-panel";
 import styles from "@/components/viewer/media-viewer.module.scss";
 import "@/components/viewer/media-viewer.global.scss";
 
+// The thumbnails plugin sizes its strip to fit its content and lets the
+// library's own JS center the active thumbnail within the available width
+// — with a fixed thumbnail size, a day with only a few photos ends up as a
+// small cluster centered in a mostly-empty strip instead of filling it.
+// Computing the size from the current day's item count instead makes the
+// strip actually span the available width either way: fewer photos means
+// bigger thumbnails (up to a sane cap), more photos means smaller ones
+// (down to a legible floor, past which it's a scrollable filmstrip again).
+const THUMB_GAP = 4;
+const THUMB_MIN = 36;
+const THUMB_MAX = 84;
+const THUMB_CHROME = 24; // .yarl__thumbnails_container's own margin + padding, see media-viewer.global.scss
+
 function toSlide(item) {
   if (item.type === "video") {
     return {
@@ -40,8 +53,23 @@ export function MediaViewer({ slug, days, initialDayKey, initialMediaId, role, o
   const [pendingEdge, setPendingEdge] = useState(null); // "prev" | "next" | null
   const [pendingMediaId, setPendingMediaId] = useState(initialMediaId || null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [thumbSize, setThumbSize] = useState(THUMB_MAX);
 
   const { data: media, isLoading } = useDayMedia(slug, dayKey);
+
+  useEffect(() => {
+    if (!media || media.length === 0) return;
+
+    function recompute() {
+      const available = window.innerWidth - THUMB_CHROME;
+      const raw = (available - (media.length - 1) * THUMB_GAP) / media.length;
+      setThumbSize(Math.floor(Math.min(THUMB_MAX, Math.max(THUMB_MIN, raw))));
+    }
+
+    recompute();
+    window.addEventListener("resize", recompute);
+    return () => window.removeEventListener("resize", recompute);
+  }, [media]);
 
   const dayIndex = useMemo(() => days.findIndex((d) => d.dayKey === dayKey), [days, dayKey]);
   const prevDay = dayIndex > 0 ? days[dayIndex - 1] : null;
@@ -130,7 +158,14 @@ export function MediaViewer({ slug, days, initialDayKey, initialMediaId, role, o
         carousel={{ finite: true }}
         plugins={[Zoom, Video, Thumbnails]}
         zoom={{ maxZoomPixelRatio: 4, scrollToZoom: true }}
-        thumbnails={{ position: "bottom", border: 0, padding: 3, gap: 4, width: 44, height: 44 }}
+        thumbnails={{
+          position: "bottom",
+          border: 0,
+          padding: 3,
+          gap: THUMB_GAP,
+          width: thumbSize,
+          height: thumbSize,
+        }}
         styles={{ container: { backgroundColor: "rgba(0,0,0,0.92)" } }}
         toolbar={{
           buttons: [
