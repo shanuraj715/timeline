@@ -40,9 +40,10 @@
 .selectionBar {
   // The app shell's own header (src/app/(app)/layout.module.scss) is
   // sticky at top: 0 with z(header) and is rem(64) tall, so this bar
-  // sticks just beneath it rather than being hidden under it.
+  // sticks just beneath it rather than being hidden under it — the extra
+  // 12px keeps a visible gap instead of butting flush against the header.
   position: sticky;
-  top: rem(64);
+  top: calc(#{rem(64)} + 12px);
   z-index: z(sticky);
   display: flex;
   flex-wrap: wrap;

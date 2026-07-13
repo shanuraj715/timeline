@@ -2,7 +2,10 @@
 
 .selectionBar {
   position: sticky;
-  top: rem(64); // docks just below the app shell's fixed header, see (app)/layout.module.scss
+  // Docks just below the app shell's fixed header, see
+  // (app)/layout.module.scss — the extra 12px keeps a visible gap instead
+  // of butting flush against the header.
+  top: calc(#{rem(64)} + 12px);
   z-index: z(sticky);
   display: flex;
   align-items: center;
