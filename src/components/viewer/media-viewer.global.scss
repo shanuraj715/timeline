@@ -54,13 +54,13 @@
 .yarl__thumbnails_container {
   --yarl__thumbnails_container_background_color: transparent;
   @include glass-dark($blur: 22px, $saturate: 1.6, $opacity: 36%, $border-opacity: 14%);
-  margin: 0 10px 10px;
-  padding: 8px;
-  border-radius: 14px;
+  margin: 0 6px 6px;
+  padding: 6px;
+  border-radius: 12px;
 }
 
 .yarl__thumbnails_thumbnail {
-  border-radius: 8px;
+  border-radius: 6px;
   overflow: hidden;
   transition:
     transform duration(fast) var(--ease-apple),

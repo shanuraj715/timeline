@@ -130,7 +130,7 @@ export function MediaViewer({ slug, days, initialDayKey, initialMediaId, role, o
         carousel={{ finite: true }}
         plugins={[Zoom, Video, Thumbnails]}
         zoom={{ maxZoomPixelRatio: 4, scrollToZoom: true }}
-        thumbnails={{ position: "bottom", border: 0, padding: 4, gap: 6, width: 64, height: 64 }}
+        thumbnails={{ position: "bottom", border: 0, padding: 3, gap: 4, width: 44, height: 44 }}
         styles={{ container: { backgroundColor: "rgba(0,0,0,0.92)" } }}
         toolbar={{
           buttons: [
