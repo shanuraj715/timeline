@@ -31,7 +31,7 @@ export function TrashPanel({ slug, canRestore }) {
   const pageCount = data?.pageCount ?? 1;
   const restoreMedia = useRestoreMedia(slug);
   const deleteMedia = useDeleteMedia();
-  const { onItemPointerDown, onItemPointerEnter } = useDragSelect(selected, setSelected);
+  const { onItemPointerDown } = useDragSelect(selected, setSelected);
 
   async function handleRestore(id) {
     try {
@@ -92,49 +92,45 @@ export function TrashPanel({ slug, canRestore }) {
         Items are permanently deleted 30 days after being moved to trash.
       </p>
 
-      {canRestore && media?.length > 0 && (
+      {canRestore && selected.size > 0 && (
         <div className={styles.selectionBar}>
           <div className={styles.selectionLeft}>
             <Button size="sm" variant="outline" onClick={toggleSelectAll}>
               {allOnPageSelected ? "Deselect all" : "Select all"}
             </Button>
-            {selected.size > 0 && (
-              <span className={styles.selectionCount}>{selected.size} selected</span>
-            )}
+            <span className={styles.selectionCount}>{selected.size} selected</span>
           </div>
 
-          {selected.size > 0 && (
-            <div className={styles.selectionActions}>
-              <Button size="sm" variant="secondary" onClick={bulkRestore}>
-                <RotateCcw size={14} /> Restore selected
-              </Button>
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button size="sm" variant="destructive">
-                    <Trash2 size={14} /> Delete selected
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      Permanently delete {selected.size} item{selected.size === 1 ? "" : "s"}?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      This cannot be undone. The selected files will be permanently removed from
-                      storage and cannot be recovered.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={bulkDelete}>Delete permanently</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-              <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
-                Clear
-              </Button>
-            </div>
-          )}
+          <div className={styles.selectionActions}>
+            <Button size="sm" variant="secondary" onClick={bulkRestore}>
+              <RotateCcw size={14} /> Restore selected
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button size="sm" variant="destructive">
+                  <Trash2 size={14} /> Delete selected
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    Permanently delete {selected.size} item{selected.size === 1 ? "" : "s"}?
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This cannot be undone. The selected files will be permanently removed from
+                    storage and cannot be recovered.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={bulkDelete}>Delete permanently</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+            <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+              Clear
+            </Button>
+          </div>
         </div>
       )}
 
@@ -142,9 +138,9 @@ export function TrashPanel({ slug, canRestore }) {
         {media?.map((item) => (
           <div
             key={item.id}
+            data-drag-select-id={item.id}
             className={cn(styles.tile, selected.has(item.id) && styles.tileSelected)}
             onPointerDown={canRestore ? onItemPointerDown(item.id) : undefined}
-            onPointerEnter={canRestore ? onItemPointerEnter(item.id) : undefined}
           >
             {item.thumbnailUrl && (
               // eslint-disable-next-line @next/next/no-img-element

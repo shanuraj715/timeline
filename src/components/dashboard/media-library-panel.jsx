@@ -25,7 +25,7 @@ export function MediaLibraryPanel({ slug, canUpload }) {
   const updateMedia = useUpdateMedia();
   const deleteMedia = useDeleteMedia();
   const { enqueue } = useUpload(slug);
-  const { onItemPointerDown, onItemPointerEnter } = useDragSelect(selected, setSelected);
+  const { onItemPointerDown } = useDragSelect(selected, setSelected);
 
   const allOnPageSelected = Boolean(media?.length) && media.every((item) => selected.has(item.id));
 
@@ -96,31 +96,27 @@ export function MediaLibraryPanel({ slug, canUpload }) {
         </label>
       )}
 
-      {canUpload && media?.length > 0 && (
+      {canUpload && selected.size > 0 && (
         <div className={styles.selectionBar}>
           <div className={styles.selectionLeft}>
             <Button size="sm" variant="outline" onClick={toggleSelectAll}>
               {allOnPageSelected ? <SquareCheck size={14} /> : <Square size={14} />}
               {allOnPageSelected ? "Deselect all" : "Select all"}
             </Button>
-            {selected.size > 0 && (
-              <span className={styles.selectionCount}>{selected.size} selected</span>
-            )}
+            <span className={styles.selectionCount}>{selected.size} selected</span>
           </div>
 
-          {selected.size > 0 && (
-            <div className={styles.selectionActions}>
-              <Button size="sm" variant="secondary" onClick={bulkFavorite}>
-                <Heart size={14} /> Favorite
-              </Button>
-              <Button size="sm" variant="destructive" onClick={bulkDelete}>
-                <Trash2 size={14} /> Delete
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
-                Clear
-              </Button>
-            </div>
-          )}
+          <div className={styles.selectionActions}>
+            <Button size="sm" variant="secondary" onClick={bulkFavorite}>
+              <Heart size={14} /> Favorite
+            </Button>
+            <Button size="sm" variant="destructive" onClick={bulkDelete}>
+              <Trash2 size={14} /> Delete
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+              Clear
+            </Button>
+          </div>
         </div>
       )}
 
@@ -142,10 +138,10 @@ export function MediaLibraryPanel({ slug, canUpload }) {
             <button
               key={item.id}
               type="button"
+              data-drag-select-id={item.id}
               disabled={!canUpload}
               aria-pressed={canUpload ? selected.has(item.id) : undefined}
               onPointerDown={canUpload ? onItemPointerDown(item.id) : undefined}
-              onPointerEnter={canUpload ? onItemPointerEnter(item.id) : undefined}
               onKeyDown={canUpload ? handleTileKeyDown(item.id) : undefined}
               className={cn(
                 styles.tile,

@@ -116,6 +116,7 @@
   border-radius: rem(12);
   border: 2px solid transparent;
   background: color-mix(in srgb, black 5%, transparent);
+  touch-action: none;
 
   :global([data-theme="dark"]) & {
     background: color-mix(in srgb, white 10%, transparent);
