@@ -2,23 +2,45 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { AlertCircle, Clock, Heart, Trash2, Upload as UploadIcon } from "lucide-react";
+import { AlertCircle, Clock, Heart, Square, SquareCheck, Trash2, Upload as UploadIcon } from "lucide-react";
 import { useMediaLibrary } from "@/hooks/useMediaLibrary";
 import { useUpdateMedia, useDeleteMedia } from "@/hooks/useDayMedia";
-import { useUpload } from "@/hooks/useUpload";
-import { UploadQueuePanel } from "@/components/upload/upload-queue-panel";
+import { useUpload } from "@/components/providers/upload-provider";
+import { useDragSelect } from "@/hooks/useDragSelect";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { Pagination } from "@/components/ui/pagination";
 import { cn } from "@/lib/utils";
 import styles from "@/components/dashboard/media-library-panel.module.scss";
 
+const PAGE_SIZE = 60;
+
 export function MediaLibraryPanel({ slug, canUpload }) {
-  const { data: media, isLoading } = useMediaLibrary(slug);
+  const [page, setPage] = useState(1);
+  const { data, isLoading } = useMediaLibrary(slug, { page, limit: PAGE_SIZE });
+  const media = data?.media;
+  const pageCount = data?.pageCount ?? 1;
   const [selected, setSelected] = useState(new Set());
   const updateMedia = useUpdateMedia();
   const deleteMedia = useDeleteMedia();
-  const { queue, enqueue, clear } = useUpload(slug);
+  const { enqueue } = useUpload(slug);
+  const { onItemPointerDown, onItemPointerEnter } = useDragSelect(selected, setSelected);
+
+  const allOnPageSelected = Boolean(media?.length) && media.every((item) => selected.has(item.id));
+
+  function toggleSelectAll() {
+    if (!media?.length) return;
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (allOnPageSelected) {
+        for (const item of media) next.delete(item.id);
+      } else {
+        for (const item of media) next.add(item.id);
+      }
+      return next;
+    });
+  }
 
   function toggleSelect(id) {
     setSelected((prev) => {
@@ -27,6 +49,14 @@ export function MediaLibraryPanel({ slug, canUpload }) {
       else next.add(id);
       return next;
     });
+  }
+
+  function handleTileKeyDown(id) {
+    return (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      toggleSelect(id);
+    };
   }
 
   async function bulkFavorite() {
@@ -66,20 +96,31 @@ export function MediaLibraryPanel({ slug, canUpload }) {
         </label>
       )}
 
-      {selected.size > 0 && (
+      {canUpload && media?.length > 0 && (
         <div className={styles.selectionBar}>
-          <span className={styles.selectionCount}>{selected.size} selected</span>
-          <div className={styles.selectionActions}>
-            <Button size="sm" variant="secondary" onClick={bulkFavorite}>
-              <Heart size={14} /> Favorite
+          <div className={styles.selectionLeft}>
+            <Button size="sm" variant="outline" onClick={toggleSelectAll}>
+              {allOnPageSelected ? <SquareCheck size={14} /> : <Square size={14} />}
+              {allOnPageSelected ? "Deselect all" : "Select all"}
             </Button>
-            <Button size="sm" variant="destructive" onClick={bulkDelete}>
-              <Trash2 size={14} /> Delete
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
-              Clear
-            </Button>
+            {selected.size > 0 && (
+              <span className={styles.selectionCount}>{selected.size} selected</span>
+            )}
           </div>
+
+          {selected.size > 0 && (
+            <div className={styles.selectionActions}>
+              <Button size="sm" variant="secondary" onClick={bulkFavorite}>
+                <Heart size={14} /> Favorite
+              </Button>
+              <Button size="sm" variant="destructive" onClick={bulkDelete}>
+                <Trash2 size={14} /> Delete
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+                Clear
+              </Button>
+            </div>
+          )}
         </div>
       )}
 
@@ -102,7 +143,10 @@ export function MediaLibraryPanel({ slug, canUpload }) {
               key={item.id}
               type="button"
               disabled={!canUpload}
-              onClick={() => canUpload && toggleSelect(item.id)}
+              aria-pressed={canUpload ? selected.has(item.id) : undefined}
+              onPointerDown={canUpload ? onItemPointerDown(item.id) : undefined}
+              onPointerEnter={canUpload ? onItemPointerEnter(item.id) : undefined}
+              onKeyDown={canUpload ? handleTileKeyDown(item.id) : undefined}
               className={cn(
                 styles.tile,
                 selected.has(item.id) && styles.tileSelected,
@@ -111,7 +155,7 @@ export function MediaLibraryPanel({ slug, canUpload }) {
             >
               {item.thumbnailUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={item.thumbnailUrl} alt="" className={styles.thumbnail} />
+                <img src={item.thumbnailUrl} alt="" className={styles.thumbnail} draggable={false} />
               )}
               {item.processingStatus !== "ready" && (
                 <div className={styles.processingOverlay}>
@@ -136,7 +180,9 @@ export function MediaLibraryPanel({ slug, canUpload }) {
         </div>
       )}
 
-      <UploadQueuePanel queue={queue} onClear={clear} />
+      {media?.length > 0 && (
+        <Pagination page={page} pageCount={pageCount} onPageChange={setPage} />
+      )}
     </div>
   );
 }

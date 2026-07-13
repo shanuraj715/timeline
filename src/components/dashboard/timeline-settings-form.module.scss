@@ -18,6 +18,51 @@
   gap: rem(6);
 }
 
+.fieldDesc {
+  font-size: rem(12);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.urlRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: rem(8);
+  border-radius: rem(12);
+  border: 1px solid color-mix(in srgb, black 10%, transparent);
+  background: color-mix(in srgb, white 60%, transparent);
+  padding: rem(10) rem(12);
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 15%, transparent);
+    background: color-mix(in srgb, white 5%, transparent);
+  }
+}
+
+.urlValue {
+  @include truncate;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: rem(13);
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.readOnlyValue {
+  font-size: rem(14);
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
 .toggleRow {
   display: flex;
   align-items: center;

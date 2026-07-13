@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Loader2, Trash2 } from "lucide-react";
+import { format } from "date-fns";
+import { Copy, Loader2, Trash2 } from "lucide-react";
 import { useUpdateTimeline, useDeleteTimeline } from "@/hooks/useTimelines";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
   AlertDialog,
@@ -31,6 +33,7 @@ export function TimelineSettingsForm({ timeline, actorRole }) {
   const [allowMemberUploads, setAllowMemberUploads] = useState(
     timeline.settings?.allowMemberUploads ?? true
   );
+  const [defaultRole, setDefaultRole] = useState(timeline.settings?.defaultRole ?? "viewer");
   const updateTimeline = useUpdateTimeline(timeline.slug);
   const deleteTimeline = useDeleteTimeline(timeline.slug);
   const canEdit = actorRole === "owner" || actorRole === "admin";
@@ -42,11 +45,21 @@ export function TimelineSettingsForm({ timeline, actorRole }) {
       await updateTimeline.mutateAsync({
         title,
         description,
-        settings: { allowMemberUploads },
+        settings: { allowMemberUploads, defaultRole },
       });
       toast.success("Timeline updated");
     } catch (err) {
       toast.error(err.message);
+    }
+  }
+
+  async function handleCopyUrl() {
+    try {
+      const url = `${window.location.origin}/timeline/${timeline.slug}`;
+      await navigator.clipboard.writeText(url);
+      toast.success("Copied");
+    } catch {
+      toast.error("Couldn't copy link");
     }
   }
 
@@ -86,6 +99,43 @@ export function TimelineSettingsForm({ timeline, actorRole }) {
                 disabled={!canEdit}
                 onChange={(e) => setDescription(e.target.value)}
               />
+            </div>
+            <div className={styles.field}>
+              <Label htmlFor="default-role">Default role for new invitees</Label>
+              <Select value={defaultRole} onValueChange={setDefaultRole} disabled={!canEdit}>
+                <SelectTrigger id="default-role">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="viewer">Viewer</SelectItem>
+                  <SelectItem value="editor">Editor</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className={styles.fieldDesc}>
+                New people you invite default to this role unless you pick one explicitly when
+                inviting.
+              </p>
+            </div>
+            <div className={styles.field}>
+              <Label>Timeline URL</Label>
+              <div className={styles.urlRow}>
+                <code className={styles.urlValue}>/timeline/{timeline.slug}</code>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={handleCopyUrl}
+                  aria-label="Copy timeline URL"
+                >
+                  <Copy size={14} />
+                </Button>
+              </div>
+            </div>
+            <div className={styles.field}>
+              <Label>Created</Label>
+              <p className={styles.readOnlyValue}>
+                {format(new Date(timeline.createdAt), "MMMM d, yyyy")}
+              </p>
             </div>
             <label className={styles.toggleRow}>
               <div>

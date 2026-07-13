@@ -112,23 +112,6 @@
   }
 }
 
-.settingsLink {
-  display: flex;
-  height: rem(36);
-  width: rem(36);
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-pill);
-
-  &:hover {
-    background: color-mix(in srgb, black 5%, transparent);
-  }
-
-  :global([data-theme="dark"]) &:hover {
-    background: color-mix(in srgb, white 10%, transparent);
-  }
-}
-
 .main {
   flex: 1;
   overflow: hidden;

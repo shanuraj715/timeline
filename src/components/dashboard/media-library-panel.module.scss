@@ -38,16 +38,29 @@
 }
 
 .selectionBar {
+  // The app shell's own header (src/app/(app)/layout.module.scss) is
+  // sticky at top: 0 with z(header) and is rem(64) tall, so this bar
+  // sticks just beneath it rather than being hidden under it.
+  position: sticky;
+  top: rem(64);
+  z-index: z(sticky);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: rem(12);
   border-radius: rem(12);
-  background: var(--color-accent-soft);
   padding: rem(10) rem(16);
+  // Needs to be opaque-ish (not fully transparent) since grid content
+  // scrolls underneath it once it sticks.
+  @include glass;
+}
 
-  :global([data-theme="dark"]) & {
-    background: var(--color-accent-soft-dark);
-  }
+.selectionLeft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: rem(12);
 }
 
 .selectionCount {
@@ -65,6 +78,11 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: rem(8);
+  // Drag-to-select paints a pointer across many tiles in one gesture;
+  // without this, the drag also fires the browser's native text/image
+  // selection highlight across the grid.
+  user-select: none;
+  -webkit-user-select: none;
 
   @include respond-to(sm) {
     grid-template-columns: repeat(5, minmax(0, 1fr));
