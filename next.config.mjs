@@ -84,6 +84,11 @@ const nextConfig = {
         { source: "/api/auth/change-password", destination: `${BACKEND_URL}/api/auth/change-password` },
         { source: "/api/auth/sessions", destination: `${BACKEND_URL}/api/auth/sessions` },
         { source: "/api/auth/sessions/:id", destination: `${BACKEND_URL}/api/auth/sessions/:id` },
+        { source: "/api/admin/stats", destination: `${BACKEND_URL}/api/admin/stats` },
+        { source: "/api/admin/users", destination: `${BACKEND_URL}/api/admin/users` },
+        { source: "/api/admin/users/:id", destination: `${BACKEND_URL}/api/admin/users/:id` },
+        { source: "/api/admin/timelines", destination: `${BACKEND_URL}/api/admin/timelines` },
+        { source: "/api/admin/security-log", destination: `${BACKEND_URL}/api/admin/security-log` },
       ],
     };
   },
