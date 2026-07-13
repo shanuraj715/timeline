@@ -74,7 +74,10 @@ const nextConfig = {
   // all keep working exactly as before.
   async rewrites() {
     return {
-      beforeFiles: [{ source: "/api/health", destination: `${BACKEND_URL}/api/health` }],
+      beforeFiles: [
+        { source: "/api/health", destination: `${BACKEND_URL}/api/health` },
+        { source: "/api/auth/me", destination: `${BACKEND_URL}/api/auth/me` },
+      ],
     };
   },
 };
