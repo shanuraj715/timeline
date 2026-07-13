@@ -1,0 +1,62 @@
+@use "mixins" as *;
+
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.navButton,
+.pageButton {
+  @include flex-center;
+  height: rem(32);
+  min-width: rem(32);
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  font-size: rem(13);
+  font-weight: 500;
+  color: var(--color-ink);
+  transition: background-color duration(fast) var(--ease-apple);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, black 6%, transparent);
+
+    :global([data-theme="dark"]) & {
+      background: color-mix(in srgb, white 10%, transparent);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+}
+
+.pageButtonActive {
+  background: var(--color-accent);
+  color: white;
+
+  &:hover:not(:disabled) {
+    background: var(--color-accent);
+
+    :global([data-theme="dark"]) & {
+      background: var(--color-accent);
+    }
+  }
+}
+
+.ellipsis {
+  @include flex-center;
+  height: rem(32);
+  min-width: rem(32);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}

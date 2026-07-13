@@ -17,13 +17,25 @@ export async function GET(request, { params }) {
   const permError = checkPermission("uploadMedia", membership); // editor+ manage trash
   if (permError) return permError;
 
-  const items = await Media.find({ timelineId: timeline._id, deletedAt: { $ne: null } }).sort({
-    deletedAt: -1,
-  });
+  const { searchParams } = new URL(request.url);
+  const limit = Math.min(Number(searchParams.get("limit")) || 60, 100);
+  const page = Math.max(Number(searchParams.get("page")) || 1, 1);
+  const query = { timelineId: timeline._id, deletedAt: { $ne: null } };
+
+  const [items, total] = await Promise.all([
+    Media.find(query)
+      .sort({ deletedAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit),
+    Media.countDocuments(query),
+  ]);
 
   return NextResponse.json({
     media: items.map((item) =>
       serializeMedia(item, signMediaToken({ mediaId: item._id, timelineId: timeline._id, userId: user._id }))
     ),
+    page,
+    pageCount: Math.max(Math.ceil(total / limit), 1),
+    total,
   });
 }

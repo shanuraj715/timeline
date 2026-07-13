@@ -42,24 +42,56 @@ export async function GET(request, { params }) {
 
   const { searchParams } = new URL(request.url);
   const status = searchParams.get("status"); // pending | processing | ready | failed | null (all)
-  const cursor = searchParams.get("cursor");
-  const limit = Math.min(Number(searchParams.get("limit")) || 60, 100);
 
   const query = { timelineId: timeline._id, deletedAt: null };
   if (status) query.processingStatus = status;
+
+  // Page-number pagination (not the cursor style the rest of this route
+  // used to use) — the Media Library tab needs to jump directly to an
+  // arbitrary page, which a cursor can't do.
+  const pageParam = searchParams.get("page");
+  if (pageParam !== null) {
+    const limit = Math.min(Number(searchParams.get("limit")) || 60, 100);
+    const page = Math.max(Number(pageParam) || 1, 1);
+
+    try {
+      const [items, total] = await Promise.all([
+        Media.find(query)
+          .sort({ createdAt: -1 })
+          .skip((page - 1) * limit)
+          .limit(limit),
+        Media.countDocuments(query),
+      ]);
+
+      return NextResponse.json({
+        media: items.map((item) =>
+          serializeMedia(item, signMediaToken({ mediaId: item._id, timelineId: timeline._id, userId: user._id }))
+        ),
+        page,
+        pageCount: Math.max(Math.ceil(total / limit), 1),
+        total,
+      });
+    } catch (err) {
+      return serverError(err, "Failed to load media library");
+    }
+  }
+
+  // Legacy cursor mode, kept for any other caller of this route.
+  const cursor = searchParams.get("cursor");
+  const limit = Math.min(Number(searchParams.get("limit")) || 60, 100);
   if (cursor) query.createdAt = { $lt: new Date(cursor) };
 
   try {
     const items = await Media.find(query).sort({ createdAt: -1 }).limit(limit + 1);
     const hasMore = items.length > limit;
-    const page = hasMore ? items.slice(0, limit) : items;
+    const cursorPage = hasMore ? items.slice(0, limit) : items;
 
     return NextResponse.json({
-      media: page.map((item) =>
+      media: cursorPage.map((item) =>
         serializeMedia(item, signMediaToken({ mediaId: item._id, timelineId: timeline._id, userId: user._id }))
       ),
       hasMore,
-      nextCursor: hasMore ? page[page.length - 1].createdAt.toISOString() : null,
+      nextCursor: hasMore ? cursorPage[cursorPage.length - 1].createdAt.toISOString() : null,
     });
   } catch (err) {
     return serverError(err, "Failed to load media library");

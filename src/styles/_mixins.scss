@@ -55,27 +55,31 @@
 // Base translucent surface. Kept separate from `glass`/`glass-dark` so both
 // can share the blur/border mechanics while varying which CSS custom
 // property backs the surface color and how strongly it shows through.
+// $border-tint must match the surface's own lightness — a white-tinted
+// border reads as a visible hairline against a dark surface but is
+// essentially invisible against a light one (and vice versa for black).
 @mixin glass-surface(
   $surface: var(--color-surface),
   $blur: 24px,
   $saturate: 1.8,
   $opacity: 68%,
-  $border-opacity: 40%
+  $border-opacity: 40%,
+  $border-tint: white
 ) {
   background: color-mix(in srgb, $surface $opacity, transparent);
   backdrop-filter: blur($blur) saturate($saturate);
   -webkit-backdrop-filter: blur($blur) saturate($saturate);
-  border: 1px solid color-mix(in srgb, white $border-opacity, transparent);
+  border: 1px solid color-mix(in srgb, $border-tint $border-opacity, transparent);
 }
 
 // Theme-reactive glass panel — mirrors globals.css's old `.glass`/
 // `.glass-panel` utilities. Use for surfaces that live inside the normal
 // (theme-aware) app chrome.
 @mixin glass($blur: 24px, $saturate: 1.8, $light-opacity: 68%, $dark-opacity: 55%) {
-  @include glass-surface(var(--color-surface), $blur, $saturate, $light-opacity, 40%);
+  @include glass-surface(var(--color-surface), $blur, $saturate, $light-opacity, 12%, black);
 
   :global([data-theme="dark"]) & {
-    @include glass-surface(var(--color-surface-dark), $blur, $saturate, $dark-opacity, 8%);
+    @include glass-surface(var(--color-surface-dark), $blur, $saturate, $dark-opacity, 8%, white);
   }
 }
 

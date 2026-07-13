@@ -1,9 +1,13 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 const BATCH_SIZE = 6;
+const MIN_PANEL_HEIGHT = 160;
+const MAX_PANEL_HEIGHT = 560;
+
+const UploadContext = createContext(null);
 
 function uploadBatch(slug, files, onProgress) {
   return new Promise((resolve, reject) => {
@@ -34,29 +38,33 @@ function uploadBatch(slug, files, onProgress) {
 }
 
 /**
- * Drives a batched upload queue: files are grouped (BATCH_SIZE at a time)
- * into multipart requests so a folder of hundreds of photos doesn't become
- * hundreds of individual round trips, while still reporting per-file
- * progress and status back to the UI.
+ * App-wide upload queue, mounted once at the root (see src/app/providers.jsx)
+ * so it survives navigating between routes — previously this state lived in
+ * a page-local hook instance, so switching from the timeline view back to
+ * the dashboard mid-upload silently dropped the in-progress queue.
  */
-export function useUpload(slug) {
+export function UploadProvider({ children }) {
   const [queue, setQueue] = useState([]);
+  const [collapsed, setCollapsed] = useState(false);
+  const [panelHeight, setPanelHeight] = useState(320);
   const queryClient = useQueryClient();
   const idCounter = useRef(0);
 
   const enqueue = useCallback(
-    async (fileList) => {
+    async (slug, fileList) => {
       const files = Array.from(fileList);
       if (!files.length) return;
 
       const items = files.map((file) => ({
         id: ++idCounter.current,
+        slug,
         file,
         name: file.name,
         progress: 0,
         status: "queued",
       }));
       setQueue((prev) => [...prev, ...items]);
+      setCollapsed(false);
 
       for (let i = 0; i < items.length; i += BATCH_SIZE) {
         const batch = items.slice(i, i + BATCH_SIZE);
@@ -100,12 +108,41 @@ export function useUpload(slug) {
 
       queryClient.invalidateQueries({ queryKey: ["days", slug] });
       queryClient.invalidateQueries({ queryKey: ["timelines"] });
+      queryClient.invalidateQueries({ queryKey: ["mediaLibrary", slug] });
     },
-    [slug, queryClient]
+    [queryClient]
   );
 
   const clear = useCallback(() => setQueue([]), []);
   const dismiss = useCallback((id) => setQueue((prev) => prev.filter((q) => q.id !== id)), []);
+  const toggleCollapsed = useCallback(() => setCollapsed((v) => !v), []);
 
-  return { queue, enqueue, clear, dismiss };
+  const resizePanel = useCallback((height) => {
+    setPanelHeight(Math.min(MAX_PANEL_HEIGHT, Math.max(MIN_PANEL_HEIGHT, height)));
+  }, []);
+
+  const value = useMemo(
+    () => ({ queue, enqueue, clear, dismiss, collapsed, toggleCollapsed, panelHeight, resizePanel }),
+    [queue, enqueue, clear, dismiss, collapsed, toggleCollapsed, panelHeight, resizePanel]
+  );
+
+  return <UploadContext.Provider value={value}>{children}</UploadContext.Provider>;
+}
+
+/**
+ * `slug` narrows the returned `enqueue` to a specific timeline (so existing
+ * call sites don't need to pass it on every call) — the underlying queue
+ * itself is shared app-wide regardless of which slug enqueued each item.
+ */
+export function useUpload(slug) {
+  const ctx = useContext(UploadContext);
+  if (!ctx) throw new Error("useUpload must be used within an UploadProvider");
+  const enqueue = useCallback((files) => ctx.enqueue(slug, files), [ctx, slug]);
+  return { queue: ctx.queue, enqueue, clear: ctx.clear, dismiss: ctx.dismiss };
+}
+
+export function useUploadWidget() {
+  const ctx = useContext(UploadContext);
+  if (!ctx) throw new Error("useUploadWidget must be used within an UploadProvider");
+  return ctx;
 }

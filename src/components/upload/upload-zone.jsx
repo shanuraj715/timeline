@@ -4,8 +4,7 @@ import { useCallback, useRef } from "react";
 import { useDropzone } from "react-dropzone";
 import { motion, AnimatePresence } from "framer-motion";
 import { FolderUp, ImageUp, Plus, UploadCloud } from "lucide-react";
-import { useUpload } from "@/hooks/useUpload";
-import { UploadQueuePanel } from "@/components/upload/upload-queue-panel";
+import { useUpload } from "@/components/providers/upload-provider";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -22,7 +21,7 @@ const ACCEPTED = {
 };
 
 export function UploadZone({ slug, canUpload, children }) {
-  const { queue, enqueue, clear } = useUpload(slug);
+  const { enqueue } = useUpload(slug);
   const filePickerRef = useRef(null);
   const folderPickerRef = useRef(null);
 
@@ -101,8 +100,6 @@ export function UploadZone({ slug, canUpload, children }) {
           />
         </div>
       )}
-
-      <UploadQueuePanel queue={queue} onClear={clear} />
     </div>
   );
 }

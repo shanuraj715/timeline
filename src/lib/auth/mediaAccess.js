@@ -12,7 +12,15 @@ import { permissions } from "@/lib/rbac/permissions";
  * Returns { media } on success, or null.
  */
 export async function authorizeMediaAccess(mediaId, token) {
-  const media = await Media.findOne({ _id: mediaId, deletedAt: null });
+  // Deliberately does NOT filter out soft-deleted media: the Trash tab
+  // needs to preview thumbnails/files of items before a user restores or
+  // permanently deletes them. Trashed items are only reachable via a token
+  // minted for a member who already passed a membership+role check when
+  // the trash listing was served (see app/api/timelines/[slug]/trash), or
+  // via the session-fallback viewMedia permission check below — trashed
+  // state doesn't need stricter access than normal media, just hidden
+  // from the default view.
+  const media = await Media.findOne({ _id: mediaId });
   if (!media) return null;
 
   if (token) {

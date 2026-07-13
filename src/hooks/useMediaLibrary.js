@@ -3,20 +3,26 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/apiClient";
 
-export function useMediaLibrary(slug, status) {
+export function useMediaLibrary(slug, { status, page = 1, limit = 60 } = {}) {
   return useQuery({
-    queryKey: ["mediaLibrary", slug, status],
-    queryFn: () => apiFetch(`/api/timelines/${slug}/media?${status ? `status=${status}` : ""}`),
-    select: (data) => data.media,
+    queryKey: ["mediaLibrary", slug, status, page, limit],
+    queryFn: () =>
+      apiFetch(
+        `/api/timelines/${slug}/media?page=${page}&limit=${limit}${status ? `&status=${status}` : ""}`
+      ),
+    // Keeps the previous page's data on screen (instead of a loading flash)
+    // while the next page is being fetched — react-query v5 dropped
+    // `keepPreviousData` as a query option in favor of this placeholder.
+    placeholderData: (previousData) => previousData,
     enabled: Boolean(slug),
   });
 }
 
-export function useTrash(slug) {
+export function useTrash(slug, { page = 1, limit = 60 } = {}) {
   return useQuery({
-    queryKey: ["trash", slug],
-    queryFn: () => apiFetch(`/api/timelines/${slug}/trash`),
-    select: (data) => data.media,
+    queryKey: ["trash", slug, page, limit],
+    queryFn: () => apiFetch(`/api/timelines/${slug}/trash?page=${page}&limit=${limit}`),
+    placeholderData: (previousData) => previousData,
     enabled: Boolean(slug),
   });
 }
