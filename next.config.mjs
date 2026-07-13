@@ -41,6 +41,8 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: CSP },
 ];
 
+const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:4000";
+
 const nextConfig = {
   reactStrictMode: true,
   eslint: {
@@ -59,6 +61,21 @@ const nextConfig = {
         headers: securityHeaders,
       },
     ];
+  },
+  // Backend-split migration (see the plan in progress): routes get added here
+  // one at a time, in lockstep with removing their Next.js API route
+  // equivalent, as each chunk of src/app/api/** is ported to the standalone
+  // backend project. Using `beforeFiles` + an explicit path list (not a
+  // blanket /api/:path*) is deliberate — anything NOT listed here keeps
+  // hitting this project's own not-yet-migrated route handlers, so the app
+  // stays fully working throughout the migration instead of breaking every
+  // route the moment this file changes. The browser never sees the backend's
+  // own origin: Next.js proxies the request server-side, so cookies/CSRF/CSP
+  // all keep working exactly as before.
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/api/health", destination: `${BACKEND_URL}/api/health` }],
+    };
   },
 };
 
