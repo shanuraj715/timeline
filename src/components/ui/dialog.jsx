@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import styles from "@/components/ui/dialog.module.scss";
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
@@ -9,32 +10,18 @@ export const DialogPortal = DialogPrimitive.Portal;
 export const DialogClose = DialogPrimitive.Close;
 
 export const DialogOverlay = forwardRef(({ className, ...props }, ref) => (
-  <DialogPrimitive.Overlay
-    ref={ref}
-    className={cn(
-      "fixed inset-0 z-50 bg-black/40 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-      className
-    )}
-    {...props}
-  />
+  <DialogPrimitive.Overlay ref={ref} className={cn(styles.overlay, className)} {...props} />
 ));
 DialogOverlay.displayName = "DialogOverlay";
 
 export const DialogContent = forwardRef(({ className, children, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(
-        "fixed left-1/2 top-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 glass-panel rounded-(--radius-card) border border-black/5 dark:border-white/10 p-6 shadow-(--shadow-lifted) duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-        className
-      )}
-      {...props}
-    >
+    <DialogPrimitive.Content ref={ref} className={cn(styles.content, className)} {...props}>
       {children}
-      <DialogPrimitive.Close className="absolute right-5 top-5 rounded-full p-1.5 opacity-60 transition-opacity hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10 focus:outline-none">
-        <X className="h-4 w-4" />
-        <span className="sr-only">Close</span>
+      <DialogPrimitive.Close className={styles.closeButton}>
+        <X size={16} />
+        <span className={styles.srOnly}>Close</span>
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </DialogPortal>
@@ -42,32 +29,19 @@ export const DialogContent = forwardRef(({ className, children, ...props }, ref)
 DialogContent.displayName = "DialogContent";
 
 export function DialogHeader({ className, ...props }) {
-  return <div className={cn("flex flex-col gap-1.5 text-left", className)} {...props} />;
+  return <div className={cn(styles.header, className)} {...props} />;
 }
 
 export function DialogFooter({ className, ...props }) {
-  return (
-    <div
-      className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
-      {...props}
-    />
-  );
+  return <div className={cn(styles.footer, className)} {...props} />;
 }
 
 export const DialogTitle = forwardRef(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title
-    ref={ref}
-    className={cn("text-lg font-semibold tracking-tight", className)}
-    {...props}
-  />
+  <DialogPrimitive.Title ref={ref} className={cn(styles.title, className)} {...props} />
 ));
 DialogTitle.displayName = "DialogTitle";
 
 export const DialogDescription = forwardRef(({ className, ...props }, ref) => (
-  <DialogPrimitive.Description
-    ref={ref}
-    className={cn("text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)", className)}
-    {...props}
-  />
+  <DialogPrimitive.Description ref={ref} className={cn(styles.description, className)} {...props} />
 ));
 DialogDescription.displayName = "DialogDescription";

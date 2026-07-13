@@ -1,9 +1,10 @@
 import { cn } from "@/lib/utils";
+import styles from "@/components/ui/skeleton.module.scss";
 
 export function Skeleton({ className, ...props }) {
   return (
     <div
-      className={cn("animate-pulse rounded-lg bg-black/6 dark:bg-white/8", className)}
+      className={cn(styles.skeleton, className)}
       {...props}
     />
   );

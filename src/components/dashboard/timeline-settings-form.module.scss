@@ -1,0 +1,62 @@
+@use "mixins" as *;
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: rem(24);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: rem(16);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: rem(6);
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: rem(12);
+  border: 1px solid color-mix(in srgb, black 8%, transparent);
+  padding: rem(12) rem(16);
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.toggleTitle {
+  font-size: rem(14);
+  font-weight: 500;
+}
+
+.toggleDesc {
+  font-size: rem(12);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.spinIcon {
+  @include spin;
+}
+
+.submitButton {
+  align-self: flex-start;
+}
+
+.dangerCard {
+  border-color: color-mix(in srgb, var(--color-danger) 20%, transparent);
+}
+
+.dangerTitle {
+  color: var(--color-danger);
+}

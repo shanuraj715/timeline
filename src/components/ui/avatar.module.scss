@@ -1,0 +1,40 @@
+@use "mixins" as *;
+
+.root {
+  position: relative;
+  display: flex;
+  height: rem(36);
+  width: rem(36);
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 1px color-mix(in srgb, black 5%, transparent);
+
+  :global([data-theme="dark"]) & {
+    box-shadow: 0 0 0 1px color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.image {
+  aspect-ratio: 1 / 1;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.fallback {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  font-size: rem(12);
+  font-weight: 500;
+  color: var(--color-accent);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-accent-soft-dark);
+  }
+}

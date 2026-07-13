@@ -1,0 +1,30 @@
+@use "mixins" as *;
+
+.wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.iconBadge {
+  display: flex;
+  height: rem(32);
+  width: rem(32);
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px; // rounded-xl
+  background: var(--color-accent);
+  color: white;
+  box-shadow: var(--shadow-soft);
+}
+
+.icon {
+  height: rem(18);
+  width: rem(18);
+}
+
+.wordmark {
+  font-size: rem(17);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}

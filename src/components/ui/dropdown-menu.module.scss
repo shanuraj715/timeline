@@ -1,0 +1,161 @@
+@use "mixins" as *;
+
+// Shared "glass-panel" surface (matches globals.css's .glass-panel utility)
+// for the floating menu content + sub-menu content.
+@mixin menu-surface {
+  overflow: hidden;
+  border-radius: rem(16px); // rounded-2xl
+  border: 1px solid color-mix(in srgb, black 5%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  backdrop-filter: blur(32px) saturate(1.6);
+  -webkit-backdrop-filter: blur(32px) saturate(1.6);
+  box-shadow: var(--shadow-lifted);
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 10%, transparent);
+    background: color-mix(in srgb, var(--color-surface-dark) 72%, transparent);
+  }
+}
+
+// Shared item look for Item / CheckboxItem / RadioItem.
+@mixin menu-item-base {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+  user-select: none;
+  align-items: center;
+  border-radius: rem(12px); // rounded-xl
+  font-size: rem(14px);
+  outline: none;
+  transition: background-color duration(fast) var(--ease-apple);
+
+  &:focus {
+    background: color-mix(in srgb, black 6%, transparent);
+  }
+
+  :global([data-theme="dark"]) &:focus {
+    background: color-mix(in srgb, white 10%, transparent);
+  }
+
+  &[data-disabled] {
+    pointer-events: none;
+    opacity: 0.4;
+  }
+}
+
+.content {
+  z-index: z(modal);
+  min-width: 10rem;
+  padding: 6px;
+  @include menu-surface;
+  @include enter-exit-animation(zoom-in, zoom-out, 200ms);
+}
+
+.item {
+  @include menu-item-base;
+  gap: 8px;
+  padding: 8px 10px;
+}
+
+.itemInset {
+  padding-left: 32px;
+}
+
+.itemDestructive {
+  color: var(--color-danger);
+
+  &:focus {
+    background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  }
+
+  :global([data-theme="dark"]) &:focus {
+    background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  }
+}
+
+.checkboxItem,
+.radioItem {
+  @include menu-item-base;
+  padding: 8px 10px 8px 32px;
+}
+
+.itemIndicator {
+  position: absolute;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: rem(14px);
+  height: rem(14px);
+}
+
+.radioIndicatorIcon {
+  fill: currentColor;
+}
+
+.label {
+  padding: 6px 10px;
+  font-size: rem(12px);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.labelInset {
+  padding-left: 32px;
+}
+
+.separator {
+  margin: 6px -6px;
+  height: 1px;
+  background: color-mix(in srgb, black 8%, transparent);
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.subTrigger {
+  display: flex;
+  cursor: pointer;
+  user-select: none;
+  align-items: center;
+  border-radius: rem(12px);
+  padding: 8px 10px;
+  font-size: rem(14px);
+  outline: none;
+
+  &:focus {
+    background: color-mix(in srgb, black 6%, transparent);
+  }
+
+  :global([data-theme="dark"]) &:focus {
+    background: color-mix(in srgb, white 10%, transparent);
+  }
+
+  &[data-state="open"] {
+    background: color-mix(in srgb, black 6%, transparent);
+  }
+
+  :global([data-theme="dark"]) &[data-state="open"] {
+    background: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.subTriggerInset {
+  padding-left: 32px;
+}
+
+.subTriggerChevron {
+  margin-left: auto;
+}
+
+.subContent {
+  z-index: z(modal);
+  min-width: 8rem;
+  padding: 6px;
+  @include menu-surface;
+}

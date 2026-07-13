@@ -1,0 +1,108 @@
+@use "mixins" as *;
+
+.container {
+  margin-inline: auto;
+  max-width: 80rem;
+  padding: rem(40) rem(16);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    padding-inline: rem(32);
+  }
+}
+
+.headerRow {
+  display: flex;
+  flex-direction: column;
+  gap: rem(16);
+
+  @include respond-to(sm) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.title {
+  font-size: rem(24);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin-top: rem(6);
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.grid {
+  margin-top: rem(32);
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: rem(20);
+
+  @include respond-to(sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include respond-to(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.skeletonCard {
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-card);
+}
+
+.emptyState {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: rem(12);
+  border-radius: var(--radius-card);
+  border: 1px dashed color-mix(in srgb, black 10%, transparent);
+  padding-block: rem(80);
+  text-align: center;
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 15%, transparent);
+  }
+}
+
+.emptyIconWrap {
+  display: flex;
+  height: rem(48);
+  width: rem(48);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-accent-soft-dark);
+  }
+}
+
+.emptyIcon {
+  color: var(--color-accent);
+}
+
+.emptyText {
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}

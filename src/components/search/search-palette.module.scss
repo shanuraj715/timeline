@@ -1,0 +1,159 @@
+@use "mixins" as *;
+
+// Overrides DialogContent's (ui/dialog.jsx) own centering. Must use the
+// `transform` property (not the standalone `translate` property) since
+// dialog.module.scss's `.content` positions itself via
+// `transform: translate(-50%, -50%)` — overriding with the standalone
+// `translate` property wouldn't touch that at all, since they're
+// independent CSS properties that compose rather than override each other.
+.dialogContent {
+  max-width: 42rem; // max-w-2xl
+  gap: 0;
+  padding: 0;
+  top: 12%;
+  transform: translate(-50%, 0);
+}
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-bottom: 1px solid color-mix(in srgb, black 8%, transparent);
+
+  :global([data-theme="dark"]) & {
+    border-bottom-color: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.filterToggle {
+  height: rem(28); // h-7
+  font-size: rem(12); // text-xs
+}
+
+.facetList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 8px 8px;
+}
+
+.activeTagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 8px 8px;
+}
+
+.loadingRow {
+  @include flex-center;
+  padding: 40px 0;
+}
+
+.loadingIcon {
+  color: var(--color-ink-muted);
+  @include spin;
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.resultsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 8px;
+
+  @include respond-to(sm) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+// The `!` markers in the original Tailwind (`!items-stretch !p-1`) forced an
+// override past CommandItem's own base alignment/padding; preserved here
+// with !important so the guarantee isn't weakened by this being a separate
+// stylesheet instead of a twMerge-deduped class string.
+.resultItem {
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 4px;
+  padding: 4px !important;
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 8px; // rounded-lg
+  background: color-mix(in srgb, black 5%, transparent);
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.thumbImg {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.favoriteBadge {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  fill: white;
+  color: white;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.06));
+}
+
+.resultDate {
+  @include truncate;
+  font-size: rem(10);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.chip {
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  padding: 4px 10px;
+  font-size: rem(12);
+  transition:
+    background-color duration(fast) var(--ease-apple),
+    color duration(fast) var(--ease-apple),
+    border-color duration(fast) var(--ease-apple);
+}
+
+.chipActive {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-accent-soft-dark);
+  }
+}
+
+.chipInactive {
+  border-color: color-mix(in srgb, black 10%, transparent);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 15%, transparent);
+    color: var(--color-ink-muted-dark);
+  }
+
+  &:hover {
+    background: color-mix(in srgb, black 5%, transparent);
+
+    :global([data-theme="dark"]) & {
+      background: color-mix(in srgb, white 10%, transparent);
+    }
+  }
+}

@@ -1,0 +1,21 @@
+@use "mixins" as *;
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.skeleton {
+  border-radius: rem(8);
+  background: color-mix(in srgb, black 6%, transparent);
+  animation: skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 8%, transparent);
+  }
+}

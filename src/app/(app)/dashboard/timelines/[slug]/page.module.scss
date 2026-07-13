@@ -1,0 +1,82 @@
+@use "mixins" as *;
+
+.loadingWrap {
+  margin-inline: auto;
+  max-width: 48rem;
+  padding: rem(40) rem(16);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    padding-inline: rem(32);
+  }
+}
+
+.skeletonTitle {
+  height: rem(32);
+  width: rem(256);
+}
+
+.skeletonBody {
+  margin-top: rem(24);
+  height: rem(256);
+  border-radius: var(--radius-card);
+}
+
+.container {
+  margin-inline: auto;
+  max-width: 64rem;
+  padding: rem(40) rem(16);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    padding-inline: rem(32);
+  }
+}
+
+.backLink {
+  margin-bottom: rem(16);
+  display: inline-flex;
+  align-items: center;
+  gap: rem(6);
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  &:hover {
+    color: var(--color-ink);
+  }
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  :global([data-theme="dark"]) &:hover {
+    color: var(--color-ink-dark);
+  }
+}
+
+.title {
+  font-size: rem(24);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin-top: rem(4);
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.tabs {
+  margin-top: rem(24);
+}

@@ -1,0 +1,109 @@
+@use "mixins" as *;
+
+.wrapper {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.headerBlock {
+  margin-bottom: rem(32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: rem(12);
+  text-align: center;
+}
+
+.tagline {
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.card {
+  padding: rem(28);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: rem(16);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: rem(6);
+}
+
+.passwordWrap {
+  position: relative;
+}
+
+.passwordInput {
+  padding-right: rem(40);
+}
+
+.toggleVisibility {
+  position: absolute;
+  right: rem(12);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-ink-muted);
+
+  &:hover {
+    color: var(--color-ink);
+  }
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  :global([data-theme="dark"]) &:hover {
+    color: var(--color-ink-dark);
+  }
+}
+
+.fieldError {
+  font-size: rem(12);
+  color: var(--color-danger);
+}
+
+.errorBox {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  padding: rem(8) rem(12);
+  font-size: rem(14);
+  color: var(--color-danger);
+}
+
+.submitBtn {
+  margin-top: rem(4);
+}
+
+.spinIcon {
+  @include spin;
+}
+
+.footerText {
+  margin-top: rem(24);
+  text-align: center;
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.footerLink {
+  font-weight: 500;
+  color: var(--color-accent);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

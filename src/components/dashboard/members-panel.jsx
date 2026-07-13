@@ -27,6 +27,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import styles from "@/components/dashboard/members-panel.module.scss";
 
 function initials(name = "") {
   return name.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("");
@@ -69,36 +70,36 @@ export function MembersPanel({ slug, actorRole }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={styles.wrapper}>
       {canManage && (
-        <div className="flex justify-end">
+        <div className={styles.inviteRow}>
           <InviteDialog slug={slug} />
         </div>
       )}
 
-      <div className="flex flex-col gap-1">
-        {isLoading && <Skeleton className="h-16 rounded-xl" />}
+      <div className={styles.memberList}>
+        {isLoading && <Skeleton className={styles.skeletonRow} />}
         {members?.map((m) => (
           <div
             key={m.userId}
-            className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 hover:bg-black/3 dark:hover:bg-white/5"
+            className={styles.memberRow}
           >
-            <div className="flex items-center gap-3">
+            <div className={styles.memberInfo}>
               <Avatar>
                 <AvatarFallback>{initials(m.name)}</AvatarFallback>
               </Avatar>
               <div>
-                <p className="text-sm font-medium">
-                  {m.name} {m.userId === user?.id && <span className="text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">(you)</span>}
+                <p className={styles.memberName}>
+                  {m.name} {m.userId === user?.id && <span className={styles.youTag}>(you)</span>}
                 </p>
-                <p className="text-xs text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">{m.email}</p>
+                <p className={styles.memberEmail}>{m.email}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className={styles.memberActions}>
               {canManage && m.role !== "owner" ? (
                 <Select value={m.role} onValueChange={(role) => handleRoleChange(m.userId, role)}>
-                  <SelectTrigger className="h-8 w-28 text-xs">
+                  <SelectTrigger className={styles.roleSelect}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -108,7 +109,7 @@ export function MembersPanel({ slug, actorRole }) {
                   </SelectContent>
                 </Select>
               ) : (
-                <Badge variant="secondary" className="capitalize">
+                <Badge variant="secondary" className={styles.roleBadge}>
                   {m.role}
                 </Badge>
               )}
@@ -117,7 +118,7 @@ export function MembersPanel({ slug, actorRole }) {
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button variant="ghost" size="icon-sm">
-                      <X className="h-4 w-4" />
+                      <X size={16} />
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
@@ -141,20 +142,20 @@ export function MembersPanel({ slug, actorRole }) {
 
       {canManage && invitations?.length > 0 && (
         <div>
-          <p className="mb-2 text-xs font-medium text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">Pending invitations</p>
-          <div className="flex flex-col gap-1">
+          <p className={styles.pendingHeading}>Pending invitations</p>
+          <div className={styles.memberList}>
             {invitations.map((inv) => (
               <div
                 key={inv.id}
-                className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 hover:bg-black/3 dark:hover:bg-white/5"
+                className={styles.memberRow}
               >
-                <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/5 dark:bg-white/10">
-                    <Clock className="h-4 w-4 text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)" />
+                <div className={styles.memberInfo}>
+                  <span className={styles.clockAvatar}>
+                    <Clock size={16} className={styles.clockIcon} />
                   </span>
                   <div>
-                    <p className="text-sm font-medium">{inv.email}</p>
-                    <p className="text-xs text-(--color-ink-muted) dark:text-(--color-ink-muted-dark) capitalize">Invited as {inv.role}</p>
+                    <p className={styles.memberName}>{inv.email}</p>
+                    <p className={styles.invitedAs}>Invited as {inv.role}</p>
                   </div>
                 </div>
                 <Button
@@ -163,7 +164,7 @@ export function MembersPanel({ slug, actorRole }) {
                   onClick={() => handleRevoke(inv.id)}
                   disabled={revokeInvitation.isPending}
                 >
-                  {revokeInvitation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Revoke"}
+                  {revokeInvitation.isPending ? <Loader2 size={16} className={styles.spinIcon} /> : "Revoke"}
                 </Button>
               </div>
             ))}

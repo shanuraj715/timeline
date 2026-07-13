@@ -1,0 +1,135 @@
+@use "mixins" as *;
+
+.page {
+  display: flex;
+  height: 100vh;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-canvas);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-canvas-dark);
+  }
+}
+
+// Faithfully matches the original Tailwind `z-40`: this header has no
+// `position` set (unlike the sticky headers in (app)/layout.jsx and
+// admin/page.jsx), so z-index is a no-op here exactly as it was before this
+// migration — it does not establish a stacking context. The media preview
+// modal (see src/components/viewer/media-viewer.module.scss) and its
+// metadata panel both portal to document.body with position: fixed and much
+// higher z-index (z(modal)=50 / z(panel)=100000, plus the lightbox library's
+// own .yarl__portal at 9999), so they always stack above this static header
+// regardless. Nothing about that interaction changes here.
+.header {
+  z-index: z(header);
+  @include glass;
+  border-color: color-mix(in srgb, black 5%, transparent);
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.headerInner {
+  margin-inline: auto;
+  display: flex;
+  height: rem(64);
+  max-width: 80rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: rem(12);
+  padding-inline: rem(16);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    padding-inline: rem(32);
+  }
+}
+
+.left {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: rem(12);
+
+  @include respond-to(sm) {
+    gap: rem(16);
+  }
+}
+
+.logoLink {
+  flex-shrink: 0;
+}
+
+// Mirrors the original `[&>span:last-child]:hidden sm:[&>span:last-child]:inline`
+// arbitrary-variant selector: hides the Logo's text label below `sm`, so only
+// the icon mark shows next to the breadcrumb on narrow viewports. `span` is a
+// plain element selector (not a CSS-module class), so no :global() wrapper is
+// needed here.
+.logoLabel {
+  > span:last-child {
+    display: none;
+  }
+
+  @include respond-to(sm) {
+    > span:last-child {
+      display: inline;
+    }
+  }
+}
+
+.separator {
+  display: none;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  @include respond-to(sm) {
+    display: inline;
+  }
+}
+
+.timelineTitle {
+  @include truncate;
+  font-size: rem(14);
+  font-weight: 500;
+}
+
+.right {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: rem(4);
+
+  @include respond-to(sm) {
+    gap: rem(8);
+  }
+}
+
+.settingsLink {
+  display: flex;
+  height: rem(36);
+  width: rem(36);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+
+  &:hover {
+    background: color-mix(in srgb, black 5%, transparent);
+  }
+
+  :global([data-theme="dark"]) &:hover {
+    background: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.main {
+  flex: 1;
+  overflow: hidden;
+}

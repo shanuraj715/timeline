@@ -1,0 +1,30 @@
+@use "mixins" as *;
+
+.content {
+  z-index: z(modal);
+  border-radius: rem(8px); // rounded-lg
+  background: var(--color-ink);
+  padding: 6px 10px;
+  font-size: rem(12px);
+  color: white;
+  box-shadow: var(--shadow-soft);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-ink-dark);
+    color: black;
+  }
+
+  // Radix Tooltip.Content's data-state values are "delayed-open" /
+  // "instant-open" / "closed" — NOT the generic "open" used by every other
+  // Radix primitive here, so the shared enter-exit-animation() mixin (which
+  // hardcodes [data-state="open"]) doesn't match. Animation written by hand
+  // against the real attribute values instead.
+  &[data-state="delayed-open"],
+  &[data-state="instant-open"] {
+    animation: zoom-in 200ms var(--ease-apple) both;
+  }
+
+  &[data-state="closed"] {
+    animation: zoom-out 200ms var(--ease-apple) both;
+  }
+}

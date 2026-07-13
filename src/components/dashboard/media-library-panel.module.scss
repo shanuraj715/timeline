@@ -1,0 +1,162 @@
+@use "mixins" as *;
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: rem(16);
+}
+
+.uploadLabel {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: rem(8);
+  border-radius: rem(12);
+  border: 1px dashed color-mix(in srgb, black 15%, transparent);
+  padding: rem(24) 0;
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+  transition: background-color duration(fast) var(--ease-apple);
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 20%, transparent);
+    color: var(--color-ink-muted-dark);
+  }
+
+  &:hover {
+    background: color-mix(in srgb, black 3%, transparent);
+
+    :global([data-theme="dark"]) & {
+      background: color-mix(in srgb, white 5%, transparent);
+    }
+  }
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.selectionBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: rem(12);
+  background: var(--color-accent-soft);
+  padding: rem(10) rem(16);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-accent-soft-dark);
+  }
+}
+
+.selectionCount {
+  font-size: rem(14);
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.selectionActions {
+  display: flex;
+  gap: rem(8);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: rem(8);
+
+  @include respond-to(sm) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  @include respond-to(md) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.skeletonTile {
+  aspect-ratio: 1 / 1;
+  border-radius: rem(12);
+}
+
+.emptyState {
+  padding: rem(48) 0;
+  text-align: center;
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: rem(12);
+  border: 2px solid transparent;
+  background: color-mix(in srgb, black 5%, transparent);
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.tileSelected {
+  border-color: var(--color-accent);
+}
+
+.tileDisabled {
+  cursor: default;
+}
+
+.thumbnail {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.processingOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, black 50%, transparent);
+}
+
+.errorIcon {
+  color: var(--color-danger);
+}
+
+@keyframes tile-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.pendingIcon {
+  color: white;
+  animation: tile-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.favoriteIcon {
+  position: absolute;
+  right: rem(6);
+  top: rem(6);
+  fill: white;
+  color: white;
+}
+
+.statusBadge {
+  position: absolute;
+  bottom: rem(6);
+  left: rem(6);
+  font-size: rem(9);
+}

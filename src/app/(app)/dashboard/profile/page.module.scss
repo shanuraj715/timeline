@@ -1,0 +1,156 @@
+@use "mixins" as *;
+
+.container {
+  margin-inline: auto;
+  max-width: 42rem;
+  padding: rem(40) rem(16);
+  display: flex;
+  flex-direction: column;
+  gap: rem(24);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    padding-inline: rem(32);
+  }
+}
+
+.title {
+  font-size: rem(24);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.subtitle {
+  margin-top: rem(4);
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.accountContent {
+  display: flex;
+  flex-direction: column;
+  gap: rem(12);
+  font-size: rem(14);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.rowLabel {
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.rowValue {
+  font-weight: 500;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: rem(16);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: rem(6);
+}
+
+.errorText {
+  font-size: rem(14);
+  color: var(--color-danger);
+}
+
+.submitBtn {
+  align-self: flex-start;
+}
+
+.spinIcon {
+  @include spin;
+}
+
+.sessionsContent {
+  display: flex;
+  flex-direction: column;
+  gap: rem(4);
+}
+
+.mutedText {
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.divider {
+  margin-block: rem(12);
+}
+
+.sessionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: rem(12);
+}
+
+.sessionLeft {
+  display: flex;
+  align-items: center;
+  gap: rem(12);
+}
+
+.mutedIcon {
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.deviceName {
+  font-size: rem(14);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: rem(8);
+}
+
+.deviceMeta {
+  font-size: rem(12);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.warningBox {
+  margin-top: rem(8);
+  display: flex;
+  align-items: flex-start;
+  gap: rem(8);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+  padding: rem(12);
+  font-size: rem(12);
+  color: var(--color-warning);
+}
+
+.warningIcon {
+  flex-shrink: 0;
+}

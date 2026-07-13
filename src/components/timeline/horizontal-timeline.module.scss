@@ -1,0 +1,57 @@
+@use "mixins" as *;
+
+.scrollContainer {
+  display: flex;
+  height: 100%;
+  cursor: grab;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-inline: 10vw;
+  outline: none;
+  @include scrollbar-hidden;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.loadingRow {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.skeletonItem {
+  height: 112px;
+  width: 112px;
+  border-radius: 16px;
+}
+
+.track {
+  position: relative;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.prevLoader {
+  position: absolute;
+  left: -40px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.nextLoader {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.loaderIcon {
+  color: var(--color-ink-muted);
+  @include spin;
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}

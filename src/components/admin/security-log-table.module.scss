@@ -1,0 +1,73 @@
+@use "mixins" as *;
+
+.skeleton {
+  height: rem(256);
+  border-radius: var(--radius-card);
+}
+
+.emptyState {
+  padding: rem(48) 0;
+  text-align: center;
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: rem(4);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: rem(12);
+  border-radius: rem(12);
+  padding: rem(10) rem(12);
+
+  &:hover {
+    background-color: color-mix(in srgb, black 3%, transparent);
+
+    :global([data-theme="dark"]) & {
+      background-color: color-mix(in srgb, white 5%, transparent);
+    }
+  }
+}
+
+.rowLeft {
+  display: flex;
+  align-items: center;
+  gap: rem(12);
+}
+
+.severeIcon {
+  flex-shrink: 0;
+  color: var(--color-danger);
+}
+
+.actionLine {
+  font-size: rem(14);
+}
+
+.actionBadge {
+  margin-right: rem(8);
+}
+
+.ipText,
+.timestamp {
+  font-size: rem(12);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.timestamp {
+  flex-shrink: 0;
+}

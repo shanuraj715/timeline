@@ -13,6 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import styles from "@/components/shared/user-menu.module.scss";
 
 function initials(name = "") {
   return name
@@ -36,40 +37,40 @@ export function UserMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-(--color-accent)/40">
+      <DropdownMenuTrigger className={styles.trigger}>
         <Avatar>
           <AvatarImage src={user.avatarUrl || undefined} alt={user.name} />
           <AvatarFallback>{initials(user.name)}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-(--color-ink) dark:text-(--color-ink-dark)">
+      <DropdownMenuContent align="end" className={styles.menuContent}>
+        <DropdownMenuLabel className={styles.menuLabel}>
+          <span className={styles.userName}>
             {user.name}
           </span>
-          <span className="truncate text-xs font-normal text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">{user.email}</span>
+          <span className={styles.userEmail}>{user.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/dashboard/profile">
-            <UserIcon className="h-4 w-4" /> Profile
+            <UserIcon size={16} /> Profile
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/dashboard/settings">
-            <Settings className="h-4 w-4" /> Settings
+            <Settings size={16} /> Settings
           </Link>
         </DropdownMenuItem>
         {user.role === "superadmin" && (
           <DropdownMenuItem asChild>
             <Link href="/admin">
-              <ShieldCheck className="h-4 w-4" /> Admin panel
+              <ShieldCheck size={16} /> Admin panel
             </Link>
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem destructive onSelect={handleLogout}>
-          <LogOut className="h-4 w-4" /> Log out
+          <LogOut size={16} /> Log out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

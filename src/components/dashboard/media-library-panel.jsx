@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import styles from "@/components/dashboard/media-library-panel.module.scss";
 
 export function MediaLibraryPanel({ slug, canUpload }) {
   const { data: media, isLoading } = useMediaLibrary(slug);
@@ -47,16 +48,16 @@ export function MediaLibraryPanel({ slug, canUpload }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.wrapper}>
       {canUpload && (
-        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-black/15 dark:border-white/20 py-6 text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark) hover:bg-black/3 dark:hover:bg-white/5">
-          <UploadIcon className="h-4 w-4" />
+        <label className={styles.uploadLabel}>
+          <UploadIcon size={16} />
           Click to upload, or drag files onto the timeline
           <input
             type="file"
             multiple
             accept="image/*,video/*"
-            className="hidden"
+            className={styles.hiddenInput}
             onChange={(e) => {
               if (e.target.files?.length) enqueue(e.target.files);
               e.target.value = "";
@@ -66,14 +67,14 @@ export function MediaLibraryPanel({ slug, canUpload }) {
       )}
 
       {selected.size > 0 && (
-        <div className="flex items-center justify-between rounded-xl bg-(--color-accent-soft) dark:bg-(--color-accent-soft-dark) px-4 py-2.5">
-          <span className="text-sm font-medium text-(--color-accent)">{selected.size} selected</span>
-          <div className="flex gap-2">
+        <div className={styles.selectionBar}>
+          <span className={styles.selectionCount}>{selected.size} selected</span>
+          <div className={styles.selectionActions}>
             <Button size="sm" variant="secondary" onClick={bulkFavorite}>
-              <Heart className="h-3.5 w-3.5" /> Favorite
+              <Heart size={14} /> Favorite
             </Button>
             <Button size="sm" variant="destructive" onClick={bulkDelete}>
-              <Trash2 className="h-3.5 w-3.5" /> Delete
+              <Trash2 size={14} /> Delete
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
               Clear
@@ -83,19 +84,19 @@ export function MediaLibraryPanel({ slug, canUpload }) {
       )}
 
       {isLoading && (
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6">
+        <div className={styles.grid}>
           {Array.from({ length: 12 }).map((_, i) => (
-            <Skeleton key={i} className="aspect-square rounded-xl" />
+            <Skeleton key={i} className={styles.skeletonTile} />
           ))}
         </div>
       )}
 
       {!isLoading && media?.length === 0 && (
-        <p className="py-12 text-center text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">No media uploaded yet.</p>
+        <p className={styles.emptyState}>No media uploaded yet.</p>
       )}
 
       {media?.length > 0 && (
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6">
+        <div className={styles.grid}>
           {media.map((item) => (
             <button
               key={item.id}
@@ -103,29 +104,29 @@ export function MediaLibraryPanel({ slug, canUpload }) {
               disabled={!canUpload}
               onClick={() => canUpload && toggleSelect(item.id)}
               className={cn(
-                "group relative aspect-square overflow-hidden rounded-xl border-2 bg-black/5 dark:bg-white/10",
-                selected.has(item.id) ? "border-(--color-accent)" : "border-transparent",
-                !canUpload && "cursor-default"
+                styles.tile,
+                selected.has(item.id) && styles.tileSelected,
+                !canUpload && styles.tileDisabled
               )}
             >
               {item.thumbnailUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={item.thumbnailUrl} alt="" className="h-full w-full object-cover" />
+                <img src={item.thumbnailUrl} alt="" className={styles.thumbnail} />
               )}
               {item.processingStatus !== "ready" && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                <div className={styles.processingOverlay}>
                   {item.processingStatus === "failed" ? (
-                    <AlertCircle className="h-5 w-5 text-(--color-danger)" />
+                    <AlertCircle size={20} className={styles.errorIcon} />
                   ) : (
-                    <Clock className="h-5 w-5 animate-pulse text-white" />
+                    <Clock size={20} className={styles.pendingIcon} />
                   )}
                 </div>
               )}
-              {item.favorite && <Heart className="absolute right-1.5 top-1.5 h-3.5 w-3.5 fill-white text-white" />}
+              {item.favorite && <Heart size={14} className={styles.favoriteIcon} />}
               {item.processingStatus !== "ready" && (
                 <Badge
                   variant={item.processingStatus === "failed" ? "destructive" : "secondary"}
-                  className="absolute bottom-1.5 left-1.5 text-[9px]"
+                  className={styles.statusBadge}
                 >
                   {item.processingStatus}
                 </Badge>

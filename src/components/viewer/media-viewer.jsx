@@ -13,6 +13,7 @@ import { format } from "date-fns";
 import { useDayMedia } from "@/hooks/useDayMedia";
 import { MetadataPanel } from "@/components/viewer/metadata-panel";
 import styles from "@/components/viewer/media-viewer.module.scss";
+import "@/components/viewer/media-viewer.global.scss";
 
 function toSlide(item) {
   if (item.type === "video") {

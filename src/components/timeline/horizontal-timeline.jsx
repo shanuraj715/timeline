@@ -8,6 +8,7 @@ import { useHorizontalScroll } from "@/hooks/useHorizontalScroll";
 import { DayNode } from "@/components/timeline/day-node";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Loader2 } from "lucide-react";
+import styles from "@/components/timeline/horizontal-timeline.module.scss";
 
 const NODE_WIDTH = 152;
 const EDGE_THRESHOLD = 6;
@@ -104,21 +105,21 @@ export function HorizontalTimeline({ slug, onOpenDay }) {
       ref={scrollRef}
       tabIndex={0}
       aria-label="Timeline, scroll horizontally to browse memories chronologically"
-      className="scrollbar-none flex h-full cursor-grab items-center overflow-x-auto overflow-y-hidden px-[10vw] outline-none active:cursor-grabbing"
+      className={styles.scrollContainer}
     >
       {isLoading && (
-        <div className="flex items-center gap-6">
+        <div className={styles.loadingRow}>
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 w-28 rounded-2xl" />
+            <Skeleton key={i} className={styles.skeletonItem} />
           ))}
         </div>
       )}
 
       {!isLoading && days.length > 0 && (
-        <div className="relative h-full shrink-0" style={{ width: virtualizer.getTotalSize() }}>
+        <div className={styles.track} style={{ width: virtualizer.getTotalSize() }}>
           {isFetchingPreviousPage && (
-            <div className="absolute -left-10 top-1/2 -translate-y-1/2">
-              <Loader2 className="h-4 w-4 animate-spin text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)" />
+            <div className={styles.prevLoader}>
+              <Loader2 size={16} className={styles.loaderIcon} />
             </div>
           )}
           {virtualItems.map((virtualItem) => (
@@ -138,11 +139,8 @@ export function HorizontalTimeline({ slug, onOpenDay }) {
             />
           ))}
           {isFetchingNextPage && (
-            <div
-              className="absolute top-1/2 -translate-y-1/2"
-              style={{ left: virtualizer.getTotalSize() + 16 }}
-            >
-              <Loader2 className="h-4 w-4 animate-spin text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)" />
+            <div className={styles.nextLoader} style={{ left: virtualizer.getTotalSize() + 16 }}>
+              <Loader2 size={16} className={styles.loaderIcon} />
             </div>
           )}
         </div>

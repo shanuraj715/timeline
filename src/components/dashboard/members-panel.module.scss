@@ -1,0 +1,132 @@
+@use "mixins" as *;
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: rem(24);
+}
+
+.inviteRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.memberList {
+  display: flex;
+  flex-direction: column;
+  gap: rem(4);
+}
+
+.skeletonRow {
+  height: rem(64);
+  border-radius: rem(12);
+}
+
+.memberRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: rem(12);
+  border-radius: rem(12);
+  padding: rem(10) rem(12);
+  transition: background-color duration(fast) var(--ease-apple);
+
+  &:hover {
+    background: color-mix(in srgb, black 3%, transparent);
+
+    :global([data-theme="dark"]) & {
+      background: color-mix(in srgb, white 5%, transparent);
+    }
+  }
+}
+
+.memberInfo {
+  display: flex;
+  align-items: center;
+  gap: rem(12);
+}
+
+.memberName {
+  font-size: rem(14);
+  font-weight: 500;
+}
+
+.youTag {
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.memberEmail {
+  font-size: rem(12);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.memberActions {
+  display: flex;
+  align-items: center;
+  gap: rem(8);
+}
+
+.roleSelect {
+  height: rem(32);
+  width: rem(112);
+  font-size: rem(12);
+}
+
+.roleBadge {
+  text-transform: capitalize;
+}
+
+.pendingHeading {
+  margin-bottom: rem(8);
+  font-size: rem(12);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.clockAvatar {
+  display: flex;
+  height: rem(36);
+  width: rem(36);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, black 5%, transparent);
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.clockIcon {
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.invitedAs {
+  font-size: rem(12);
+  text-transform: capitalize;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.spinIcon {
+  @include spin;
+}

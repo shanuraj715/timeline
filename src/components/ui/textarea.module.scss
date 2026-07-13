@@ -1,0 +1,40 @@
+@use "mixins" as *;
+
+.textarea {
+  display: flex;
+  min-height: rem(96);
+  width: 100%;
+  border-radius: rem(12);
+  border: 1px solid color-mix(in srgb, black 10%, transparent);
+  background: color-mix(in srgb, white 60%, transparent);
+  padding: rem(12) rem(16);
+  font-size: rem(14);
+  color: var(--color-ink);
+  transition:
+    border-color duration(fast) var(--ease-apple),
+    box-shadow duration(fast) var(--ease-apple);
+  outline: none;
+
+  &::placeholder {
+    color: var(--color-ink-muted);
+  }
+
+  &:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 20%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 15%, transparent);
+    background: color-mix(in srgb, white 5%, transparent);
+    color: var(--color-ink-dark);
+
+    &::placeholder {
+      color: var(--color-ink-muted-dark);
+    }
+  }
+}

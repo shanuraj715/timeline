@@ -1,0 +1,12 @@
+@use "mixins" as *;
+
+.label {
+  font-size: rem(13);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  user-select: none;
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}

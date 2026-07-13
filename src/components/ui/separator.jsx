@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import * as SeparatorPrimitive from "@radix-ui/react-separator";
 import { cn } from "@/lib/utils";
+import styles from "@/components/ui/separator.module.scss";
 
 export const Separator = forwardRef(
   ({ className, orientation = "horizontal", decorative = true, ...props }, ref) => (
@@ -9,8 +10,8 @@ export const Separator = forwardRef(
       decorative={decorative}
       orientation={orientation}
       className={cn(
-        "shrink-0 bg-black/8 dark:bg-white/10",
-        orientation === "horizontal" ? "h-px w-full" : "h-full w-px",
+        styles.root,
+        orientation === "horizontal" ? styles.horizontal : styles.vertical,
         className
       )}
       {...props}

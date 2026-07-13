@@ -12,6 +12,7 @@ import { MembersPanel } from "@/components/dashboard/members-panel";
 import { MediaLibraryPanel } from "@/components/dashboard/media-library-panel";
 import { TrashPanel } from "@/components/dashboard/trash-panel";
 import { ActivityPanel } from "@/components/dashboard/activity-panel";
+import styles from "./page.module.scss";
 
 export default function ManageTimelinePage({ params }) {
   const { slug } = use(params);
@@ -19,9 +20,9 @@ export default function ManageTimelinePage({ params }) {
 
   if (isLoading || !timeline) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="mt-6 h-64 rounded-(--radius-card)" />
+      <div className={styles.loadingWrap}>
+        <Skeleton className={styles.skeletonTitle} />
+        <Skeleton className={styles.skeletonBody} />
       </div>
     );
   }
@@ -30,17 +31,14 @@ export default function ManageTimelinePage({ params }) {
   const canViewActivity = permissions.viewActivityLog(timeline.role);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-      <Link
-        href={`/timeline/${slug}`}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark) hover:text-(--color-ink) dark:hover:text-(--color-ink-dark)"
-      >
-        <ArrowLeft className="h-4 w-4" /> Back to timeline
+    <div className={styles.container}>
+      <Link href={`/timeline/${slug}`} className={styles.backLink}>
+        <ArrowLeft size={16} /> Back to timeline
       </Link>
-      <h1 className="text-2xl font-semibold tracking-tight text-balance">{timeline.title}</h1>
-      <p className="mt-1 text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">Manage settings, media, and members.</p>
+      <h1 className={styles.title}>{timeline.title}</h1>
+      <p className={styles.subtitle}>Manage settings, media, and members.</p>
 
-      <Tabs defaultValue="general" className="mt-6">
+      <Tabs defaultValue="general" className={styles.tabs}>
         <TabsList>
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="members">Members</TabsTrigger>

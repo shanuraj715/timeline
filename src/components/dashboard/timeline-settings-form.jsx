@@ -22,6 +22,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import styles from "@/components/dashboard/timeline-settings-form.module.scss";
 
 export function TimelineSettingsForm({ timeline, actorRole }) {
   const router = useRouter();
@@ -60,15 +61,15 @@ export function TimelineSettingsForm({ timeline, actorRole }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={styles.wrapper}>
       <Card>
         <CardHeader>
           <CardTitle>General</CardTitle>
           <CardDescription>Basic details anyone with access will see.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <div className={styles.field}>
               <Label htmlFor="title">Title</Label>
               <Input
                 id="title"
@@ -77,7 +78,7 @@ export function TimelineSettingsForm({ timeline, actorRole }) {
                 onChange={(e) => setTitle(e.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className={styles.field}>
               <Label htmlFor="description">Description</Label>
               <Textarea
                 id="description"
@@ -86,10 +87,10 @@ export function TimelineSettingsForm({ timeline, actorRole }) {
                 onChange={(e) => setDescription(e.target.value)}
               />
             </div>
-            <label className="flex items-center justify-between rounded-xl border border-black/8 dark:border-white/10 px-4 py-3">
+            <label className={styles.toggleRow}>
               <div>
-                <p className="text-sm font-medium">Allow editors to upload</p>
-                <p className="text-xs text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">
+                <p className={styles.toggleTitle}>Allow editors to upload</p>
+                <p className={styles.toggleDesc}>
                   Editors can add new memories; viewers can never upload.
                 </p>
               </div>
@@ -100,8 +101,8 @@ export function TimelineSettingsForm({ timeline, actorRole }) {
               />
             </label>
             {canEdit && (
-              <Button type="submit" disabled={updateTimeline.isPending} className="self-start">
-                {updateTimeline.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+              <Button type="submit" disabled={updateTimeline.isPending} className={styles.submitButton}>
+                {updateTimeline.isPending && <Loader2 size={16} className={styles.spinIcon} />}
                 Save changes
               </Button>
             )}
@@ -110,16 +111,16 @@ export function TimelineSettingsForm({ timeline, actorRole }) {
       </Card>
 
       {canDelete && (
-        <Card className="border-(--color-danger)/20">
+        <Card className={styles.dangerCard}>
           <CardHeader>
-            <CardTitle className="text-(--color-danger)">Danger zone</CardTitle>
+            <CardTitle className={styles.dangerTitle}>Danger zone</CardTitle>
             <CardDescription>Deleting a timeline can be undone from Trash for 30 days.</CardDescription>
           </CardHeader>
           <CardContent>
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive">
-                  <Trash2 className="h-4 w-4" /> Delete timeline
+                  <Trash2 size={16} /> Delete timeline
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>

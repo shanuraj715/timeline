@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import styles from "./page.module.scss";
 
 export default function LoginPage() {
   return (
@@ -57,18 +58,18 @@ function LoginForm() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
-      className="w-full max-w-sm"
+      className={styles.wrapper}
     >
-      <div className="mb-8 flex flex-col items-center gap-3 text-center">
+      <div className={styles.headerBlock}>
         <Logo />
-        <p className="text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">
+        <p className={styles.tagline}>
           Your family's memories, kept safe in one private place.
         </p>
       </div>
 
-      <Card glass className="p-7">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
+      <Card glass className={styles.card}>
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <div className={styles.field}>
             <Label htmlFor="email">Email</Label>
             <Input
               id="email"
@@ -81,11 +82,11 @@ function LoginForm() {
             />
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between">
+          <div className={styles.field}>
+            <div className={styles.passwordLabelRow}>
               <Label htmlFor="password">Password</Label>
             </div>
-            <div className="relative">
+            <div className={styles.passwordWrap}>
               <Input
                 id="password"
                 type={showPassword ? "text" : "password"}
@@ -94,40 +95,40 @@ function LoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="pr-10"
+                className={styles.passwordInput}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-(--color-ink-muted) dark:text-(--color-ink-muted-dark) hover:text-(--color-ink) dark:hover:text-(--color-ink-dark)"
+                className={styles.toggleVisibility}
                 tabIndex={-1}
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark) select-none">
+          <label className={styles.checkboxLabel}>
             <Checkbox checked={rememberMe} onCheckedChange={setRememberMe} />
             Remember me
           </label>
 
           {error && (
-            <p className="rounded-lg bg-(--color-danger)/10 px-3 py-2 text-sm text-(--color-danger)">
+            <p className={styles.errorBox}>
               {error}
             </p>
           )}
 
-          <Button type="submit" disabled={submitting} className="mt-1">
-            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+          <Button type="submit" disabled={submitting} className={styles.submitBtn}>
+            {submitting && <Loader2 size={16} className={styles.spinIcon} />}
             Sign in
           </Button>
         </form>
       </Card>
 
-      <p className="mt-6 text-center text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">
+      <p className={styles.footerText}>
         New here?{" "}
-        <Link href="/register" className="font-medium text-(--color-accent) hover:underline">
+        <Link href="/register" className={styles.footerLink}>
           Create an account
         </Link>
       </p>

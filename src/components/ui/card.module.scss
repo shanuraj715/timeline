@@ -1,0 +1,52 @@
+@use "mixins" as *;
+
+.base {
+  border-radius: var(--radius-card);
+  border: 1px solid color-mix(in srgb, black 5%, transparent);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 10%, transparent);
+    background: var(--color-surface-dark);
+  }
+}
+
+.glass {
+  @include glass;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: rem(6);
+  padding: rem(24);
+}
+
+.title {
+  font-size: rem(18);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.description {
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.content {
+  padding: rem(24);
+  padding-top: 0;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  padding: rem(24);
+  padding-top: 0;
+}

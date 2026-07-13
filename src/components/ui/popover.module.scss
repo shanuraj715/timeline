@@ -1,0 +1,20 @@
+@use "mixins" as *;
+
+.content {
+  z-index: z(modal);
+  width: 18rem; // w-72
+  border-radius: rem(16px); // rounded-2xl
+  border: 1px solid color-mix(in srgb, black 5%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  backdrop-filter: blur(32px) saturate(1.6);
+  -webkit-backdrop-filter: blur(32px) saturate(1.6);
+  padding: 16px;
+  box-shadow: var(--shadow-lifted);
+  outline: none;
+  @include enter-exit-animation(zoom-in, zoom-out, 200ms);
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 10%, transparent);
+    background: color-mix(in srgb, var(--color-surface-dark) 72%, transparent);
+  }
+}

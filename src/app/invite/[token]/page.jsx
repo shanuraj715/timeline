@@ -8,6 +8,7 @@ import { apiFetch, ApiError } from "@/lib/apiClient";
 import { Logo } from "@/components/shared/logo";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import styles from "./page.module.scss";
 
 export default function InvitePage({ params }) {
   const { token } = use(params);
@@ -36,40 +37,40 @@ export default function InvitePage({ params }) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-(--color-canvas) px-4 dark:bg-(--color-canvas-dark)">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex justify-center">
+    <div className={styles.pageWrap}>
+      <div className={styles.inner}>
+        <div className={styles.logoRow}>
           <Logo />
         </div>
-        <Card glass className="p-2">
-          <CardHeader className="items-center text-center">
-            <span className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-(--color-accent-soft) dark:bg-(--color-accent-soft-dark)">
-              <MailCheck className="h-6 w-6 text-(--color-accent)" />
+        <Card glass className={styles.card}>
+          <CardHeader className={styles.cardHeader}>
+            <span className={styles.iconWrap}>
+              <MailCheck size={24} className={styles.icon} />
             </span>
             <CardTitle>You've been invited</CardTitle>
             {!invitation && !error && <CardDescription>Loading invitation…</CardDescription>}
-            {error && <CardDescription className="text-(--color-danger)">{error}</CardDescription>}
+            {error && <CardDescription className={styles.errorDescription}>{error}</CardDescription>}
             {invitation && (
               <CardDescription>
                 {invitation.invitedBy} invited you to join{" "}
-                <span className="font-medium text-(--color-ink) dark:text-(--color-ink-dark)">
+                <span className={styles.highlight}>
                   {invitation.timeline?.title}
                 </span>{" "}
-                as a <span className="capitalize">{invitation.role}</span>.
+                as a <span className={styles.capitalize}>{invitation.role}</span>.
               </CardDescription>
             )}
           </CardHeader>
           {invitation?.status === "pending" && invitation.emailMatches && (
             <CardContent>
-              <Button className="w-full" onClick={handleAccept} disabled={accepting}>
-                {accepting && <Loader2 className="h-4 w-4 animate-spin" />}
+              <Button className={styles.fullWidthBtn} onClick={handleAccept} disabled={accepting}>
+                {accepting && <Loader2 size={16} className={styles.spinIcon} />}
                 Accept invitation
               </Button>
             </CardContent>
           )}
           {invitation && !invitation.emailMatches && (
             <CardContent>
-              <p className="text-center text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">
+              <p className={styles.bodyText}>
                 This invitation was sent to <strong>{invitation.email}</strong>. Log in with that
                 email to accept it.
               </p>
@@ -77,7 +78,7 @@ export default function InvitePage({ params }) {
           )}
           {invitation && invitation.status !== "pending" && (
             <CardContent>
-              <p className="text-center text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">
+              <p className={styles.bodyText}>
                 This invitation is {invitation.status}.
               </p>
             </CardContent>

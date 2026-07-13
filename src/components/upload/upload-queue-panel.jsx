@@ -5,13 +5,14 @@ import { AlertCircle, CheckCircle2, Copy, Loader2, X } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import styles from "@/components/upload/upload-queue-panel.module.scss";
 
 const STATUS_ICON = {
-  ready: <CheckCircle2 className="h-4 w-4 text-(--color-success)" />,
-  pending: <Loader2 className="h-4 w-4 animate-spin text-(--color-accent)" />,
-  processing: <Loader2 className="h-4 w-4 animate-spin text-(--color-accent)" />,
-  duplicate: <Copy className="h-4 w-4 text-(--color-warning)" />,
-  failed: <AlertCircle className="h-4 w-4 text-(--color-danger)" />,
+  ready: <CheckCircle2 size={16} className={styles.iconSuccess} />,
+  pending: <Loader2 size={16} className={styles.iconSpinAccent} />,
+  processing: <Loader2 size={16} className={styles.iconSpinAccent} />,
+  duplicate: <Copy size={16} className={styles.iconWarning} />,
+  failed: <AlertCircle size={16} className={styles.iconDanger} />,
 };
 
 const STATUS_LABEL = {
@@ -30,18 +31,18 @@ export function UploadQueuePanel({ queue, onClear }) {
   const doneCount = queue.filter((q) => !["queued", "uploading"].includes(q.status)).length;
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 w-80 overflow-hidden rounded-(--radius-card) glass-panel border border-black/5 shadow-(--shadow-lifted) dark:border-white/10">
-      <div className="flex items-center justify-between border-b border-black/5 px-4 py-3 dark:border-white/10">
-        <p className="text-sm font-medium">
+    <div className={styles.panel}>
+      <div className={styles.header}>
+        <p className={styles.headerText}>
           {inProgress ? `Uploading ${doneCount}/${queue.length}` : `Uploaded ${queue.length} item${queue.length === 1 ? "" : "s"}`}
         </p>
         {!inProgress && (
           <Button variant="ghost" size="icon-sm" onClick={onClear}>
-            <X className="h-4 w-4" />
+            <X size={16} />
           </Button>
         )}
       </div>
-      <div className="max-h-72 overflow-y-auto p-2">
+      <div className={styles.list}>
         <AnimatePresence initial={false}>
           {queue.map((item) => (
             <motion.div
@@ -49,24 +50,24 @@ export function UploadQueuePanel({ queue, onClear }) {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="flex items-center gap-2.5 px-2 py-1.5"
+              className={styles.item}
             >
-              <span className="shrink-0">
+              <span className={styles.itemIcon}>
                 {item.status === "queued" || item.status === "uploading" ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)" />
+                  <Loader2 size={16} className={styles.iconMuted} />
                 ) : (
                   STATUS_ICON[item.status]
                 )}
               </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-medium">{item.name}</p>
+              <div className={styles.itemBody}>
+                <p className={styles.itemName}>{item.name}</p>
                 {item.status === "uploading" ? (
-                  <Progress value={item.progress * 100} className="mt-1 h-1" />
+                  <Progress value={item.progress * 100} className={styles.itemProgress} />
                 ) : (
                   <p
                     className={cn(
-                      "text-[11px] text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)",
-                      item.status === "failed" && "text-(--color-danger)"
+                      styles.itemStatus,
+                      item.status === "failed" && styles.itemStatusFailed
                     )}
                   >
                     {item.error || STATUS_LABEL[item.status]}

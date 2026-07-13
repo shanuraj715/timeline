@@ -1,0 +1,58 @@
+@use "mixins" as *;
+
+.base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: rem(6);
+  border-radius: var(--radius-pill);
+  font-size: rem(14);
+  font-weight: 500;
+  transition:
+    background-color duration(base) var(--ease-apple),
+    color duration(base) var(--ease-apple);
+
+  &:hover {
+    background: color-mix(in srgb, black 5%, transparent);
+  }
+
+  &[data-state="on"] {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+
+  &:disabled {
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  :global([data-theme="dark"]) & {
+    &:hover {
+      background: color-mix(in srgb, white 10%, transparent);
+    }
+
+    &[data-state="on"] {
+      background: var(--color-accent-soft-dark);
+    }
+  }
+}
+
+.sizeDefault {
+  height: rem(40);
+  width: rem(40);
+  padding: 0 rem(10);
+}
+
+.sizeSm {
+  height: rem(32);
+  width: rem(32);
+  padding: 0 rem(8);
+}
+
+.variantIcon {
+  // icon-only square — width/height already set by the size.* classes
+}
+
+.variantLabel {
+  width: auto;
+}

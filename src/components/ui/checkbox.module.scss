@@ -1,0 +1,37 @@
+@use "mixins" as *;
+
+.root {
+  display: flex;
+  height: rem(18);
+  width: rem(18);
+  flex-shrink: 0;
+  border-radius: rem(6);
+  border: 1px solid color-mix(in srgb, black 20%, transparent);
+  transition:
+    background-color duration(fast) var(--ease-apple),
+    border-color duration(fast) var(--ease-apple);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 30%, transparent);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &[data-state="checked"] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 25%, transparent);
+  }
+}
+
+.indicator {
+  @include flex-center;
+  color: white;
+}

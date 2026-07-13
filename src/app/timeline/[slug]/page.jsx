@@ -7,6 +7,7 @@ import { UserMenu } from "@/components/shared/user-menu";
 import { TimelineView } from "@/components/timeline/timeline-view";
 import Link from "next/link";
 import { Settings } from "lucide-react";
+import styles from "./page.module.scss";
 
 export default async function TimelinePage({ params }) {
   const { slug } = await params;
@@ -18,23 +19,20 @@ export default async function TimelinePage({ params }) {
   if (!timeline || !membership) redirect("/dashboard");
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-(--color-canvas) dark:bg-(--color-canvas-dark)">
-      <header className="z-40 glass border-b border-black/5 dark:border-white/10">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-            <Link href="/dashboard" className="shrink-0">
-              <Logo className="[&>span:last-child]:hidden sm:[&>span:last-child]:inline" />
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div className={styles.headerInner}>
+          <div className={styles.left}>
+            <Link href="/dashboard" className={styles.logoLink}>
+              <Logo className={styles.logoLabel} />
             </Link>
-            <span className="hidden text-(--color-ink-muted) dark:text-(--color-ink-muted-dark) sm:inline">/</span>
-            <span className="truncate text-sm font-medium">{timeline.title}</span>
+            <span className={styles.separator}>/</span>
+            <span className={styles.timelineTitle}>{timeline.title}</span>
           </div>
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className={styles.right}>
             {(membership.role === "owner" || membership.role === "admin") && (
-              <Link
-                href={`/dashboard/timelines/${slug}`}
-                className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10"
-              >
-                <Settings className="h-4 w-4" />
+              <Link href={`/dashboard/timelines/${slug}`} className={styles.settingsLink}>
+                <Settings size={16} />
               </Link>
             )}
             <ThemeToggle />
@@ -42,7 +40,7 @@ export default async function TimelinePage({ params }) {
           </div>
         </div>
       </header>
-      <main className="flex-1 overflow-hidden">
+      <main className={styles.main}>
         <TimelineView slug={slug} role={membership.role} />
       </main>
     </div>

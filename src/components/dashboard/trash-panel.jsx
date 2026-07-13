@@ -5,6 +5,7 @@ import { Loader2, RotateCcw } from "lucide-react";
 import { useTrash, useRestoreMedia } from "@/hooks/useMediaLibrary";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import styles from "@/components/dashboard/trash-panel.module.scss";
 
 export function TrashPanel({ slug, canRestore }) {
   const { data: media, isLoading } = useTrash(slug);
@@ -21,34 +22,34 @@ export function TrashPanel({ slug, canRestore }) {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6">
+      <div className={styles.grid}>
         {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="aspect-square rounded-xl" />
+          <Skeleton key={i} className={styles.skeletonTile} />
         ))}
       </div>
     );
   }
 
   if (media?.length === 0) {
-    return <p className="py-12 text-center text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">Trash is empty.</p>;
+    return <p className={styles.emptyState}>Trash is empty.</p>;
   }
 
   return (
     <div>
-      <p className="mb-4 text-xs text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">
+      <p className={styles.helperText}>
         Items are permanently deleted 30 days after being moved to trash.
       </p>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6">
+      <div className={styles.grid}>
         {media?.map((item) => (
-          <div key={item.id} className="group relative aspect-square overflow-hidden rounded-xl bg-black/5 dark:bg-white/10">
+          <div key={item.id} className={styles.tile}>
             {item.thumbnailUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.thumbnailUrl} alt="" className="h-full w-full object-cover opacity-70" />
+              <img src={item.thumbnailUrl} alt="" className={styles.thumbnail} />
             )}
             {canRestore && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">
+              <div className={styles.restoreOverlay}>
                 <Button size="sm" variant="glass" onClick={() => handleRestore(item.id)} disabled={restoreMedia.isPending}>
-                  {restoreMedia.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
+                  {restoreMedia.isPending ? <Loader2 size={14} className={styles.spinIcon} /> : <RotateCcw size={14} />}
                   Restore
                 </Button>
               </div>

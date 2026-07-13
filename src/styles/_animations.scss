@@ -16,47 +16,57 @@
   }
 }
 
+// These animate the standalone `scale`/`translate` CSS properties, NOT the
+// `transform` shorthand — Radix's Popper-positioned content (DropdownMenu,
+// Select, Popover, Tooltip) sets its own positioning via an inline
+// `transform` style, and Dialog/AlertDialog's `.content` centers itself via
+// a static `transform: translate(-50%, -50%)`. `transform` can only hold
+// one value at a time, so a keyframe that animates `transform` fully
+// replaces that positioning for the animation's `both` fill duration —
+// i.e. permanently, since these run for as long as data-state="open" holds.
+// `scale`/`translate`/`rotate` are independent properties that compose
+// with `transform` instead of fighting over it, so positioning survives.
 @keyframes zoom-in {
   from {
     opacity: 0;
-    transform: scale(0.95);
+    scale: 0.95;
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    scale: 1;
   }
 }
 
 @keyframes zoom-out {
   from {
     opacity: 1;
-    transform: scale(1);
+    scale: 1;
   }
   to {
     opacity: 0;
-    transform: scale(0.95);
+    scale: 0.95;
   }
 }
 
 @keyframes slide-in-right {
   from {
     opacity: 0;
-    transform: translateX(2.5rem);
+    translate: 2.5rem 0;
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    translate: 0 0;
   }
 }
 
 @keyframes slide-out-right {
   from {
     opacity: 1;
-    transform: translateX(0);
+    translate: 0 0;
   }
   to {
     opacity: 0;
-    transform: translateX(2.5rem);
+    translate: 2.5rem 0;
   }
 }
 

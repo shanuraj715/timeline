@@ -1,0 +1,88 @@
+@use "mixins" as *;
+
+.pageWrap {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-canvas);
+  padding-inline: rem(16);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-canvas-dark);
+  }
+}
+
+.inner {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.logoRow {
+  margin-bottom: rem(32);
+  display: flex;
+  justify-content: center;
+}
+
+.card {
+  padding: rem(8);
+}
+
+.cardHeader {
+  align-items: center;
+  text-align: center;
+}
+
+.iconWrap {
+  margin-bottom: rem(8);
+  display: flex;
+  height: rem(48);
+  width: rem(48);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-accent-soft-dark);
+  }
+}
+
+.icon {
+  color: var(--color-accent);
+}
+
+.errorDescription {
+  color: var(--color-danger);
+}
+
+.highlight {
+  font-weight: 500;
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.capitalize {
+  text-transform: capitalize;
+}
+
+.bodyText {
+  text-align: center;
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.fullWidthBtn {
+  width: 100%;
+}
+
+.spinIcon {
+  @include spin;
+}

@@ -1,0 +1,83 @@
+@use "mixins" as *;
+
+// Reskins yet-another-react-lightbox toward the app's glassmorphism language
+// via its documented CSS custom properties + a handful of class overrides,
+// rather than fighting its DOM. This file is deliberately a PLAIN stylesheet
+// (not *.module.scss) and imported as a side effect, not `import styles from`
+// — the library injects these classNames itself onto elements portaled to
+// document.body, so there's no local class of ours to scope them to, and
+// css-loader's CSS Modules mode rejects selectors that are 100% :global()
+// with no local class ("pure selectors must contain at least one local
+// class or id"). Splitting this out of media-viewer.module.scss avoids that.
+.yarl__portal {
+  --yarl__color_backdrop: rgba(0, 0, 0, 0.92);
+  --yarl__color_button: rgba(255, 255, 255, 0.85);
+  --yarl__color_button_active: #fff;
+  --yarl__color_button_disabled: rgba(255, 255, 255, 0.25);
+  --yarl__toolbar_width: 64px;
+  --yarl__navigation_button_width: 56px;
+}
+
+.yarl__toolbar {
+  margin: 14px;
+  padding: 8px;
+  border-radius: 999px;
+  @include glass-dark($blur: 20px, $saturate: 1.9, $opacity: 40%, $border-opacity: 16%);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
+}
+
+.yarl__button {
+  backdrop-filter: blur(12px);
+  border-radius: 999px;
+  transition:
+    background-color duration(base) var(--ease-apple),
+    transform duration(fast) var(--ease-apple),
+    box-shadow duration(base) var(--ease-apple);
+
+  &:hover {
+    background-color: color-mix(in srgb, white 14%, transparent);
+    transform: scale(1.06);
+    @include glow(var(--color-accent), 14px, 45%);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.yarl__navigation_prev,
+.yarl__navigation_next {
+  margin: 0 18px;
+  @include glass-dark($blur: 16px, $saturate: 1.8, $opacity: 34%, $border-opacity: 14%);
+}
+
+.yarl__thumbnails_container {
+  --yarl__thumbnails_container_background_color: transparent;
+  @include glass-dark($blur: 22px, $saturate: 1.6, $opacity: 36%, $border-opacity: 14%);
+  margin: 0 14px 14px;
+  padding: 8px;
+  border-radius: 18px;
+}
+
+.yarl__thumbnails_thumbnail {
+  border-radius: 10px;
+  overflow: hidden;
+  transition:
+    transform duration(fast) var(--ease-apple),
+    box-shadow duration(base) var(--ease-apple);
+
+  &:hover {
+    transform: scale(1.05);
+  }
+}
+
+.yarl__thumbnails_thumbnail.yarl__thumbnails_thumbnail_active {
+  box-shadow:
+    0 0 0 2px var(--color-accent),
+    0 0 16px 2px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+.yarl__slide_title,
+.yarl__slide_description {
+  font-family: var(--font-sans);
+}

@@ -1,0 +1,94 @@
+@use "mixins" as *;
+
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+  gap: rem(12);
+}
+
+.skeletonRow {
+  height: rem(48);
+  border-radius: rem(12);
+}
+
+.empty {
+  padding: rem(48) 0;
+  text-align: center;
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.connector {
+  margin-left: rem(16);
+  height: rem(12);
+  width: 1px;
+  background: color-mix(in srgb, black 8%, transparent);
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: rem(12);
+  padding: rem(6) 0;
+}
+
+.avatar {
+  height: rem(32);
+  width: rem(32);
+}
+
+.avatarFallback {
+  font-size: rem(10);
+}
+
+.textWrap {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: rem(6);
+  font-size: rem(14);
+}
+
+.userName {
+  font-weight: 500;
+}
+
+.actionText {
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.actionIcon {
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.timestamp {
+  flex-shrink: 0;
+  font-size: rem(12);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}

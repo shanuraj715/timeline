@@ -9,6 +9,7 @@ import { SearchPalette } from "@/components/search/search-palette";
 import { Button } from "@/components/ui/button";
 import { permissions } from "@/lib/rbac/permissions";
 import { useDays } from "@/hooks/useDays";
+import styles from "@/components/timeline/timeline-view.module.scss";
 
 export function TimelineView({ slug, role }) {
   const [openDayKey, setOpenDayKey] = useState(null);
@@ -43,7 +44,7 @@ export function TimelineView({ slug, role }) {
 
   return (
     <UploadZone slug={slug} canUpload={canUpload}>
-      <div className="h-[calc(100vh-4rem)]">
+      <div className={styles.timelineWrap}>
         {isEmpty ? (
           <EmptyState canUpload={canUpload} />
         ) : (
@@ -51,17 +52,10 @@ export function TimelineView({ slug, role }) {
         )}
       </div>
 
-      <Button
-        variant="glass"
-        size="sm"
-        onClick={() => setSearchOpen(true)}
-        className="absolute right-6 top-6 z-20 gap-2 text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)"
-      >
-        <Search className="h-4 w-4" />
-        <span className="hidden sm:inline">Search</span>
-        <kbd className="hidden rounded border border-black/10 bg-black/5 px-1.5 py-0.5 text-[10px] font-medium dark:border-white/15 dark:bg-white/10 sm:inline">
-          ⌘K
-        </kbd>
+      <Button variant="glass" size="sm" onClick={() => setSearchOpen(true)} className={styles.searchButton}>
+        <Search size={16} />
+        <span className={styles.searchLabel}>Search</span>
+        <kbd className={styles.kbd}>⌘K</kbd>
       </Button>
 
       <SearchPalette
@@ -87,11 +81,11 @@ export function TimelineView({ slug, role }) {
 
 function EmptyState({ canUpload }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-(--color-accent-soft) dark:bg-(--color-accent-soft-dark)">
-        <GalleryHorizontalEnd className="h-7 w-7 text-(--color-accent)" />
+    <div className={styles.emptyState}>
+      <span className={styles.emptyIconWrap}>
+        <GalleryHorizontalEnd size={28} className={styles.emptyIcon} />
       </span>
-      <p className="text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">
+      <p className={styles.emptyText}>
         {canUpload
           ? "No memories yet — drag photos and videos in, or use the + button."
           : "No memories have been added to this timeline yet."}

@@ -5,6 +5,7 @@ import { ShieldAlert } from "lucide-react";
 import { useAdminSecurityLog } from "@/hooks/useAdmin";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import styles from "@/components/admin/security-log-table.module.scss";
 
 const SEVERE_ACTIONS = new Set([
   "login_blocked_locked",
@@ -15,26 +16,26 @@ const SEVERE_ACTIONS = new Set([
 export function SecurityLogTable() {
   const { data: events, isLoading } = useAdminSecurityLog();
 
-  if (isLoading) return <Skeleton className="h-64 rounded-(--radius-card)" />;
-  if (events?.length === 0) return <p className="py-12 text-center text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">No security events yet.</p>;
+  if (isLoading) return <Skeleton className={styles.skeleton} />;
+  if (events?.length === 0) return <p className={styles.emptyState}>No security events yet.</p>;
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className={styles.list}>
       {events?.map((e) => (
-        <div key={e.id} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 hover:bg-black/3 dark:hover:bg-white/5">
-          <div className="flex items-center gap-3">
-            {SEVERE_ACTIONS.has(e.action) && <ShieldAlert className="h-4 w-4 shrink-0 text-(--color-danger)" />}
+        <div key={e.id} className={styles.row}>
+          <div className={styles.rowLeft}>
+            {SEVERE_ACTIONS.has(e.action) && <ShieldAlert size={16} className={styles.severeIcon} />}
             <div>
-              <p className="text-sm">
-                <Badge variant={SEVERE_ACTIONS.has(e.action) ? "destructive" : "secondary"} className="mr-2">
+              <p className={styles.actionLine}>
+                <Badge variant={SEVERE_ACTIONS.has(e.action) ? "destructive" : "secondary"} className={styles.actionBadge}>
                   {e.action.replaceAll("_", " ")}
                 </Badge>
                 {e.user?.email || "Unknown user"}
               </p>
-              <p className="text-xs text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">{e.ip}</p>
+              <p className={styles.ipText}>{e.ip}</p>
             </div>
           </div>
-          <span className="shrink-0 text-xs text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">
+          <span className={styles.timestamp}>
             {format(new Date(e.createdAt), "MMM d, yyyy HH:mm")}
           </span>
         </div>

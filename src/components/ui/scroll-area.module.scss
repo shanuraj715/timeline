@@ -1,0 +1,44 @@
+@use "mixins" as *;
+
+.root {
+  position: relative;
+  overflow: hidden;
+}
+
+.viewport {
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+}
+
+.scrollbar {
+  display: flex;
+  touch-action: none;
+  user-select: none;
+  transition: background-color duration(base) var(--ease-apple);
+}
+
+.scrollbarVertical {
+  height: 100%;
+  width: rem(10);
+  border-left: 1px solid transparent;
+  padding: 1px;
+}
+
+.scrollbarHorizontal {
+  height: rem(10);
+  flex-direction: column;
+  border-top: 1px solid transparent;
+  padding: 1px;
+}
+
+.thumb {
+  position: relative;
+  flex: 1 1 0%;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, black 15%, transparent);
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 20%, transparent);
+  }
+}

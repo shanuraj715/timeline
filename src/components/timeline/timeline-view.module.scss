@@ -1,0 +1,83 @@
+@use "mixins" as *;
+
+.timelineWrap {
+  height: calc(100vh - 4rem);
+}
+
+.searchButton {
+  position: absolute;
+  right: 24px;
+  top: 24px;
+  z-index: z(sticky);
+  gap: 8px;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.searchLabel {
+  display: none;
+
+  @include respond-to(sm) {
+    display: inline;
+  }
+}
+
+.kbd {
+  display: none;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, black 10%, transparent);
+  background: color-mix(in srgb, black 5%, transparent);
+  padding: 2px 6px;
+  font-size: rem(10);
+  font-weight: 500;
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 15%, transparent);
+    background: color-mix(in srgb, white 10%, transparent);
+  }
+
+  @include respond-to(sm) {
+    display: inline;
+  }
+}
+
+.emptyState {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-inline: 16px;
+  text-align: center;
+}
+
+.emptyIconWrap {
+  display: flex;
+  height: 56px;
+  width: 56px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-accent-soft-dark);
+  }
+}
+
+.emptyIcon {
+  color: var(--color-accent);
+}
+
+.emptyText {
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}

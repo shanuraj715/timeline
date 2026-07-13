@@ -1,0 +1,20 @@
+@use "mixins" as *;
+
+.wrapper {
+  min-height: 100vh;
+  @include flex-center;
+  background: var(--color-canvas);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-canvas-dark);
+  }
+}
+
+.icon {
+  color: var(--color-ink-muted);
+  @include spin;
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}

@@ -1,0 +1,51 @@
+@use "mixins" as *;
+
+.root {
+  display: inline-flex;
+  height: rem(24);
+  width: rem(44);
+  flex-shrink: 0;
+  align-items: center;
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  transition: background-color duration(fast) var(--ease-apple);
+
+  &[data-state="unchecked"] {
+    background: color-mix(in srgb, black 15%, transparent);
+  }
+
+  &[data-state="checked"] {
+    background: var(--color-accent);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  :global([data-theme="dark"]) & {
+    &[data-state="unchecked"] {
+      background: color-mix(in srgb, white 20%, transparent);
+    }
+  }
+}
+
+.thumb {
+  pointer-events: none;
+  display: block;
+  height: rem(20);
+  width: rem(20);
+  border-radius: var(--radius-pill);
+  background: white;
+  box-shadow: var(--shadow-lifted);
+  transition: transform duration(fast) var(--ease-apple);
+
+  &[data-state="checked"] {
+    transform: translateX(rem(20));
+  }
+
+  &[data-state="unchecked"] {
+    transform: translateX(0);
+  }
+}

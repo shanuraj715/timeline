@@ -72,6 +72,42 @@
   gap: 6px;
 }
 
+// Panel is always-dark by design (see .panel's glass-dark mixin), so unlike
+// the rest of the app these fields need no :global([data-theme="dark"])
+// split — the original Tailwind duplicated identical light/dark values here
+// for the same reason.
+.fieldLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: color-mix(in srgb, white 60%, transparent);
+}
+
+.input {
+  border: 1px solid color-mix(in srgb, white 15%, transparent);
+  background: color-mix(in srgb, white 5%, transparent);
+  color: white;
+
+  &::placeholder {
+    color: color-mix(in srgb, white 40%, transparent);
+  }
+}
+
+.separator {
+  background: color-mix(in srgb, white 10%, transparent);
+}
+
+.dangerButton {
+  margin-top: 8px;
+  justify-content: flex-start;
+  color: var(--color-danger);
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+    color: var(--color-danger);
+  }
+}
+
 .readTitle {
   font-weight: 500;
 }

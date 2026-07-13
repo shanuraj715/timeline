@@ -1,0 +1,41 @@
+@use "mixins" as *;
+
+.trigger {
+  border-radius: var(--radius-pill);
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 40%, transparent);
+  }
+}
+
+.menuContent {
+  width: rem(224); // w-56
+}
+
+.menuLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.userName {
+  font-size: rem(14);
+  font-weight: 500;
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.userEmail {
+  @include truncate;
+  font-size: rem(12);
+  font-weight: 400;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}

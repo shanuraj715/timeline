@@ -1,0 +1,122 @@
+@use "mixins" as *;
+
+.root {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.inputWrapper {
+  display: flex;
+  align-items: center;
+  gap: rem(10);
+  border-bottom: 1px solid color-mix(in srgb, black 8%, transparent);
+  padding: 0 rem(16);
+
+  :global([data-theme="dark"]) & {
+    border-bottom-color: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.searchIcon {
+  flex-shrink: 0;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.input {
+  display: flex;
+  height: rem(48);
+  width: 100%;
+  background: transparent;
+  font-size: rem(14);
+  outline: none;
+
+  &::placeholder {
+    color: var(--color-ink-muted);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+
+    &::placeholder {
+      color: var(--color-ink-muted-dark);
+    }
+  }
+}
+
+.list {
+  max-height: 60vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: rem(8);
+}
+
+.empty {
+  padding: rem(32) 0;
+  text-align: center;
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.group {
+  overflow: hidden;
+  padding: rem(6) 0;
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+
+  :global([cmdk-group-heading]) {
+    padding: rem(6) rem(8);
+    font-size: rem(12);
+    font-weight: 500;
+    color: var(--color-ink-muted);
+
+    :global([data-theme="dark"]) & {
+      color: var(--color-ink-muted-dark);
+    }
+  }
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: rem(8);
+  cursor: pointer;
+  user-select: none;
+  border-radius: rem(12);
+  padding: rem(8) rem(10);
+  font-size: rem(14);
+  outline: none;
+
+  &[data-selected="true"] {
+    background: color-mix(in srgb, black 6%, transparent);
+  }
+
+  &[data-disabled="true"] {
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  :global([data-theme="dark"]) & {
+    &[data-selected="true"] {
+      background: color-mix(in srgb, white 10%, transparent);
+    }
+  }
+}

@@ -1,0 +1,97 @@
+@use "mixins" as *;
+
+.card {
+  position: relative;
+  display: flex;
+  height: 112px;
+  width: 112px;
+  align-items: center;
+  justify-content: center;
+
+  &:focus {
+    outline: none;
+  }
+
+  // Native SCSS nesting stands in for Tailwind's `group`/`group-hover:` —
+  // scope the hover state to this button and target the descendant class.
+  &:hover .image {
+    transform: scale(1.05);
+  }
+}
+
+.layer {
+  position: absolute;
+  inset: 4px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, black 5%, transparent);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-surface-dark);
+  }
+}
+
+.imageWrap {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, black 5%, transparent);
+  box-shadow: var(--shadow-lifted);
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.imageWrapEmpty {
+  background: color-mix(in srgb, black 5%, transparent);
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.image {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 500ms var(--ease-apple);
+}
+
+.playIcon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: white;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.1)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.06));
+}
+
+.countBadge {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, black 55%, transparent);
+  padding: 2px 6px;
+  font-size: rem(10);
+  font-weight: 500;
+  color: white;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.favoriteDot {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  height: 6px;
+  width: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-danger);
+}

@@ -4,6 +4,7 @@ import { GalleryHorizontalEnd, HardDrive, Lock, Users } from "lucide-react";
 import { useAdminStats } from "@/hooks/useAdmin";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import styles from "@/components/admin/stats-cards.module.scss";
 
 function formatBytes(bytes) {
   if (!bytes) return "0 B";
@@ -17,9 +18,9 @@ export function StatsCards() {
 
   if (isLoading || !stats) {
     return (
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className={styles.grid}>
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-24 rounded-(--radius-card)" />
+          <Skeleton key={i} className={styles.skeletonTile} />
         ))}
       </div>
     );
@@ -33,16 +34,16 @@ export function StatsCards() {
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <div className={styles.grid}>
       {items.map(({ label, value, icon: Icon }) => (
         <Card key={label}>
-          <CardContent className="flex items-center gap-3 p-5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-(--color-accent-soft) dark:bg-(--color-accent-soft-dark)">
-              <Icon className="h-4.5 w-4.5 text-(--color-accent)" />
+          <CardContent className={styles.cardContent}>
+            <span className={styles.iconWrap}>
+              <Icon size={18} className={styles.icon} />
             </span>
             <div>
-              <p className="text-lg font-semibold tabular-nums">{value}</p>
-              <p className="text-xs text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">{label}</p>
+              <p className={styles.value}>{value}</p>
+              <p className={styles.label}>{label}</p>
             </div>
           </CardContent>
         </Card>

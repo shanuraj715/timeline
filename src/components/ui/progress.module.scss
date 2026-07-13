@@ -1,0 +1,22 @@
+@use "mixins" as *;
+
+.root {
+  position: relative;
+  height: rem(6);
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, black 8%, transparent);
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 12%, transparent);
+  }
+}
+
+.indicator {
+  height: 100%;
+  width: 100%;
+  flex: 1 1 0%;
+  background: var(--color-accent);
+  transition: transform duration(slow) var(--ease-apple);
+}

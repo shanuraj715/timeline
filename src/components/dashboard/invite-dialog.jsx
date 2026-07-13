@@ -17,6 +17,7 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import styles from "@/components/dashboard/invite-dialog.module.scss";
 
 export function InviteDialog({ slug }) {
   const [open, setOpen] = useState(false);
@@ -49,7 +50,7 @@ export function InviteDialog({ slug }) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button size="sm">
-          <UserPlus className="h-4 w-4" /> Invite
+          <UserPlus size={16} /> Invite
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -59,8 +60,8 @@ export function InviteDialog({ slug }) {
         </DialogHeader>
 
         {!inviteUrl ? (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <div className={styles.field}>
               <Label htmlFor="invite-email">Email</Label>
               <Input
                 id="invite-email"
@@ -72,7 +73,7 @@ export function InviteDialog({ slug }) {
                 placeholder="family@example.com"
               />
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className={styles.field}>
               <Label>Role</Label>
               <Select value={role} onValueChange={setRole}>
                 <SelectTrigger>
@@ -87,17 +88,17 @@ export function InviteDialog({ slug }) {
             </div>
             <DialogFooter>
               <Button type="submit" disabled={createInvitation.isPending}>
-                {createInvitation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+                {createInvitation.isPending && <Loader2 size={16} className={styles.spinIcon} />}
                 Create invitation
               </Button>
             </DialogFooter>
           </form>
         ) : (
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">
+          <div className={styles.resultWrap}>
+            <p className={styles.helperText}>
               Share this link with them — it expires in 7 days.
             </p>
-            <div className="flex items-center gap-2">
+            <div className={styles.linkRow}>
               <Input readOnly value={inviteUrl} onFocus={(e) => e.target.select()} />
               <Button
                 type="button"

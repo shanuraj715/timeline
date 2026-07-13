@@ -18,6 +18,7 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import styles from "@/components/dashboard/create-timeline-dialog.module.scss";
 
 export function CreateTimelineDialog() {
   const [open, setOpen] = useState(false);
@@ -44,7 +45,7 @@ export function CreateTimelineDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button>
-          <Plus className="h-4 w-4" /> New timeline
+          <Plus size={16} /> New timeline
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -54,8 +55,8 @@ export function CreateTimelineDialog() {
             A timeline is a private collection of memories, organized chronologically.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <div className={styles.field}>
             <Label htmlFor="timeline-title">Title</Label>
             <Input
               id="timeline-title"
@@ -66,7 +67,7 @@ export function CreateTimelineDialog() {
               placeholder="Our Childhood"
             />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className={styles.field}>
             <Label htmlFor="timeline-description">Description (optional)</Label>
             <Textarea
               id="timeline-description"
@@ -77,7 +78,7 @@ export function CreateTimelineDialog() {
           </div>
           <DialogFooter>
             <Button type="submit" disabled={createTimeline.isPending}>
-              {createTimeline.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+              {createTimeline.isPending && <Loader2 size={16} className={styles.spinIcon} />}
               Create timeline
             </Button>
           </DialogFooter>

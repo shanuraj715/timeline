@@ -121,27 +121,27 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
         {canEdit ? (
           <>
             <div className={styles.fieldGroup}>
-              <Label className="text-white/60 dark:text-white/60">Title</Label>
+              <Label className={styles.fieldLabel}>Title</Label>
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 onBlur={() => title !== media.title && save({ title })}
-                className="border-white/15 bg-white/5 text-white placeholder:text-white/40 dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-white/40"
+                className={styles.input}
                 placeholder="Add a title"
               />
             </div>
             <div className={styles.fieldGroup}>
-              <Label className="text-white/60 dark:text-white/60">Description</Label>
+              <Label className={styles.fieldLabel}>Description</Label>
               <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 onBlur={() => description !== media.description && save({ description })}
-                className="border-white/15 bg-white/5 text-white placeholder:text-white/40 dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-white/40"
+                className={styles.input}
                 placeholder="Add a description"
               />
             </div>
             <div className={styles.fieldGroup}>
-              <Label className="flex items-center gap-1.5 text-white/60 dark:text-white/60">
+              <Label className={styles.fieldLabel}>
                 <MapPin size={14} /> Location
               </Label>
               <Input
@@ -151,31 +151,31 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
                   locationName !== (media.location?.name || "") &&
                   save({ location: { ...media.location, name: locationName } })
                 }
-                className="border-white/15 bg-white/5 text-white placeholder:text-white/40 dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-white/40"
+                className={styles.input}
                 placeholder="Add a place"
               />
             </div>
             <div className={styles.fieldGroup}>
-              <Label className="flex items-center gap-1.5 text-white/60 dark:text-white/60">
+              <Label className={styles.fieldLabel}>
                 <Tag size={14} /> Tags
               </Label>
               <Input
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
                 onBlur={() => save({ tags: parseList(tagsInput) })}
-                className="border-white/15 bg-white/5 text-white placeholder:text-white/40 dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-white/40"
+                className={styles.input}
                 placeholder="beach, birthday, family"
               />
             </div>
             <div className={styles.fieldGroup}>
-              <Label className="flex items-center gap-1.5 text-white/60 dark:text-white/60">
+              <Label className={styles.fieldLabel}>
                 <Users size={14} /> People
               </Label>
               <Input
                 value={peopleInput}
                 onChange={(e) => setPeopleInput(e.target.value)}
                 onBlur={() => save({ people: parseList(peopleInput) })}
-                className="border-white/15 bg-white/5 text-white placeholder:text-white/40 dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-white/40"
+                className={styles.input}
                 placeholder="Mom, Dad"
               />
             </div>
@@ -206,7 +206,7 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
           </>
         )}
 
-        <Separator className="bg-white/10 dark:bg-white/10" />
+        <Separator className={styles.separator} />
 
         <div className={styles.uploadedRow}>
           <UploadIcon size={14} />
@@ -216,7 +216,7 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
         {canDelete && (
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="ghost" className="mt-2 justify-start text-(--color-danger) hover:bg-(--color-danger)/10 hover:text-(--color-danger)">
+              <Button variant="ghost" className={styles.dangerButton}>
                 <Trash2 size={16} /> Move to trash
               </Button>
             </AlertDialogTrigger>

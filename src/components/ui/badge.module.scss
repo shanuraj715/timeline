@@ -1,0 +1,58 @@
+@use "mixins" as *;
+
+.base {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(4);
+  border-radius: var(--radius-pill);
+  padding: rem(2) rem(10);
+  font-size: rem(12);
+  font-weight: 500;
+  transition:
+    color duration(base) var(--ease-apple),
+    background-color duration(base) var(--ease-apple);
+}
+
+.variantDefault {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-accent-soft-dark);
+  }
+}
+
+.variantSecondary {
+  background: color-mix(in srgb, black 5%, transparent);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 10%, transparent);
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.variantOutline {
+  border: 1px solid color-mix(in srgb, black 10%, transparent);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 15%, transparent);
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.variantSuccess {
+  background: color-mix(in srgb, var(--color-success) 15%, transparent);
+  color: var(--color-success);
+}
+
+.variantWarning {
+  background: color-mix(in srgb, var(--color-warning) 15%, transparent);
+  color: var(--color-warning);
+}
+
+.variantDestructive {
+  background: color-mix(in srgb, var(--color-danger) 15%, transparent);
+  color: var(--color-danger);
+}

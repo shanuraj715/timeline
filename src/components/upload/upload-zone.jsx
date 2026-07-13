@@ -13,6 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import styles from "@/components/upload/upload-zone.module.scss";
 
 const ACCEPTED = {
   "image/jpeg": [], "image/png": [], "image/webp": [], "image/gif": [],
@@ -36,7 +37,7 @@ export function UploadZone({ slug, canUpload, children }) {
   });
 
   return (
-    <div {...getRootProps()} className="relative h-full">
+    <div {...getRootProps()} className={styles.zone}>
       <input {...getInputProps()} />
 
       {children}
@@ -47,30 +48,30 @@ export function UploadZone({ slug, canUpload, children }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-(--color-accent)/10 backdrop-blur-sm"
+            className={styles.dragOverlay}
           >
-            <div className="flex flex-col items-center gap-3 rounded-(--radius-card) glass-panel px-10 py-8 shadow-(--shadow-lifted)">
-              <UploadCloud className="h-8 w-8 text-(--color-accent)" />
-              <p className="text-sm font-medium">Drop to add to this timeline</p>
+            <div className={styles.dragCard}>
+              <UploadCloud size={32} className={styles.dragIcon} />
+              <p className={styles.dragText}>Drop to add to this timeline</p>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
       {canUpload && (
-        <div className="absolute bottom-6 left-6 z-20">
+        <div className={styles.fabWrapper}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="icon" className="h-12 w-12 rounded-full shadow-(--shadow-lifted)">
-                <Plus className="h-5 w-5" />
+              <Button size="icon" className={styles.fabButton}>
+                <Plus size={20} />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="start">
               <DropdownMenuItem onSelect={() => filePickerRef.current?.click()}>
-                <ImageUp className="h-4 w-4" /> Choose photos &amp; videos
+                <ImageUp size={16} /> Choose photos &amp; videos
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => folderPickerRef.current?.click()}>
-                <FolderUp className="h-4 w-4" /> Choose a folder
+                <FolderUp size={16} /> Choose a folder
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -80,7 +81,7 @@ export function UploadZone({ slug, canUpload, children }) {
             type="file"
             multiple
             accept="image/*,video/*"
-            className="hidden"
+            className={styles.hiddenInput}
             onChange={(e) => {
               if (e.target.files?.length) enqueue(e.target.files);
               e.target.value = "";
@@ -92,7 +93,7 @@ export function UploadZone({ slug, canUpload, children }) {
             multiple
             webkitdirectory=""
             directory=""
-            className="hidden"
+            className={styles.hiddenInput}
             onChange={(e) => {
               if (e.target.files?.length) enqueue(e.target.files);
               e.target.value = "";

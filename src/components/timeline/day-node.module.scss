@@ -1,0 +1,74 @@
+@use "mixins" as *;
+
+.wrapper {
+  position: relative;
+}
+
+// Each node draws its own segment of the rail, full-width, so adjacent
+// segments connect into one continuous line without any global offset math.
+.rail {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+  background: color-mix(in srgb, black 10%, transparent);
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 15%, transparent);
+  }
+}
+
+.dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 8px;
+  width: 8px;
+  transform: translate(-50%, -50%);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-canvas);
+
+  :global([data-theme="dark"]) & {
+    box-shadow: 0 0 0 4px var(--color-canvas-dark);
+  }
+}
+
+.marker {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+  flex-direction: column;
+  align-items: center;
+}
+
+.markerAbove {
+  bottom: 50%;
+}
+
+.markerBelow {
+  top: 50%;
+}
+
+.dateLabel {
+  margin-block: 6px;
+  white-space: nowrap;
+  font-size: rem(11);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.stem {
+  width: 1px;
+  background: color-mix(in srgb, black 15%, transparent);
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 20%, transparent);
+  }
+}

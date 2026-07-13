@@ -1,0 +1,145 @@
+@use "mixins" as *;
+
+.base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: rem(8);
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+  font-size: rem(14);
+  font-weight: 500;
+  transition: all duration(base) var(--ease-apple);
+
+  &:disabled {
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  svg {
+    pointer-events: none;
+    width: rem(16);
+    height: rem(16);
+    flex-shrink: 0;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.variantDefault {
+  background: var(--color-accent);
+  color: white;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+  &:hover {
+    filter: brightness(1.1);
+  }
+}
+
+.variantSecondary {
+  background: color-mix(in srgb, black 5%, transparent);
+  color: var(--color-ink);
+
+  &:hover {
+    background: color-mix(in srgb, black 8%, transparent);
+  }
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 10%, transparent);
+    color: var(--color-ink-dark);
+
+    &:hover {
+      background: color-mix(in srgb, white 15%, transparent);
+    }
+  }
+}
+
+.variantOutline {
+  border: 1px solid color-mix(in srgb, black 10%, transparent);
+  background: transparent;
+
+  &:hover {
+    background: color-mix(in srgb, black 5%, transparent);
+  }
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 15%, transparent);
+
+    &:hover {
+      background: color-mix(in srgb, white 10%, transparent);
+    }
+  }
+}
+
+.variantGhost {
+  &:hover {
+    background: color-mix(in srgb, black 5%, transparent);
+  }
+
+  :global([data-theme="dark"]) & {
+    &:hover {
+      background: color-mix(in srgb, white 10%, transparent);
+    }
+  }
+}
+
+.variantDestructive {
+  background: var(--color-danger);
+  color: white;
+
+  &:hover {
+    filter: brightness(1.1);
+  }
+}
+
+.variantLink {
+  color: var(--color-accent);
+  text-underline-offset: 4px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.variantGlass {
+  @include glass;
+  color: var(--color-ink);
+  box-shadow: var(--shadow-soft);
+
+  &:hover {
+    filter: brightness(1.05);
+  }
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.sizeDefault {
+  height: rem(40);
+  padding: 0 rem(20);
+}
+
+.sizeSm {
+  height: rem(32);
+  padding: 0 rem(16);
+  font-size: rem(13);
+}
+
+.sizeLg {
+  height: rem(48);
+  padding: 0 rem(28);
+  font-size: rem(16);
+}
+
+.sizeIcon {
+  height: rem(40);
+  width: rem(40);
+}
+
+.sizeIconSm {
+  height: rem(32);
+  width: rem(32);
+}

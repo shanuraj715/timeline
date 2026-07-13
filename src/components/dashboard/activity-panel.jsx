@@ -5,6 +5,7 @@ import { Heart, ImagePlus, Trash2, UserPlus, Users, Pencil, RotateCcw } from "lu
 import { useActivity } from "@/hooks/useMediaLibrary";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import styles from "@/components/dashboard/activity-panel.module.scss";
 
 const ACTION_META = {
   media_uploaded: { icon: ImagePlus, text: "uploaded a memory" },
@@ -28,36 +29,36 @@ export function ActivityPanel({ slug }) {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-3">
+      <div className={styles.skeletonList}>
         {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-12 rounded-xl" />
+          <Skeleton key={i} className={styles.skeletonRow} />
         ))}
       </div>
     );
   }
 
   if (activity?.length === 0) {
-    return <p className="py-12 text-center text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">No activity yet.</p>;
+    return <p className={styles.empty}>No activity yet.</p>;
   }
 
   return (
-    <div className="flex flex-col">
+    <div className={styles.list}>
       {activity?.map((entry, i) => {
         const meta = ACTION_META[entry.action] || { icon: Heart, text: entry.action };
         const Icon = meta.icon;
         return (
           <div key={entry.id}>
-            {i > 0 && <div className="ml-4 h-3 w-px bg-black/8 dark:bg-white/10" />}
-            <div className="flex items-center gap-3 py-1.5">
-              <Avatar className="h-8 w-8">
-                <AvatarFallback className="text-[10px]">{initials(entry.user?.name || "?")}</AvatarFallback>
+            {i > 0 && <div className={styles.connector} />}
+            <div className={styles.row}>
+              <Avatar className={styles.avatar}>
+                <AvatarFallback className={styles.avatarFallback}>{initials(entry.user?.name || "?")}</AvatarFallback>
               </Avatar>
-              <div className="flex min-w-0 flex-1 items-center gap-1.5 text-sm">
-                <span className="font-medium">{entry.user?.name || "Someone"}</span>
-                <span className="text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">{meta.text}</span>
-                <Icon className="h-3.5 w-3.5 text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)" />
+              <div className={styles.textWrap}>
+                <span className={styles.userName}>{entry.user?.name || "Someone"}</span>
+                <span className={styles.actionText}>{meta.text}</span>
+                <Icon size={14} className={styles.actionIcon} />
               </div>
-              <span className="shrink-0 text-xs text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">
+              <span className={styles.timestamp}>
                 {formatDistanceToNow(new Date(entry.createdAt), { addSuffix: true })}
               </span>
             </div>

@@ -12,16 +12,17 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import styles from "./page.module.scss";
 
 export default function ProfilePage() {
   const { user, changePassword } = useAuth();
   const router = useRouter();
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:px-8 flex flex-col gap-6">
+    <div className={styles.container}>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
-        <p className="mt-1 text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">
+        <h1 className={styles.title}>Profile</h1>
+        <p className={styles.subtitle}>
           Manage your account, password, and active sessions.
         </p>
       </div>
@@ -30,14 +31,14 @@ export default function ProfilePage() {
         <CardHeader>
           <CardTitle>Account</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3 text-sm">
-          <div className="flex justify-between">
-            <span className="text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">Name</span>
-            <span className="font-medium">{user?.name}</span>
+        <CardContent className={styles.accountContent}>
+          <div className={styles.row}>
+            <span className={styles.rowLabel}>Name</span>
+            <span className={styles.rowValue}>{user?.name}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">Email</span>
-            <span className="font-medium">{user?.email}</span>
+          <div className={styles.row}>
+            <span className={styles.rowLabel}>Email</span>
+            <span className={styles.rowValue}>{user?.email}</span>
           </div>
         </CardContent>
       </Card>
@@ -76,8 +77,8 @@ function ChangePasswordCard({ changePassword, onDone }) {
         <CardDescription>You'll be signed out of every device after this.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <div className={styles.field}>
             <Label htmlFor="current-password">Current password</Label>
             <Input
               id="current-password"
@@ -88,7 +89,7 @@ function ChangePasswordCard({ changePassword, onDone }) {
               onChange={(e) => setCurrentPassword(e.target.value)}
             />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className={styles.field}>
             <Label htmlFor="new-password">New password</Label>
             <Input
               id="new-password"
@@ -99,9 +100,9 @@ function ChangePasswordCard({ changePassword, onDone }) {
               onChange={(e) => setNewPassword(e.target.value)}
             />
           </div>
-          {error && <p className="text-sm text-(--color-danger)">{error}</p>}
-          <Button type="submit" disabled={submitting} className="self-start">
-            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+          {error && <p className={styles.errorText}>{error}</p>}
+          <Button type="submit" disabled={submitting} className={styles.submitBtn}>
+            {submitting && <Loader2 size={16} className={styles.spinIcon} />}
             Update password
           </Button>
         </form>
@@ -146,25 +147,25 @@ function SessionsCard() {
         <CardTitle>Active sessions</CardTitle>
         <CardDescription>Devices currently signed in to your account.</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-1">
+      <CardContent className={styles.sessionsContent}>
         {sessions === null && (
-          <p className="text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">Loading…</p>
+          <p className={styles.mutedText}>Loading…</p>
         )}
         {sessions?.length === 0 && (
-          <p className="text-sm text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">No other active sessions.</p>
+          <p className={styles.mutedText}>No other active sessions.</p>
         )}
         {sessions?.map((s, i) => (
           <div key={s.id}>
-            {i > 0 && <Separator className="my-3" />}
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <MonitorSmartphone className="h-4 w-4 text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)" />
+            {i > 0 && <Separator className={styles.divider} />}
+            <div className={styles.sessionRow}>
+              <div className={styles.sessionLeft}>
+                <MonitorSmartphone size={16} className={styles.mutedIcon} />
                 <div>
-                  <p className="text-sm font-medium flex items-center gap-2">
+                  <p className={styles.deviceName}>
                     {s.device}
                     {s.isCurrent && <Badge variant="success">This device</Badge>}
                   </p>
-                  <p className="text-xs text-(--color-ink-muted) dark:text-(--color-ink-muted-dark)">
+                  <p className={styles.deviceMeta}>
                     Last active {new Date(s.lastUsedAt).toLocaleString()} · {s.ip}
                   </p>
                 </div>
@@ -176,15 +177,19 @@ function SessionsCard() {
                   onClick={() => revoke(s.id)}
                   disabled={revoking === s.id}
                 >
-                  {revoking === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
+                  {revoking === s.id ? (
+                    <Loader2 size={16} className={styles.spinIcon} />
+                  ) : (
+                    <LogOut size={16} />
+                  )}
                   Sign out
                 </Button>
               )}
             </div>
           </div>
         ))}
-        <div className="mt-2 flex items-start gap-2 rounded-lg bg-(--color-warning)/10 p-3 text-xs text-(--color-warning)">
-          <ShieldAlert className="h-4 w-4 shrink-0" />
+        <div className={styles.warningBox}>
+          <ShieldAlert size={16} className={styles.warningIcon} />
           If you see a device you don't recognize, sign it out and change your password immediately.
         </div>
       </CardContent>

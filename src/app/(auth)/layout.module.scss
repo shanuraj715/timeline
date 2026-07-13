@@ -1,0 +1,26 @@
+@use "mixins" as *;
+
+.page {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--color-canvas);
+  padding: rem(48) rem(16);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-canvas-dark);
+  }
+}
+
+.glow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  background:
+    radial-gradient(60% 50% at 20% 15%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent),
+    radial-gradient(50% 40% at 85% 80%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent);
+}
