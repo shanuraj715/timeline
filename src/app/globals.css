@@ -1,15 +1,23 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
-/* Tailwind v4's `dark:` variant defaults to the `prefers-color-scheme`
-   media query. This app's theme toggle instead sets a `data-theme`
-   attribute on <html> (see components/providers/theme-provider.jsx and the
-   beforeInteractive script in app/layout.jsx, which resolves "system" to a
-   concrete value before first paint) — every `dark:` utility used anywhere
-   in the app needs this variant to actually respond to that toggle. */
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+/* Kept only for its preflight/base reset (box-sizing, margin/padding
+   zeroing, etc. — see @layer base below, which assumes that reset already
+   ran). No Tailwind utility classNames remain anywhere in the app, so
+   utility generation itself is unused; @theme below was replaced with a
+   plain :root block for exactly that reason (see comment there). */
 
-@theme {
+/* Design tokens as plain CSS custom properties — deliberately NOT a
+   Tailwind `@theme` block. Tailwind v4 tree-shakes @theme variables it
+   can't see referenced by a Tailwind-generated utility class in content it
+   scans; since every consumer of these tokens now lives in separately
+   -compiled *.module.scss files (invisible to Tailwind's own scanner), an
+   @theme block here silently dropped almost every token except the
+   handful also referenced directly in this file's own @layer base below
+   (--color-canvas/-dark, --color-ink/-dark, --color-accent) — breaking
+   border-radius, shadows, easing, and every dark-surface/glass background
+   app-wide. A plain :root block isn't subject to that pruning.
+   src/app/layout.jsx sets --font-inter via next/font. */
+:root {
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Display",
     "Segoe UI", Helvetica, Arial, sans-serif;
 
