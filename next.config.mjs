@@ -46,7 +46,7 @@ const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:4000";
 const nextConfig = {
   reactStrictMode: true,
   eslint: {
-    dirs: ["src", "scripts"],
+    dirs: ["src"],
   },
   images: {
     remotePatterns: [],

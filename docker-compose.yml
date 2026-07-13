@@ -9,16 +9,31 @@ services:
       # env_file values (a dev-oriented .env) would otherwise override the
       # Dockerfile's own ENV NODE_ENV=production, so pin it explicitly here.
       NODE_ENV: production
+      # Backend split: the frontend proxies /api/* to the backend service
+      # over the compose network rather than localhost.
+      BACKEND_URL: http://backend:4000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build: ../timeline-backend
+    ports:
+      - "4000:4000"
+    env_file:
+      - ../timeline-backend/.env
+    environment:
+      NODE_ENV: production
       STORAGE_LOCAL_PATH: /app/storage
     volumes:
       - media_storage:/app/storage
     restart: unless-stopped
 
   worker:
-    build: .
+    build: ../timeline-backend
     command: ["node", "scripts/worker.js"]
     env_file:
-      - .env
+      - ../timeline-backend/.env
     environment:
       NODE_ENV: production
       STORAGE_LOCAL_PATH: /app/storage

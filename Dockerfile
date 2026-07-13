@@ -1,7 +1,3 @@
-# Single image used for both the web process and the background worker
-# (see docker-compose.yml) — the worker imports directly from src/, so it
-# needs the full source tree and node_modules rather than a trimmed
-# "standalone" Next.js build.
 FROM node:20-bookworm-slim
 
 WORKDIR /app
