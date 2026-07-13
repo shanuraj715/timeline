@@ -99,6 +99,8 @@ const nextConfig = {
         { source: "/api/timelines/:slug/members/:userId", destination: `${BACKEND_URL}/api/timelines/:slug/members/:userId` },
         { source: "/api/timelines/:slug/invitations", destination: `${BACKEND_URL}/api/timelines/:slug/invitations` },
         { source: "/api/timelines/:slug/invitations/:id", destination: `${BACKEND_URL}/api/timelines/:slug/invitations/:id` },
+        { source: "/api/invitations/:token", destination: `${BACKEND_URL}/api/invitations/:token` },
+        { source: "/api/invitations/:token/accept", destination: `${BACKEND_URL}/api/invitations/:token/accept` },
       ],
     };
   },
