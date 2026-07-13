@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db/connect";
 import Membership from "@/models/Membership";
 import DaySummary from "@/models/DaySummary";
+import "@/models/Media"; // registers Media for .populate("coverMediaId")
 import { updateTimelineSchema } from "@/lib/validation/timeline";
 import { signMediaToken } from "@/lib/auth/mediaToken";
 import { parseJson, serverError, badRequest } from "@/lib/apiError";
