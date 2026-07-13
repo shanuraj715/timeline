@@ -101,6 +101,13 @@ const nextConfig = {
         { source: "/api/timelines/:slug/invitations/:id", destination: `${BACKEND_URL}/api/timelines/:slug/invitations/:id` },
         { source: "/api/invitations/:token", destination: `${BACKEND_URL}/api/invitations/:token` },
         { source: "/api/invitations/:token/accept", destination: `${BACKEND_URL}/api/invitations/:token/accept` },
+        { source: "/api/timelines/:slug/media", destination: `${BACKEND_URL}/api/timelines/:slug/media` },
+        { source: "/api/timelines/:slug/media/search", destination: `${BACKEND_URL}/api/timelines/:slug/media/search` },
+        { source: "/api/timelines/:slug/trash", destination: `${BACKEND_URL}/api/timelines/:slug/trash` },
+        { source: "/api/media/:id", destination: `${BACKEND_URL}/api/media/:id` },
+        { source: "/api/media/:id/file", destination: `${BACKEND_URL}/api/media/:id/file` },
+        { source: "/api/media/:id/thumbnail", destination: `${BACKEND_URL}/api/media/:id/thumbnail` },
+        { source: "/api/media/:id/restore", destination: `${BACKEND_URL}/api/media/:id/restore` },
       ],
     };
   },
