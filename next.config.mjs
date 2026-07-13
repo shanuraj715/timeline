@@ -77,6 +77,13 @@ const nextConfig = {
       beforeFiles: [
         { source: "/api/health", destination: `${BACKEND_URL}/api/health` },
         { source: "/api/auth/me", destination: `${BACKEND_URL}/api/auth/me` },
+        { source: "/api/auth/login", destination: `${BACKEND_URL}/api/auth/login` },
+        { source: "/api/auth/register", destination: `${BACKEND_URL}/api/auth/register` },
+        { source: "/api/auth/refresh", destination: `${BACKEND_URL}/api/auth/refresh` },
+        { source: "/api/auth/logout", destination: `${BACKEND_URL}/api/auth/logout` },
+        { source: "/api/auth/change-password", destination: `${BACKEND_URL}/api/auth/change-password` },
+        { source: "/api/auth/sessions", destination: `${BACKEND_URL}/api/auth/sessions` },
+        { source: "/api/auth/sessions/:id", destination: `${BACKEND_URL}/api/auth/sessions/:id` },
       ],
     };
   },
