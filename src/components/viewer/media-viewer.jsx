@@ -25,7 +25,7 @@ import "@/components/viewer/media-viewer.global.scss";
 // (down to a legible floor, past which it's a scrollable filmstrip again).
 const THUMB_GAP = 4;
 const THUMB_MIN = 36;
-const THUMB_MAX = 84;
+const THUMB_MAX = 200;
 const THUMB_CHROME = 24; // .yarl__thumbnails_container's own margin + padding, see media-viewer.global.scss
 
 function toSlide(item) {
@@ -63,7 +63,12 @@ export function MediaViewer({ slug, days, initialDayKey, initialMediaId, role, o
     function recompute() {
       const available = window.innerWidth - THUMB_CHROME;
       const raw = (available - (media.length - 1) * THUMB_GAP) / media.length;
-      setThumbSize(Math.floor(Math.min(THUMB_MAX, Math.max(THUMB_MIN, raw))));
+      // Rounds up, not down: erring toward the strip's content being very
+      // slightly wider than the available space (safely clipped by the
+      // container's own overflow:hidden) reliably kills the trailing gap
+      // that rounding down leaves for the library's own centering logic to
+      // split evenly across both ends instead.
+      setThumbSize(Math.ceil(Math.min(THUMB_MAX, Math.max(THUMB_MIN, raw))));
     }
 
     recompute();
