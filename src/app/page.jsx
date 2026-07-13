@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth/guards";
+import { getCurrentUserFromBackend } from "@/lib/backendClient";
 
 export default async function RootPage() {
-  const user = await getCurrentUser();
+  const user = await getCurrentUserFromBackend();
   redirect(user ? "/dashboard" : "/login");
 }

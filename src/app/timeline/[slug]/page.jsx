@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
-import { connectDB } from "@/lib/db/connect";
-import { getCurrentUser, getTimelineAndMembership } from "@/lib/auth/guards";
+import { getCurrentUserFromBackend, getTimelineAndMembershipFromBackend } from "@/lib/backendClient";
 import { Logo } from "@/components/shared/logo";
 import { SettingsMenu } from "@/components/shared/settings-menu";
 import { UserMenu } from "@/components/shared/user-menu";
@@ -10,11 +9,10 @@ import styles from "./page.module.scss";
 
 export default async function TimelinePage({ params }) {
   const { slug } = await params;
-  const user = await getCurrentUser();
+  const user = await getCurrentUserFromBackend();
   if (!user) redirect("/login");
 
-  await connectDB();
-  const { timeline, membership } = await getTimelineAndMembership(slug, user._id);
+  const { timeline, membership } = await getTimelineAndMembershipFromBackend(slug);
   if (!timeline || !membership) redirect("/dashboard");
 
   return (
