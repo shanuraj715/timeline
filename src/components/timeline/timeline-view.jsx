@@ -11,7 +11,7 @@ import { permissions } from "@/lib/rbac/permissions";
 import { useDays } from "@/hooks/useDays";
 import styles from "@/components/timeline/timeline-view.module.scss";
 
-export function TimelineView({ slug, role }) {
+export function TimelineView({ slug, role, themeState }) {
   const [openDayKey, setOpenDayKey] = useState(null);
   const [openMediaId, setOpenMediaId] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -72,6 +72,7 @@ export function TimelineView({ slug, role }) {
           initialDayKey={openDayKey}
           initialMediaId={openMediaId}
           role={role}
+          themeState={themeState}
           onClose={() => setOpenDayKey(null)}
         />
       )}

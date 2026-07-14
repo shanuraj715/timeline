@@ -33,6 +33,13 @@ export async function getTimelineAndMembershipFromBackend(slug) {
   return { timeline: data.timeline, membership: { role: data.timeline.role } };
 }
 
+/** Mirrors routes/timelines.js's GET /:slug/theme — returns { baseTheme: null, overrides: [] } if inaccessible. */
+export async function getTimelineThemeFromBackend(slug) {
+  const { res, data } = await backendFetch(`/api/timelines/${encodeURIComponent(slug)}/theme`);
+  if (!res.ok) return { baseTheme: null, overrides: [] };
+  return { baseTheme: data.baseTheme, overrides: data.overrides || [] };
+}
+
 // The public-content fetches below carry no cookie — they're intentionally
 // unauthenticated data (nav/footer/pages/pricing/flags/gateways), same as
 // the backend's own /api/public/* routes.

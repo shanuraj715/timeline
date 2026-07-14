@@ -1,5 +1,10 @@
 import { redirect } from "next/navigation";
-import { getCurrentUserFromBackend, getTimelineAndMembershipFromBackend } from "@/lib/backendClient";
+import {
+  getCurrentUserFromBackend,
+  getTimelineAndMembershipFromBackend,
+  getTimelineThemeFromBackend,
+} from "@/lib/backendClient";
+import { resolveActiveTheme } from "@/lib/theme/resolveActiveTheme";
 import { Logo } from "@/components/shared/logo";
 import { SettingsMenu } from "@/components/shared/settings-menu";
 import { UserMenu } from "@/components/shared/user-menu";
@@ -12,11 +17,28 @@ export default async function TimelinePage({ params }) {
   const user = await getCurrentUserFromBackend();
   if (!user) redirect("/login");
 
-  const { timeline, membership } = await getTimelineAndMembershipFromBackend(slug);
+  const [{ timeline, membership }, themeState] = await Promise.all([
+    getTimelineAndMembershipFromBackend(slug),
+    getTimelineThemeFromBackend(slug),
+  ]);
   if (!timeline || !membership) redirect("/dashboard");
 
+  const activeTheme = resolveActiveTheme(themeState.baseTheme, themeState.overrides, new Date());
+
   return (
-    <div className={styles.page}>
+    <div
+      className={styles.page}
+      style={
+        activeTheme
+          ? {
+              "--theme-primary": activeTheme.colors.primary,
+              "--theme-secondary": activeTheme.colors.secondary,
+              "--theme-image": activeTheme.imageUrl ? `url(${activeTheme.imageUrl})` : "none",
+            }
+          : undefined
+      }
+    >
+      {activeTheme && <div className={styles.themeWash} aria-hidden="true" />}
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <div className={styles.left}>
@@ -33,7 +55,7 @@ export default async function TimelinePage({ params }) {
         </div>
       </header>
       <main className={styles.main}>
-        <TimelineView slug={slug} role={membership.role} />
+        <TimelineView slug={slug} role={membership.role} themeState={themeState} />
       </main>
     </div>
   );

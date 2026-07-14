@@ -44,3 +44,31 @@
     display: inline;
   }
 }
+
+// Portaled to document.body, same as .metadataPanel — the lightbox library
+// portals its own chrome there at z(lightbox)=9999, so anything meant to
+// float above the image needs to be a body-level sibling at a higher
+// z-index, not a child of .wrapper (which the library's portal escapes).
+.themeChip {
+  position: fixed;
+  top: rem(16);
+  left: rem(16);
+  z-index: z(lightbox) + 1;
+  display: flex;
+  align-items: center;
+  gap: rem(8);
+  border-radius: var(--radius-pill);
+  padding: rem(6) rem(12) rem(6) rem(8);
+  font-size: rem(12);
+  font-weight: 500;
+  color: color-mix(in srgb, white 92%, transparent);
+  @include glass-dark($blur: 20px, $opacity: 55%, $border-opacity: 14%);
+  pointer-events: none;
+}
+
+.themeChipSwatch {
+  height: rem(10);
+  width: rem(10);
+  flex-shrink: 0;
+  border-radius: 50%;
+}

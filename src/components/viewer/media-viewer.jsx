@@ -12,6 +12,7 @@ import { ChevronLeft, ChevronRight, Info, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { useDayMedia } from "@/hooks/useDayMedia";
 import { MetadataPanel } from "@/components/viewer/metadata-panel";
+import { resolveActiveTheme } from "@/lib/theme/resolveActiveTheme";
 import styles from "@/components/viewer/media-viewer.module.scss";
 import "@/components/viewer/media-viewer.global.scss";
 
@@ -47,7 +48,7 @@ function toSlide(item) {
   };
 }
 
-export function MediaViewer({ slug, days, initialDayKey, initialMediaId, role, onClose }) {
+export function MediaViewer({ slug, days, initialDayKey, initialMediaId, role, themeState, onClose }) {
   const [dayKey, setDayKey] = useState(initialDayKey);
   const [index, setIndex] = useState(0);
   const [pendingEdge, setPendingEdge] = useState(null); // "prev" | "next" | null
@@ -79,6 +80,14 @@ export function MediaViewer({ slug, days, initialDayKey, initialMediaId, role, o
   const dayIndex = useMemo(() => days.findIndex((d) => d.dayKey === dayKey), [days, dayKey]);
   const prevDay = dayIndex > 0 ? days[dayIndex - 1] : null;
   const nextDay = dayIndex >= 0 && dayIndex < days.length - 1 ? days[dayIndex + 1] : null;
+  const currentDay = dayIndex >= 0 ? days[dayIndex] : null;
+
+  // Resolved off the day actually being viewed, not today's date — browsing
+  // back to a past birthday shows that day's theme even if today isn't June 1st.
+  const dayTheme = useMemo(
+    () => (currentDay ? resolveActiveTheme(themeState?.baseTheme, themeState?.overrides, currentDay.date) : null),
+    [currentDay, themeState]
+  );
 
   // Opening straight to a specific search result: once that day's media has
   // loaded, land on that exact item instead of the start of the stack.
@@ -195,6 +204,15 @@ export function MediaViewer({ slug, days, initialDayKey, initialMediaId, role, o
             : undefined,
         }}
       />
+
+      {dayTheme &&
+        createPortal(
+          <div className={styles.themeChip}>
+            <span className={styles.themeChipSwatch} style={{ background: dayTheme.colors.primary }} />
+            {dayTheme.name}
+          </div>,
+          document.body
+        )}
 
       {panelOpen &&
         current &&

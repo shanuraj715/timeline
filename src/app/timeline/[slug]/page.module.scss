@@ -1,6 +1,7 @@
 @use "mixins" as *;
 
 .page {
+  position: relative;
   display: flex;
   height: 100vh;
   flex-direction: column;
@@ -9,6 +10,33 @@
 
   :global([data-theme="dark"]) & {
     background: var(--color-canvas-dark);
+  }
+}
+
+// Ambient theme wash: a blurred, low-opacity rendition of the timeline's
+// active theme (image + palette) painted behind the header/main content.
+// z-index -1 keeps it beneath them without needing to touch their own
+// (deliberately unset, see .header's comment above) stacking — a negative
+// z-index child always paints behind an unpositioned sibling. The glass
+// header's backdrop-filter blur lets it bleed through as a subtle tint.
+.themeWash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--theme-image, none);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.18;
+  filter: blur(48px) saturate(1.25);
+  transition: opacity duration(slow) var(--ease-apple);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, var(--theme-primary, transparent), var(--theme-secondary, transparent));
+    opacity: 0.1;
   }
 }
 
