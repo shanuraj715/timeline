@@ -125,6 +125,133 @@
   gap: rem(8);
 }
 
+// Hidden on mobile — folded into .mobilePanel behind the hamburger instead,
+// so a lone "Dashboard" text link isn't floating alone in a cramped bar.
+.desktopOnly {
+  display: none;
+
+  @include respond-to(md) {
+    display: flex;
+    align-items: center;
+    gap: rem(8);
+  }
+}
+
+.menuToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: rem(36);
+  width: rem(36);
+  border-radius: rem(8);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  &:hover {
+    background: color-mix(in srgb, black 5%, transparent);
+    color: var(--color-ink);
+
+    :global([data-theme="dark"]) & {
+      background: color-mix(in srgb, white 10%, transparent);
+      color: var(--color-ink-dark);
+    }
+  }
+
+  @include respond-to(md) {
+    display: none;
+  }
+}
+
+.mobilePanel {
+  @include glass;
+  border-top: 1px solid color-mix(in srgb, black 5%, transparent);
+  padding: rem(16);
+  display: flex;
+  flex-direction: column;
+  gap: rem(16);
+
+  :global([data-theme="dark"]) & {
+    border-top-color: color-mix(in srgb, white 10%, transparent);
+  }
+
+  @include respond-to(md) {
+    display: none;
+  }
+}
+
+.mobileCredits {
+  display: flex;
+}
+
+.mobileNav {
+  display: flex;
+  flex-direction: column;
+  gap: rem(2);
+}
+
+.mobileNavLink {
+  padding: rem(10) rem(8);
+  border-radius: rem(8);
+  font-size: rem(15);
+  font-weight: 500;
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+
+  &:hover {
+    background: color-mix(in srgb, black 5%, transparent);
+
+    :global([data-theme="dark"]) & {
+      background: color-mix(in srgb, white 10%, transparent);
+    }
+  }
+}
+
+.mobileNavChildLink {
+  display: block;
+  padding: rem(8) rem(8) rem(8) rem(24);
+  border-radius: rem(8);
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  &:hover {
+    background: color-mix(in srgb, black 5%, transparent);
+    color: var(--color-ink);
+
+    :global([data-theme="dark"]) & {
+      background: color-mix(in srgb, white 10%, transparent);
+      color: var(--color-ink-dark);
+    }
+  }
+}
+
+.mobileActions {
+  display: flex;
+  flex-direction: column;
+  gap: rem(8);
+  padding-top: rem(8);
+  border-top: 1px solid color-mix(in srgb, black 5%, transparent);
+
+  :global([data-theme="dark"]) & {
+    border-top-color: color-mix(in srgb, white 10%, transparent);
+  }
+
+  .ctaLink,
+  .ctaLinkPrimary {
+    text-align: center;
+    padding-block: rem(10);
+  }
+}
+
 .ctaLink {
   padding: rem(8) rem(14);
   border-radius: rem(8);

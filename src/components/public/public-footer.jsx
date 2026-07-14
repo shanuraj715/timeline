@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/shared/logo";
+import { sanitizeContentHtml } from "@/lib/sanitizeContentHtml";
 import styles from "./public-footer.module.scss";
 
 export function PublicFooter({ columns }) {
@@ -11,17 +12,24 @@ export function PublicFooter({ columns }) {
           <p className={styles.tagline}>A private, timeless home for your family's photos and videos.</p>
         </div>
         {columns.map((column) => (
-          <div key={column.title} className={styles.column}>
+          <div key={column.id} className={styles.column}>
             <h3 className={styles.columnTitle}>{column.title}</h3>
-            <ul className={styles.linkList}>
-              {column.links.map((link) => (
-                <li key={link.url}>
-                  <Link href={link.url} target={link.openInNewTab ? "_blank" : undefined} className={styles.link}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {column.contentType === "html" ? (
+              <div
+                className={styles.htmlContent}
+                dangerouslySetInnerHTML={{ __html: sanitizeContentHtml(column.html) }}
+              />
+            ) : (
+              <ul className={styles.linkList}>
+                {column.links.map((link) => (
+                  <li key={link.id}>
+                    <Link href={link.url} target={link.openInNewTab ? "_blank" : undefined} className={styles.link}>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         ))}
       </div>

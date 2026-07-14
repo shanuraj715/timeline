@@ -87,6 +87,43 @@
   }
 }
 
+.htmlContent {
+  font-size: rem(14);
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  :global(p) {
+    margin-bottom: rem(8);
+  }
+
+  :global(a) {
+    color: var(--color-ink-muted);
+    text-decoration: underline;
+
+    :global([data-theme="dark"]) & {
+      color: var(--color-ink-muted-dark);
+    }
+
+    &:hover {
+      color: var(--color-ink);
+
+      :global([data-theme="dark"]) & {
+        color: var(--color-ink-dark);
+      }
+    }
+  }
+
+  :global(ul),
+  :global(ol) {
+    padding-left: rem(18);
+    margin-bottom: rem(8);
+  }
+}
+
 .bottom {
   border-top: 1px solid color-mix(in srgb, black 5%, transparent);
   padding: rem(16);
