@@ -1,0 +1,16 @@
+.page {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-canvas-dark);
+    color: var(--color-ink-dark);
+  }
+}
+
+.main {
+  flex: 1;
+}

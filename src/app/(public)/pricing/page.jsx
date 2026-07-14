@@ -1,0 +1,38 @@
+import {
+  getPublicPricingPlans,
+  getPublicPaymentGateways,
+  getPublicFeatureFlags,
+  getCurrentUserFromBackend,
+} from "@/lib/backendClient";
+import { PricingClient } from "@/components/public/pricing-client";
+import styles from "./page.module.scss";
+
+export const metadata = { title: "Pricing" };
+
+export default async function PricingPage() {
+  const [plans, gateways, flags, user] = await Promise.all([
+    getPublicPricingPlans(),
+    getPublicPaymentGateways(),
+    getPublicFeatureFlags(),
+    getCurrentUserFromBackend(),
+  ]);
+
+  if (flags.pricing_page_enabled === false) {
+    return (
+      <div className={styles.disabled}>
+        <h1>Pricing is temporarily unavailable</h1>
+        <p>Please check back soon.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.hero}>
+        <h1 className={styles.heroTitle}>Buy credits</h1>
+        <p className={styles.heroSubtitle}>Top up your account to unlock more of Timeline.</p>
+      </div>
+      <PricingClient plans={plans} gateways={gateways} isLoggedIn={Boolean(user)} />
+    </div>
+  );
+}

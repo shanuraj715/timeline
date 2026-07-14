@@ -1,0 +1,125 @@
+@use "mixins" as *;
+
+.container {
+  margin-inline: auto;
+  max-width: 42rem;
+  padding: rem(40) rem(16);
+  display: flex;
+  flex-direction: column;
+  gap: rem(24);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    padding-inline: rem(32);
+  }
+}
+
+.title {
+  font-size: rem(24);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.subtitle {
+  margin-top: rem(4);
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.balanceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: rem(16);
+}
+
+.balanceLeft {
+  display: flex;
+  align-items: center;
+  gap: rem(12);
+}
+
+.balanceIcon {
+  color: var(--color-accent);
+}
+
+.balanceLabel {
+  font-size: rem(13);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.balanceValue {
+  font-size: rem(20);
+  font-weight: 600;
+}
+
+.ordersContent {
+  display: flex;
+  flex-direction: column;
+  gap: rem(16);
+}
+
+.mutedText {
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.orderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: rem(12);
+  padding-bottom: rem(16);
+  border-bottom: 1px solid color-mix(in srgb, black 5%, transparent);
+
+  :global([data-theme="dark"]) & {
+    border-bottom-color: color-mix(in srgb, white 10%, transparent);
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+}
+
+.orderPlan {
+  font-size: rem(14);
+  font-weight: 500;
+}
+
+.orderMeta {
+  margin-top: rem(2);
+  font-size: rem(12);
+  text-transform: capitalize;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.orderRight {
+  display: flex;
+  align-items: center;
+  gap: rem(8);
+}
+
+.orderAmount {
+  font-size: rem(14);
+  font-weight: 500;
+}

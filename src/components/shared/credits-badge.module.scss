@@ -1,0 +1,22 @@
+@use "mixins" as *;
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: rem(6);
+  padding: rem(6) rem(12);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: rem(13);
+  font-weight: 600;
+  transition: opacity duration(fast);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-accent-soft-dark);
+  }
+
+  &:hover {
+    opacity: 0.8;
+  }
+}

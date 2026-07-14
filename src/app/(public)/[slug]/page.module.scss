@@ -1,0 +1,106 @@
+@use "mixins" as *;
+
+.article {
+  margin-inline: auto;
+  max-width: 44rem;
+  padding: rem(64) rem(16);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+}
+
+.title {
+  margin-bottom: rem(24);
+  font-size: rem(36);
+  font-weight: 700;
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.content {
+  font-size: rem(16);
+  line-height: 1.7;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  :global(h1),
+  :global(h2),
+  :global(h3) {
+    margin-top: rem(32);
+    margin-bottom: rem(12);
+    font-weight: 600;
+    color: var(--color-ink);
+
+    :global([data-theme="dark"]) & {
+      color: var(--color-ink-dark);
+    }
+  }
+
+  :global(h1) {
+    font-size: rem(28);
+  }
+  :global(h2) {
+    font-size: rem(22);
+  }
+  :global(h3) {
+    font-size: rem(18);
+  }
+
+  :global(p) {
+    margin-bottom: rem(16);
+  }
+
+  :global(ul),
+  :global(ol) {
+    margin-bottom: rem(16);
+    padding-left: rem(24);
+  }
+
+  :global(li) {
+    margin-bottom: rem(6);
+  }
+
+  :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  :global(strong) {
+    color: var(--color-ink);
+    font-weight: 600;
+
+    :global([data-theme="dark"]) & {
+      color: var(--color-ink-dark);
+    }
+  }
+
+  :global(code) {
+    padding: rem(2) rem(6);
+    border-radius: rem(4);
+    background: color-mix(in srgb, black 5%, transparent);
+    font-size: rem(14);
+
+    :global([data-theme="dark"]) & {
+      background: color-mix(in srgb, white 10%, transparent);
+    }
+  }
+
+  :global(blockquote) {
+    margin: rem(16) 0;
+    padding-left: rem(16);
+    border-left: 3px solid color-mix(in srgb, black 10%, transparent);
+    color: var(--color-ink-muted);
+
+    :global([data-theme="dark"]) & {
+      border-left-color: color-mix(in srgb, white 15%, transparent);
+      color: var(--color-ink-muted-dark);
+    }
+  }
+}

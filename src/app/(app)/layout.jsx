@@ -4,6 +4,7 @@ import { getCurrentUserFromBackend } from "@/lib/backendClient";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { UserMenu } from "@/components/shared/user-menu";
+import { CreditsBadge } from "@/components/shared/credits-badge";
 import styles from "./layout.module.scss";
 
 export default async function AppLayout({ children }) {
@@ -18,6 +19,7 @@ export default async function AppLayout({ children }) {
             <Logo />
           </Link>
           <div className={styles.actions}>
+            <CreditsBadge />
             <ThemeToggle />
             <UserMenu />
           </div>

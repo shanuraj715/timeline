@@ -11,14 +11,18 @@ import path from "node:path";
 // 'unsafe-eval' is added in development only — Next's dev-mode React
 // Refresh / eval-based source maps require it; the production build does not.
 const isDev = process.env.NODE_ENV !== "production";
+// Razorpay's Checkout widget (the pricing page's buy-credits flow) needs
+// its script allowed, its own iframe (for 3DS/other redirect flows), and
+// XHR access to its API — everything else stays 'self'-only.
 const CSP = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
+  "img-src 'self' blob: data: https://*.razorpay.com",
   "media-src 'self' blob:",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com",
+  "frame-src https://api.razorpay.com https://checkout.razorpay.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

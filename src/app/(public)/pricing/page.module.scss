@@ -1,0 +1,58 @@
+@use "mixins" as *;
+
+.page {
+  margin-inline: auto;
+  max-width: 72rem;
+  padding: rem(64) rem(16);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+}
+
+.hero {
+  margin-bottom: rem(40);
+  text-align: center;
+}
+
+.heroTitle {
+  margin-bottom: rem(8);
+  font-size: rem(36);
+  font-weight: 700;
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.heroSubtitle {
+  font-size: rem(16);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.disabled {
+  @include flex-center(column);
+  min-height: 60vh;
+  gap: rem(8);
+  text-align: center;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  h1 {
+    font-size: rem(24);
+    font-weight: 600;
+    color: var(--color-ink);
+
+    :global([data-theme="dark"]) & {
+      color: var(--color-ink-dark);
+    }
+  }
+}

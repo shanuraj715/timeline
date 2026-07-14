@@ -1,0 +1,85 @@
+@use "mixins" as *;
+
+.grid {
+  display: grid;
+  gap: rem(20);
+  grid-template-columns: repeat(1, 1fr);
+
+  @include respond-to(sm) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include respond-to(lg) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.planCard {
+  display: flex;
+  flex-direction: column;
+}
+
+.planHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: rem(8);
+}
+
+.price {
+  margin-bottom: rem(8);
+  font-size: rem(32);
+  font-weight: 700;
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.credits {
+  display: flex;
+  align-items: center;
+  gap: rem(6);
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  svg {
+    color: var(--color-accent);
+  }
+}
+
+.buyButton {
+  width: 100%;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  padding: rem(48);
+  text-align: center;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.gatewayList {
+  display: flex;
+  flex-direction: column;
+  gap: rem(8);
+}
+
+.gatewayButton {
+  width: 100%;
+  justify-content: flex-start;
+  text-transform: capitalize;
+}
+
+.spin {
+  @include spin;
+}
