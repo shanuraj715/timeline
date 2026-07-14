@@ -109,18 +109,6 @@
   }
 }
 
-.gatewayList {
-  display: flex;
-  flex-direction: column;
-  gap: rem(8);
-}
-
-.gatewayButton {
-  width: 100%;
-  justify-content: flex-start;
-  text-transform: capitalize;
-}
-
 .spin {
   @include spin;
 }

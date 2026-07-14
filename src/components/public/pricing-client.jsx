@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Tag } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/apiClient";
@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { loadRazorpayCheckout } from "@/lib/razorpay";
 import { useAuth } from "@/components/providers/auth-provider";
+import { PaymentMethodPicker } from "./payment-method-picker";
 import { toast } from "sonner";
 import styles from "./pricing-client.module.scss";
 
@@ -31,12 +32,26 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
   const [pendingPlan, setPendingPlan] = useState(null); // plan the user clicked "buy" on
   const [mockOrder, setMockOrder] = useState(null); // { orderId, plan }
   const [processing, setProcessing] = useState(false);
+  const [pendingProvider, setPendingProvider] = useState(null); // which gateway option is mid-request, for its own spinner
+  const rzpRef = useRef(null); // current Razorpay checkout instance, so it can be closed rather than orphaned
 
   // Coupon state is per-plan-card, since a coupon may only be valid for
   // some plans — keyed by plan id rather than a single shared field.
   const [couponInputs, setCouponInputs] = useState({});
   const [appliedCoupons, setAppliedCoupons] = useState({});
   const [applyingCoupon, setApplyingCoupon] = useState(null); // plan id currently being validated
+
+  // Razorpay's widget keeps running in the background (still fetching its
+  // payment-method chunks) until something explicitly closes it — a
+  // client-side route change doesn't reload the page, so without this the
+  // widget just keeps going after the user navigates away. Also covers the
+  // tab/window closing outright while it's still open.
+  useEffect(() => {
+    return () => {
+      rzpRef.current?.close();
+      rzpRef.current = null;
+    };
+  }, []);
 
   async function handleApplyCoupon(plan) {
     const code = (couponInputs[plan.id] || "").trim();
@@ -74,6 +89,7 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
 
   async function startCheckout(plan, provider) {
     setProcessing(true);
+    setPendingProvider(provider);
     try {
       const couponCode = appliedCoupons[plan.id]?.code;
       const data = await apiFetch("/api/payments/checkout", {
@@ -97,6 +113,7 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
       toast.error(err instanceof ApiError ? err.message : "Failed to start checkout.");
     } finally {
       setProcessing(false);
+      setPendingProvider(null);
       setPendingPlan(null);
     }
   }
@@ -104,6 +121,14 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
   async function openRazorpayCheckout(order, plan) {
     try {
       const Razorpay = await loadRazorpayCheckout();
+
+      // Close out any previous attempt before opening a new one — e.g. the
+      // user opened checkout, backed out without paying, and hit "Buy"
+      // again. Without this, a second widget/iframe piles up alongside the
+      // never-closed first one, each independently fetching its own set of
+      // payment-method chunks in the background.
+      rzpRef.current?.close();
+
       const rzp = new Razorpay({
         key: order.keyId,
         order_id: order.gatewayOrderId,
@@ -111,7 +136,15 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
         currency: order.currency,
         name: "Timeline",
         description: `${plan.name} — ${plan.credits} credits`,
+        modal: {
+          // Fires when the user closes Razorpay's own modal (X button,
+          // clicking outside) without completing payment.
+          ondismiss: () => {
+            rzpRef.current = null;
+          },
+        },
         handler: async (response) => {
+          rzpRef.current = null;
           try {
             await apiFetch("/api/payments/verify", {
               method: "POST",
@@ -130,6 +163,7 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
           }
         },
       });
+      rzpRef.current = rzp;
       rzp.open();
     } catch {
       toast.error("Couldn't load the Razorpay checkout. Please try again.");
@@ -227,19 +261,12 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
               {pendingPlan && `${pendingPlan.name} — ${formatPrice(pendingPlan.priceInPaise, pendingPlan.currency)}`}
             </DialogDescription>
           </DialogHeader>
-          <div className={styles.gatewayList}>
-            {gateways.map((g) => (
-              <Button
-                key={g.provider}
-                variant="outline"
-                className={styles.gatewayButton}
-                disabled={processing}
-                onClick={() => startCheckout(pendingPlan, g.provider)}
-              >
-                {g.provider === "mock" ? "Test payment (no real charge)" : g.provider}
-              </Button>
-            ))}
-          </div>
+          <PaymentMethodPicker
+            gateways={gateways}
+            onSelect={(provider) => startCheckout(pendingPlan, provider)}
+            pendingProvider={pendingProvider}
+            disabled={processing}
+          />
         </DialogContent>
       </Dialog>
 
