@@ -16,7 +16,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { loadRazorpayCheckout } from "@/lib/razorpay";
+import { loadRazorpayCheckout, unloadRazorpayCheckout } from "@/lib/razorpay";
 import { useAuth } from "@/components/providers/auth-provider";
 import { PaymentMethodPicker } from "./payment-method-picker";
 import { toast } from "sonner";
@@ -41,15 +41,18 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
   const [appliedCoupons, setAppliedCoupons] = useState({});
   const [applyingCoupon, setApplyingCoupon] = useState(null); // plan id currently being validated
 
-  // Razorpay's widget keeps running in the background (still fetching its
-  // payment-method chunks) until something explicitly closes it — a
-  // client-side route change doesn't reload the page, so without this the
-  // widget just keeps going after the user navigates away. Also covers the
-  // tab/window closing outright while it's still open.
+  // Full teardown (not just closing the modal — see unloadRazorpayCheckout's
+  // own comment) for whatever exit path wasn't already covered by the
+  // handler/ondismiss callbacks below: browser back button, closing the
+  // tab, or any other way this component can go away while checkout is
+  // still open. A client-side route change doesn't reload the page, so
+  // without this the widget and its script just keep running after the
+  // user navigates away.
   useEffect(() => {
     return () => {
       rzpRef.current?.close();
       rzpRef.current = null;
+      unloadRazorpayCheckout();
     };
   }, []);
 
@@ -138,9 +141,12 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
         description: `${plan.name} — ${plan.credits} credits`,
         modal: {
           // Fires when the user closes Razorpay's own modal (X button,
-          // clicking outside) without completing payment.
+          // clicking outside) without completing payment — checkout is
+          // fully done at that point, so tear the whole script down rather
+          // than leaving it loaded on the off chance they retry.
           ondismiss: () => {
             rzpRef.current = null;
+            unloadRazorpayCheckout();
           },
         },
         handler: async (response) => {
@@ -160,6 +166,11 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
             router.refresh();
           } catch (err) {
             toast.error(err instanceof ApiError ? err.message : "Payment verification failed.");
+          } finally {
+            // Payment is settled (or definitively failed) either way — the
+            // widget has nothing left to do, so stop it from continuing to
+            // run in the background regardless of where the user goes next.
+            unloadRazorpayCheckout();
           }
         },
       });
