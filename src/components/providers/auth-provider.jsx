@@ -24,19 +24,19 @@ export function AuthProvider({ children }) {
     refreshUser();
   }, [refreshUser]);
 
-  const login = useCallback(async ({ email, password, rememberMe }) => {
+  const login = useCallback(async ({ email, password, rememberMe, recaptchaToken }) => {
     const data = await apiFetch("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email, password, rememberMe }),
+      body: JSON.stringify({ email, password, rememberMe, recaptchaToken }),
     });
     setUser(data.user);
     return data.user;
   }, []);
 
-  const register = useCallback(async ({ name, email, password }) => {
+  const register = useCallback(async ({ name, email, password, recaptchaToken }) => {
     const data = await apiFetch("/api/auth/register", {
       method: "POST",
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ name, email, password, recaptchaToken }),
     });
     setUser(data.user);
     return data.user;
@@ -59,9 +59,18 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
+  const deleteAccount = useCallback(async ({ password }) => {
+    const data = await apiFetch("/api/auth/delete-account", {
+      method: "POST",
+      body: JSON.stringify({ password }),
+    });
+    setUser(null);
+    return data;
+  }, []);
+
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, logout, changePassword, refreshUser }}
+      value={{ user, loading, login, register, logout, changePassword, deleteAccount, refreshUser }}
     >
       {children}
     </AuthContext.Provider>

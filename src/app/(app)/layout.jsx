@@ -1,14 +1,15 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { getCurrentUserFromBackend } from "@/lib/backendClient";
+import { getCurrentUserFromBackend, getPublicFooter } from "@/lib/backendClient";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { UserMenu } from "@/components/shared/user-menu";
 import { CreditsBadge } from "@/components/shared/credits-badge";
+import { PublicFooter } from "@/components/public/public-footer";
 import styles from "./layout.module.scss";
 
 export default async function AppLayout({ children }) {
-  const user = await getCurrentUserFromBackend();
+  const [user, footerColumns] = await Promise.all([getCurrentUserFromBackend(), getPublicFooter()]);
   if (!user) redirect("/login");
 
   return (
@@ -26,6 +27,7 @@ export default async function AppLayout({ children }) {
         </div>
       </header>
       <main className={styles.main}>{children}</main>
+      <PublicFooter columns={footerColumns} />
     </div>
   );
 }

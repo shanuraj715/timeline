@@ -4,6 +4,9 @@
   margin-inline: auto;
   max-width: 42rem;
   padding: rem(40) rem(16);
+  display: flex;
+  flex-direction: column;
+  gap: rem(24);
 
   @include respond-to(sm) {
     padding-inline: rem(24);
@@ -27,5 +30,94 @@
 
   :global([data-theme="dark"]) & {
     color: var(--color-ink-muted-dark);
+  }
+}
+
+.inlineLink {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.themeOptions {
+  display: flex;
+  gap: rem(8);
+}
+
+.themeOption {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: rem(6);
+  border-radius: rem(12);
+  border: 1px solid color-mix(in srgb, black 8%, transparent);
+  padding: rem(14) rem(8);
+  font-size: rem(13);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  transition: background-color duration(fast) var(--ease-apple), border-color duration(fast) var(--ease-apple);
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 12%, transparent);
+    color: var(--color-ink-muted-dark);
+  }
+
+  &:hover {
+    background: color-mix(in srgb, black 3%, transparent);
+
+    :global([data-theme="dark"]) & {
+      background: color-mix(in srgb, white 5%, transparent);
+    }
+  }
+}
+
+.themeOptionActive {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-accent-soft-dark);
+    color: var(--color-accent);
+  }
+
+  &:hover {
+    background: var(--color-accent-soft);
+
+    :global([data-theme="dark"]) & {
+      background: var(--color-accent-soft-dark);
+    }
+  }
+}
+
+.spinIcon {
+  @include spin;
+}
+
+.dangerCard {
+  border-color: color-mix(in srgb, var(--color-danger) 20%, transparent);
+}
+
+.dangerTitle {
+  color: var(--color-danger);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: rem(6);
+}
+
+.errorText {
+  font-size: rem(13);
+  color: var(--color-danger);
+}
+
+.destructiveAction {
+  background: var(--color-danger);
+  color: white;
+
+  &:hover {
+    opacity: 0.9;
   }
 }

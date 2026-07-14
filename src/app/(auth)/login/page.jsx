@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
+import { getRecaptchaToken } from "@/lib/recaptcha";
 import { Logo } from "@/components/shared/logo";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -41,7 +42,8 @@ function LoginForm() {
     setError(null);
     setSubmitting(true);
     try {
-      await login({ email, password, rememberMe });
+      const recaptchaToken = await getRecaptchaToken("login").catch(() => null);
+      await login({ email, password, rememberMe, recaptchaToken });
       router.push(next);
     } catch (err) {
       setError(err.message);
@@ -68,13 +70,14 @@ function LoginForm() {
       </div>
 
       <Card glass className={styles.card}>
-        <form onSubmit={handleSubmit} className={styles.form}>
+        <form onSubmit={handleSubmit} action="/login" method="post" className={styles.form}>
           <div className={styles.field}>
             <Label htmlFor="email">Email</Label>
             <Input
               id="email"
+              name="username"
               type="email"
-              autoComplete="email"
+              autoComplete="username"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -89,6 +92,7 @@ function LoginForm() {
             <div className={styles.passwordWrap}>
               <Input
                 id="password"
+                name="password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 required

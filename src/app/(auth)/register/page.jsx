@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
+import { getRecaptchaToken } from "@/lib/recaptcha";
 import { Logo } from "@/components/shared/logo";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -31,7 +32,8 @@ export default function RegisterPage() {
     setFieldErrors({});
     setSubmitting(true);
     try {
-      await register({ name, email, password });
+      const recaptchaToken = await getRecaptchaToken("register").catch(() => null);
+      await register({ name, email, password, recaptchaToken });
       router.push("/dashboard");
     } catch (err) {
       setError(err.message);
@@ -56,18 +58,27 @@ export default function RegisterPage() {
       </div>
 
       <Card glass className={styles.card}>
-        <form onSubmit={handleSubmit} className={styles.form}>
+        <form onSubmit={handleSubmit} action="/register" method="post" className={styles.form}>
           <div className={styles.field}>
             <Label htmlFor="name">Name</Label>
-            <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Jamie Doe" />
+            <Input
+              id="name"
+              name="name"
+              autoComplete="name"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Jamie Doe"
+            />
           </div>
 
           <div className={styles.field}>
             <Label htmlFor="email">Email</Label>
             <Input
               id="email"
+              name="username"
               type="email"
-              autoComplete="email"
+              autoComplete="username"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -80,6 +91,7 @@ export default function RegisterPage() {
             <div className={styles.passwordWrap}>
               <Input
                 id="password"
+                name="new-password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 required

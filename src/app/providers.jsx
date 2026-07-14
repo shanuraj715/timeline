@@ -24,7 +24,7 @@ export function Providers({ children }) {
             {/* Mounted once at the root (not per-page) so an in-progress
                 upload survives navigating away from the page that started it. */}
             <GlobalUploadWidget />
-            <Toaster position="top-center" richColors closeButton theme="system" />
+            <Toaster position="bottom-left" richColors closeButton theme="system" />
           </UploadProvider>
         </AuthProvider>
       </QueryProvider>
