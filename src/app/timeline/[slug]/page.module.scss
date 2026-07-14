@@ -1,7 +1,15 @@
 @use "mixins" as *;
 
 .page {
+  // `isolation: isolate` forces this element to establish its own stacking
+  // context. Without it, `position: relative` alone does NOT — meaning
+  // .themeWash's `z-index: -1` would escape past .page entirely and stack
+  // against the nearest real stacking context up the tree (the document
+  // root), painting behind <body>'s own background and vanishing
+  // completely. That was the original bug: the theme was applied and
+  // fetched correctly, but its wash rendered fully invisible.
   position: relative;
+  isolation: isolate;
   display: flex;
   height: 100vh;
   flex-direction: column;
@@ -13,12 +21,13 @@
   }
 }
 
-// Ambient theme wash: a blurred, low-opacity rendition of the timeline's
-// active theme (image + palette) painted behind the header/main content.
-// z-index -1 keeps it beneath them without needing to touch their own
-// (deliberately unset, see .header's comment above) stacking — a negative
-// z-index child always paints behind an unpositioned sibling. The glass
-// header's backdrop-filter blur lets it bleed through as a subtle tint.
+// A timeline with a theme applied replaces the flat light/dark canvas with
+// that theme's own background image + palette — the theme is meant to
+// override light/dark mode, not sit as a faint tint on top of it. The glass
+// header/panels still use the app's light/dark surface tokens for their own
+// translucent fill, but their backdrop-filter blur picks up this color
+// underneath, so they read as "themed" too without needing every component
+// individually re-skinned per theme.
 .themeWash {
   position: absolute;
   inset: 0;
@@ -27,16 +36,18 @@
   background-image: var(--theme-image, none);
   background-size: cover;
   background-position: center;
-  opacity: 0.18;
-  filter: blur(48px) saturate(1.25);
-  transition: opacity duration(slow) var(--ease-apple);
+  background-color: var(--theme-primary, transparent);
 
   &::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(160deg, var(--theme-primary, transparent), var(--theme-secondary, transparent));
-    opacity: 0.1;
+    background: linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--theme-primary, transparent) 60%, black 15%) 0%,
+      color-mix(in srgb, var(--theme-secondary, transparent) 65%, black 35%) 100%
+    );
+    opacity: 0.6;
   }
 }
 

@@ -22,14 +22,14 @@
     "Segoe UI", Helvetica, Arial, sans-serif;
 
   --color-canvas: #fbfbfd;
-  --color-canvas-dark: #0a0a0c;
+  --color-canvas-dark: #19191c;
   --color-surface: #ffffff;
-  --color-surface-dark: #232326;
+  --color-surface-dark: #29292d;
 
   --color-ink: #1d1d1f;
   --color-ink-dark: #f5f5f7;
   --color-ink-muted: #6e6e73;
-  --color-ink-muted-dark: #98989d;
+  --color-ink-muted-dark: #a1a1a8;
 
   --color-accent: #0a84ff;
   --color-accent-soft: #eaf3ff;
