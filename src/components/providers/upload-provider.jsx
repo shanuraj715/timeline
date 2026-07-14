@@ -29,7 +29,16 @@ function uploadBatch(slug, files, onProgress) {
           reject(err);
         }
       } else {
-        reject(new Error(`Upload failed (${xhr.status})`));
+        // Surface the backend's own message (e.g. the storage-quota-exceeded
+        // explanation) instead of a bare status code, when there is one.
+        let message = `Upload failed (${xhr.status})`;
+        try {
+          const body = JSON.parse(xhr.responseText);
+          if (body?.error) message = body.error;
+        } catch {
+          // Response wasn't JSON — keep the generic message.
+        }
+        reject(new Error(message));
       }
     };
     xhr.onerror = () => reject(new Error("Network error during upload"));

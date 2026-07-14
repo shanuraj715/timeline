@@ -37,6 +37,47 @@
   }
 }
 
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  gap: rem(10);
+  margin-bottom: rem(8);
+}
+
+.priceStruck {
+  font-size: rem(16);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  text-decoration: line-through;
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.priceRow .price {
+  margin-bottom: 0;
+}
+
+.couponRow {
+  margin-top: rem(12);
+}
+
+.couponInputRow {
+  display: flex;
+  gap: rem(8);
+}
+
+.couponInput {
+  flex: 1;
+}
+
+.couponBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(4);
+}
+
 .credits {
   display: flex;
   align-items: center;

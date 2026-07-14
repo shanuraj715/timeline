@@ -1,0 +1,142 @@
+@use "mixins" as *;
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: rem(24);
+}
+
+.skeletonCard {
+  height: rem(120);
+  border-radius: rem(12);
+}
+
+.emptyText {
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.usageRow {
+  display: flex;
+  align-items: center;
+  gap: rem(8);
+  margin-bottom: rem(10);
+}
+
+.usageIcon {
+  color: var(--color-ink-muted);
+  flex-shrink: 0;
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.usageText {
+  font-size: rem(14);
+  font-weight: 500;
+}
+
+.usagePercent {
+  margin-left: auto;
+  font-size: rem(13);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.progressTrack {
+  height: rem(8);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, black 6%, transparent);
+  overflow: hidden;
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  transition: width duration(slow) var(--ease-apple);
+
+  &[data-full] {
+    background: var(--color-danger);
+  }
+}
+
+.creditsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: rem(16);
+}
+
+.creditsBalance {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(6);
+  font-size: rem(13);
+  font-weight: 500;
+}
+
+.buyLink {
+  font-size: rem(13);
+  font-weight: 500;
+  color: var(--color-accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.planGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(rem(140), 1fr));
+  gap: rem(12);
+}
+
+.planCard {
+  display: flex;
+  flex-direction: column;
+  gap: rem(6);
+  border-radius: rem(14);
+  padding: rem(14);
+  background: color-mix(in srgb, black 3%, transparent);
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 5%, transparent);
+  }
+}
+
+.planName {
+  font-size: rem(14);
+  font-weight: 600;
+}
+
+.planGrant {
+  font-size: rem(12);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.buyButton {
+  margin-top: rem(4);
+  width: 100%;
+}
+
+.spinIcon {
+  @include spin;
+}

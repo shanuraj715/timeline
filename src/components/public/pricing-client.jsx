@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, Tag } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/apiClient";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -31,6 +32,30 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
   const [mockOrder, setMockOrder] = useState(null); // { orderId, plan }
   const [processing, setProcessing] = useState(false);
 
+  // Coupon state is per-plan-card, since a coupon may only be valid for
+  // some plans — keyed by plan id rather than a single shared field.
+  const [couponInputs, setCouponInputs] = useState({});
+  const [appliedCoupons, setAppliedCoupons] = useState({});
+  const [applyingCoupon, setApplyingCoupon] = useState(null); // plan id currently being validated
+
+  async function handleApplyCoupon(plan) {
+    const code = (couponInputs[plan.id] || "").trim();
+    if (!code) return;
+    setApplyingCoupon(plan.id);
+    try {
+      const result = await apiFetch("/api/coupons/apply", {
+        method: "POST",
+        body: JSON.stringify({ code, planId: plan.id }),
+      });
+      setAppliedCoupons((prev) => ({ ...prev, [plan.id]: { code: code.toUpperCase(), ...result } }));
+      toast.success("Coupon applied");
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Couldn't apply that coupon.");
+    } finally {
+      setApplyingCoupon(null);
+    }
+  }
+
   function handleBuyClick(plan) {
     if (!isLoggedIn) {
       router.push(`/login?next=/pricing`);
@@ -50,9 +75,10 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
   async function startCheckout(plan, provider) {
     setProcessing(true);
     try {
+      const couponCode = appliedCoupons[plan.id]?.code;
       const data = await apiFetch("/api/payments/checkout", {
         method: "POST",
-        body: JSON.stringify({ planId: plan.id, gatewayProvider: provider }),
+        body: JSON.stringify({ planId: plan.id, gatewayProvider: provider, ...(couponCode ? { couponCode } : {}) }),
       });
 
       if (provider === "mock") {
@@ -129,28 +155,66 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
   return (
     <>
       <div className={styles.grid}>
-        {plans.map((plan) => (
-          <Card key={plan.id} className={styles.planCard}>
-            <CardHeader>
-              <div className={styles.planHeader}>
-                <CardTitle>{plan.name}</CardTitle>
-                {plan.isFeatured && <Badge>Popular</Badge>}
-              </div>
-              {plan.description && <CardDescription>{plan.description}</CardDescription>}
-            </CardHeader>
-            <CardContent>
-              <p className={styles.price}>{formatPrice(plan.priceInPaise, plan.currency)}</p>
-              <p className={styles.credits}>
-                <Check size={16} /> {plan.credits} credits
-              </p>
-            </CardContent>
-            <CardFooter>
-              <Button className={styles.buyButton} onClick={() => handleBuyClick(plan)} disabled={processing}>
-                Buy now
-              </Button>
-            </CardFooter>
-          </Card>
-        ))}
+        {plans.map((plan) => {
+          const applied = appliedCoupons[plan.id];
+          return (
+            <Card key={plan.id} className={styles.planCard}>
+              <CardHeader>
+                <div className={styles.planHeader}>
+                  <CardTitle>{plan.name}</CardTitle>
+                  {plan.isFeatured && <Badge>Popular</Badge>}
+                </div>
+                {plan.description && <CardDescription>{plan.description}</CardDescription>}
+              </CardHeader>
+              <CardContent>
+                {applied ? (
+                  <div className={styles.priceRow}>
+                    <p className={styles.priceStruck}>{formatPrice(plan.priceInPaise, plan.currency)}</p>
+                    <p className={styles.price}>{formatPrice(applied.finalAmount, plan.currency)}</p>
+                  </div>
+                ) : (
+                  <p className={styles.price}>{formatPrice(plan.priceInPaise, plan.currency)}</p>
+                )}
+                <p className={styles.credits}>
+                  <Check size={16} /> {plan.credits} credits
+                </p>
+
+                {isLoggedIn && (
+                  <div className={styles.couponRow}>
+                    {applied ? (
+                      <Badge variant="secondary" className={styles.couponBadge}>
+                        <Tag size={12} /> {applied.code} applied
+                      </Badge>
+                    ) : (
+                      <div className={styles.couponInputRow}>
+                        <Input
+                          placeholder="Coupon code"
+                          value={couponInputs[plan.id] || ""}
+                          onChange={(e) => setCouponInputs((prev) => ({ ...prev, [plan.id]: e.target.value }))}
+                          className={styles.couponInput}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={applyingCoupon === plan.id || !couponInputs[plan.id]}
+                          onClick={() => handleApplyCoupon(plan)}
+                        >
+                          {applyingCoupon === plan.id ? <Loader2 size={14} className={styles.spin} /> : "Apply"}
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+              <CardFooter>
+                <Button className={styles.buyButton} onClick={() => handleBuyClick(plan)} disabled={processing}>
+                  Buy now
+                </Button>
+              </CardFooter>
+            </Card>
+          );
+        })}
         {plans.length === 0 && <p className={styles.empty}>No pricing plans are available right now.</p>}
       </div>
 
