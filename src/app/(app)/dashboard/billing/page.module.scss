@@ -38,6 +38,11 @@
   align-items: center;
   justify-content: space-between;
   gap: rem(16);
+  // CardContent zeroes its own top padding on the assumption a CardHeader
+  // sits above it (see card.module.scss); this card has no header, so
+  // that padding needs restoring here or the row sits flush against the
+  // card's top edge instead of centered within it.
+  padding-top: rem(24);
 }
 
 .balanceLeft {
