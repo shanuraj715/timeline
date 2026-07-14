@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/apiClient";
 
 const BATCH_SIZE = 6;
 const MIN_PANEL_HEIGHT = 160;
@@ -56,6 +57,7 @@ export function UploadProvider({ children }) {
   const [queue, setQueue] = useState([]);
   const [collapsed, setCollapsed] = useState(false);
   const [panelHeight, setPanelHeight] = useState(320);
+  const [quotaError, setQuotaError] = useState(null); // { fileCount, totalBytes, remaining } | null
   const queryClient = useQueryClient();
   const idCounter = useRef(0);
 
@@ -63,6 +65,28 @@ export function UploadProvider({ children }) {
     async (slug, fileList) => {
       const files = Array.from(fileList);
       if (!files.length) return;
+
+      // Fail fast, before any file leaves the browser, if the whole
+      // selection obviously can't fit — same total-batch-size rule the
+      // backend enforces per upload request (POST .../media), just
+      // surfaced instantly instead of waiting on a rejected request. This
+      // is UX only: the backend re-checks with a fresh, live-computed
+      // usedBytes and is the only check that's actually trusted, since
+      // storage here could be stale by the time the upload lands (another
+      // tab, another member uploading concurrently, etc).
+      const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
+      try {
+        const storage = await apiFetch(`/api/timelines/${slug}/storage`);
+        const remaining = Math.max(storage.quotaBytes - storage.usedBytes, 0);
+        if (totalBytes > remaining) {
+          setQuotaError({ fileCount: files.length, totalBytes, remaining });
+          return;
+        }
+      } catch {
+        // Couldn't check ahead of time (offline, transient error) — don't
+        // block the user on a failed pre-flight call, let the upload
+        // itself hit the backend's own quota check instead.
+      }
 
       const items = files.map((file) => ({
         id: ++idCounter.current,
@@ -125,14 +149,26 @@ export function UploadProvider({ children }) {
   const clear = useCallback(() => setQueue([]), []);
   const dismiss = useCallback((id) => setQueue((prev) => prev.filter((q) => q.id !== id)), []);
   const toggleCollapsed = useCallback(() => setCollapsed((v) => !v), []);
+  const dismissQuotaError = useCallback(() => setQuotaError(null), []);
 
   const resizePanel = useCallback((height) => {
     setPanelHeight(Math.min(MAX_PANEL_HEIGHT, Math.max(MIN_PANEL_HEIGHT, height)));
   }, []);
 
   const value = useMemo(
-    () => ({ queue, enqueue, clear, dismiss, collapsed, toggleCollapsed, panelHeight, resizePanel }),
-    [queue, enqueue, clear, dismiss, collapsed, toggleCollapsed, panelHeight, resizePanel]
+    () => ({
+      queue,
+      enqueue,
+      clear,
+      dismiss,
+      collapsed,
+      toggleCollapsed,
+      panelHeight,
+      resizePanel,
+      quotaError,
+      dismissQuotaError,
+    }),
+    [queue, enqueue, clear, dismiss, collapsed, toggleCollapsed, panelHeight, resizePanel, quotaError, dismissQuotaError]
   );
 
   return <UploadContext.Provider value={value}>{children}</UploadContext.Provider>;

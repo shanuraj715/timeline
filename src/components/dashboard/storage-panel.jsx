@@ -10,12 +10,8 @@ import { useCreditConfirm } from "@/hooks/useCreditConfirm";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { formatBytes } from "@/lib/format";
 import styles from "./storage-panel.module.scss";
-
-function formatBytes(bytes) {
-  const mb = bytes / (1024 * 1024);
-  return mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(0)} MB`;
-}
 
 export function StoragePanel({ slug }) {
   const { user, refreshUser } = useAuth();

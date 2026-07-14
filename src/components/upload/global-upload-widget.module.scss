@@ -119,10 +119,29 @@
   flex: 1 1 0%;
 }
 
-.itemName {
+.itemNameRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.itemFileName {
   @include truncate;
+  min-width: 0;
+  flex: 1 1 auto;
   font-size: rem(12);
   font-weight: 500;
+}
+
+.itemFileSize {
+  flex-shrink: 0;
+  font-size: rem(11);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
 }
 
 .itemProgress {
