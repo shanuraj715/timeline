@@ -16,6 +16,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { loadRazorpayCheckout } from "@/lib/razorpay";
+import { useAuth } from "@/components/providers/auth-provider";
 import { toast } from "sonner";
 import styles from "./pricing-client.module.scss";
 
@@ -25,6 +26,7 @@ function formatPrice(paise, currency) {
 
 export function PricingClient({ plans, gateways, isLoggedIn }) {
   const router = useRouter();
+  const { refreshUser } = useAuth();
   const [pendingPlan, setPendingPlan] = useState(null); // plan the user clicked "buy" on
   const [mockOrder, setMockOrder] = useState(null); // { orderId, plan }
   const [processing, setProcessing] = useState(false);
@@ -94,6 +96,7 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
                 razorpaySignature: response.razorpay_signature,
               }),
             });
+            await refreshUser();
             toast.success(`${plan.credits} credits added to your account!`);
             router.refresh();
           } catch (err) {
@@ -112,6 +115,7 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
     setProcessing(true);
     try {
       const data = await apiFetch(`/api/payments/mock/${mockOrder.orderId}/complete`, { method: "POST" });
+      await refreshUser();
       toast.success(`${mockOrder.plan.credits} credits added! New balance: ${data.credits}`);
       setMockOrder(null);
       router.refresh();
