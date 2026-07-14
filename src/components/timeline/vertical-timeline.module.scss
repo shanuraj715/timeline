@@ -1,0 +1,112 @@
+@use "mixins" as *;
+
+$rail-offset: 28px;
+
+.scrollContainer {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-block: 24px;
+  padding-inline: 16px;
+  outline: none;
+  @include scrollbar-hidden;
+}
+
+.loadingColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.skeletonItem {
+  height: 96px;
+  width: 100%;
+  border-radius: 16px;
+}
+
+.track {
+  position: relative;
+  width: 100%;
+}
+
+.prevLoader {
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.nextLoader {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.loaderIcon {
+  color: var(--color-ink-muted);
+  @include spin;
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+// Same theme-aware color source as day-node.module.scss's .rail/.dot, so a
+// timeline's applied theme looks consistent whether viewed in the desktop
+// horizontal layout or this mobile vertical one.
+.rail {
+  position: absolute;
+  left: $rail-offset;
+  inset-block: 0;
+  width: 1px;
+  transform: translateX(-50%);
+  background: var(--theme-edge-color, color-mix(in srgb, black 10%, transparent));
+
+  :global([data-theme="dark"]) & {
+    background: var(--theme-edge-color, color-mix(in srgb, white 15%, transparent));
+  }
+}
+
+.dot {
+  position: absolute;
+  left: $rail-offset;
+  top: 50%;
+  height: 8px;
+  width: 8px;
+  transform: translate(-50%, -50%);
+  border-radius: var(--radius-pill);
+  background: var(--theme-node-color, var(--color-accent));
+  box-shadow: 0 0 0 4px var(--color-canvas);
+
+  :global([data-theme="dark"]) & {
+    box-shadow: 0 0 0 4px var(--color-canvas-dark);
+  }
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: $rail-offset + 20px;
+}
+
+.dateLabel {
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--theme-chip-text, var(--color-ink-muted));
+  background: var(--theme-chip-bg, color-mix(in srgb, var(--color-surface) 82%, transparent));
+  box-shadow: var(--shadow-soft);
+
+  :global([data-theme="dark"]) & {
+    color: var(--theme-chip-text, var(--color-ink-muted-dark));
+    background: var(--theme-chip-bg, color-mix(in srgb, var(--color-surface-dark) 78%, transparent));
+  }
+}

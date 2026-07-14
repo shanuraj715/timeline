@@ -35,9 +35,11 @@
   pointer-events: none;
   background-image: var(--theme-image, none);
   background-size: cover;
-  background-position: center;
+  background-position: var(--theme-image-position, center);
   background-color: var(--theme-primary, transparent);
 
+  // Default ("gradient"): a diagonal two-tone wash from the theme's own
+  // colors. Set per-theme in the admin panel.
   &::after {
     content: "";
     position: absolute;
@@ -47,7 +49,15 @@
       color-mix(in srgb, var(--theme-primary, transparent) 60%, black 15%) 0%,
       color-mix(in srgb, var(--theme-secondary, transparent) 65%, black 35%) 100%
     );
-    opacity: 0.6;
+    opacity: var(--theme-overlay-opacity, 0.6);
+  }
+
+  &[data-overlay-style="solid"]::after {
+    background: var(--theme-primary, transparent);
+  }
+
+  &[data-overlay-style="none"]::after {
+    content: none;
   }
 }
 

@@ -3,12 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { GalleryHorizontalEnd, Search } from "lucide-react";
 import { HorizontalTimeline } from "@/components/timeline/horizontal-timeline";
+import { VerticalTimeline } from "@/components/timeline/vertical-timeline";
 import { UploadZone } from "@/components/upload/upload-zone";
 import { MediaViewer } from "@/components/viewer/media-viewer";
 import { SearchPalette } from "@/components/search/search-palette";
 import { Button } from "@/components/ui/button";
 import { permissions } from "@/lib/rbac/permissions";
 import { useDays } from "@/hooks/useDays";
+import { useIsMobile } from "@/hooks/useIsMobile";
 import styles from "@/components/timeline/timeline-view.module.scss";
 
 export function TimelineView({ slug, role, themeState }) {
@@ -16,6 +18,7 @@ export function TimelineView({ slug, role, themeState }) {
   const [openMediaId, setOpenMediaId] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const canUpload = permissions.uploadMedia(role);
+  const isMobile = useIsMobile();
   const { data, isLoading } = useDays(slug);
   const days = useMemo(() => data?.pages.flatMap((p) => p.days) ?? [], [data]);
   const isEmpty = !isLoading && days.length === 0;
@@ -47,6 +50,8 @@ export function TimelineView({ slug, role, themeState }) {
       <div className={styles.timelineWrap}>
         {isEmpty ? (
           <EmptyState canUpload={canUpload} />
+        ) : isMobile ? (
+          <VerticalTimeline slug={slug} onOpenDay={openDay} />
         ) : (
           <HorizontalTimeline slug={slug} onOpenDay={openDay} />
         )}

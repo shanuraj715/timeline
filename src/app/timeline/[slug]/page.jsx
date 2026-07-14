@@ -13,6 +13,13 @@ import { TimelineView } from "@/components/timeline/timeline-view";
 import Link from "next/link";
 import styles from "./page.module.scss";
 
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const { timeline } = await getTimelineAndMembershipFromBackend(slug);
+  if (!timeline) return {};
+  return { title: `${timeline.title} Timeline` };
+}
+
 export default async function TimelinePage({ params }) {
   const { slug } = await params;
   const user = await getCurrentUserFromBackend();
@@ -26,20 +33,32 @@ export default async function TimelinePage({ params }) {
 
   const activeTheme = resolveActiveTheme(themeState.baseTheme, themeState.overrides, new Date());
 
-  return (
-    <div
-      className={styles.page}
-      style={
-        activeTheme
-          ? {
-              "--theme-primary": activeTheme.colors.primary,
-              "--theme-secondary": activeTheme.colors.secondary,
-              "--theme-image": activeTheme.imageUrl ? `url(${activeTheme.imageUrl})` : "none",
-            }
-          : undefined
+  // Optional color overrides (node/edge/date-chip) are "" when the theme
+  // designer left them unset — omitted here entirely rather than passed as
+  // an empty string, so day-node.module.scss's var(--theme-x, fallback)
+  // actually falls back to the app's default styling instead of resolving
+  // to an invalid empty color.
+  const themeStyle = activeTheme
+    ? {
+        "--theme-primary": activeTheme.colors.primary,
+        "--theme-secondary": activeTheme.colors.secondary,
+        "--theme-image": activeTheme.imageUrl ? `url(${activeTheme.imageUrl})` : "none",
+        "--theme-image-position": activeTheme.imagePosition || "center",
+        "--theme-overlay-opacity": (activeTheme.overlayOpacity ?? 60) / 100,
+        ...(activeTheme.colors.node && { "--theme-node-color": activeTheme.colors.node }),
+        ...(activeTheme.colors.edge && { "--theme-edge-color": activeTheme.colors.edge }),
+        ...(activeTheme.colors.dateChipBackground && {
+          "--theme-chip-bg": activeTheme.colors.dateChipBackground,
+        }),
+        ...(activeTheme.colors.dateChipText && { "--theme-chip-text": activeTheme.colors.dateChipText }),
       }
-    >
-      {activeTheme && <div className={styles.themeWash} aria-hidden="true" />}
+    : undefined;
+
+  return (
+    <div className={styles.page} style={themeStyle}>
+      {activeTheme && (
+        <div className={styles.themeWash} data-overlay-style={activeTheme.overlayStyle || "gradient"} aria-hidden="true" />
+      )}
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <div className={styles.left}>
