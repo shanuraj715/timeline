@@ -12,6 +12,7 @@ import { MembersPanel } from "@/components/dashboard/members-panel";
 import { MediaLibraryPanel } from "@/components/dashboard/media-library-panel";
 import { TrashPanel } from "@/components/dashboard/trash-panel";
 import { ActivityPanel } from "@/components/dashboard/activity-panel";
+import { ThemePanel } from "@/components/dashboard/theme-panel";
 import styles from "./page.module.scss";
 
 export default function ManageTimelinePage({ params }) {
@@ -29,6 +30,7 @@ export default function ManageTimelinePage({ params }) {
 
   const canUpload = permissions.uploadMedia(timeline.role);
   const canViewActivity = permissions.viewActivityLog(timeline.role);
+  const canChangeTheme = permissions.changeTimelineTheme(timeline.role);
 
   return (
     <div className={styles.container}>
@@ -43,6 +45,7 @@ export default function ManageTimelinePage({ params }) {
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="members">Members</TabsTrigger>
           <TabsTrigger value="library">Library</TabsTrigger>
+          <TabsTrigger value="theme">Theme</TabsTrigger>
           <TabsTrigger value="trash">Trash</TabsTrigger>
           {canViewActivity && <TabsTrigger value="activity">Activity</TabsTrigger>}
         </TabsList>
@@ -54,6 +57,9 @@ export default function ManageTimelinePage({ params }) {
         </TabsContent>
         <TabsContent value="library">
           <MediaLibraryPanel slug={slug} canUpload={canUpload} />
+        </TabsContent>
+        <TabsContent value="theme">
+          <ThemePanel slug={slug} canChangeTheme={canChangeTheme} />
         </TabsContent>
         <TabsContent value="trash">
           <TrashPanel slug={slug} canRestore={canUpload} />

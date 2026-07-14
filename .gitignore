@@ -15,6 +15,7 @@ build/
 storage/originals/
 storage/thumbnails/
 storage/previews/
+storage/theme-assets/
 !storage/.gitkeep
 
 # logs
