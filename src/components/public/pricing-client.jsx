@@ -30,16 +30,19 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
   const router = useRouter();
   const { refreshUser } = useAuth();
   const [pendingPlan, setPendingPlan] = useState(null); // plan the user clicked "buy" on
+  const [checkoutStep, setCheckoutStep] = useState("coupon"); // "coupon" | "gateway", within the same dialog
   const [mockOrder, setMockOrder] = useState(null); // { orderId, plan }
   const [processing, setProcessing] = useState(false);
   const [pendingProvider, setPendingProvider] = useState(null); // which gateway option is mid-request, for its own spinner
   const rzpRef = useRef(null); // current Razorpay checkout instance, so it can be closed rather than orphaned
 
-  // Coupon state is per-plan-card, since a coupon may only be valid for
-  // some plans — keyed by plan id rather than a single shared field.
-  const [couponInputs, setCouponInputs] = useState({});
+  // Coupons are still tracked per plan id (a plan card keeps showing its
+  // discount if the user backs out and comes back later), but the coupon
+  // field itself is asked once — in the buy dialog for whichever plan is
+  // currently pending — rather than cluttering every single plan card.
+  const [couponInput, setCouponInput] = useState("");
   const [appliedCoupons, setAppliedCoupons] = useState({});
-  const [applyingCoupon, setApplyingCoupon] = useState(null); // plan id currently being validated
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
 
   // Full teardown (not just closing the modal — see unloadRazorpayCheckout's
   // own comment) for whatever exit path wasn't already covered by the
@@ -56,21 +59,21 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
     };
   }, []);
 
-  async function handleApplyCoupon(plan) {
-    const code = (couponInputs[plan.id] || "").trim();
-    if (!code) return;
-    setApplyingCoupon(plan.id);
+  async function handleApplyCoupon() {
+    const code = couponInput.trim();
+    if (!code || !pendingPlan) return;
+    setApplyingCoupon(true);
     try {
       const result = await apiFetch("/api/coupons/apply", {
         method: "POST",
-        body: JSON.stringify({ code, planId: plan.id }),
+        body: JSON.stringify({ code, planId: pendingPlan.id }),
       });
-      setAppliedCoupons((prev) => ({ ...prev, [plan.id]: { code: code.toUpperCase(), ...result } }));
+      setAppliedCoupons((prev) => ({ ...prev, [pendingPlan.id]: { code: code.toUpperCase(), ...result } }));
       toast.success("Coupon applied");
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "Couldn't apply that coupon.");
     } finally {
-      setApplyingCoupon(null);
+      setApplyingCoupon(false);
     }
   }
 
@@ -83,10 +86,16 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
       toast.error("No payment methods are available right now.");
       return;
     }
+    setCouponInput("");
+    setCheckoutStep("coupon");
+    setPendingPlan(plan);
+  }
+
+  function handleContinueFromCoupon() {
     if (gateways.length === 1) {
-      startCheckout(plan, gateways[0].provider);
+      startCheckout(pendingPlan, gateways[0].provider);
     } else {
-      setPendingPlan(plan);
+      setCheckoutStep("gateway");
     }
   }
 
@@ -224,31 +233,11 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
                   <Check size={16} /> {plan.credits} credits
                 </p>
 
-                {isLoggedIn && (
+                {applied && (
                   <div className={styles.couponRow}>
-                    {applied ? (
-                      <Badge variant="secondary" className={styles.couponBadge}>
-                        <Tag size={12} /> {applied.code} applied
-                      </Badge>
-                    ) : (
-                      <div className={styles.couponInputRow}>
-                        <Input
-                          placeholder="Coupon code"
-                          value={couponInputs[plan.id] || ""}
-                          onChange={(e) => setCouponInputs((prev) => ({ ...prev, [plan.id]: e.target.value }))}
-                          className={styles.couponInput}
-                        />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={applyingCoupon === plan.id || !couponInputs[plan.id]}
-                          onClick={() => handleApplyCoupon(plan)}
-                        >
-                          {applyingCoupon === plan.id ? <Loader2 size={14} className={styles.spin} /> : "Apply"}
-                        </Button>
-                      </div>
-                    )}
+                    <Badge variant="secondary" className={styles.couponBadge}>
+                      <Tag size={12} /> {applied.code} applied
+                    </Badge>
                   </div>
                 )}
               </CardContent>
@@ -263,21 +252,65 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
         {plans.length === 0 && <p className={styles.empty}>No pricing plans are available right now.</p>}
       </div>
 
-      {/* Gateway picker, shown only when more than one payment method is enabled */}
+      {/* Buy flow: a coupon step (asked once, regardless of plan or gateway
+          count) followed by a payment-method step — skipped straight to
+          checkout when only one gateway is enabled. */}
       <Dialog open={Boolean(pendingPlan)} onOpenChange={(open) => !open && setPendingPlan(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Choose a payment method</DialogTitle>
+            <DialogTitle>{checkoutStep === "coupon" ? "Have a coupon?" : "Choose a payment method"}</DialogTitle>
             <DialogDescription>
-              {pendingPlan && `${pendingPlan.name} — ${formatPrice(pendingPlan.priceInPaise, pendingPlan.currency)}`}
+              {pendingPlan &&
+                (appliedCoupons[pendingPlan.id] ? (
+                  <>
+                    {pendingPlan.name} —{" "}
+                    <span className={styles.priceStruck}>
+                      {formatPrice(pendingPlan.priceInPaise, pendingPlan.currency)}
+                    </span>{" "}
+                    {formatPrice(appliedCoupons[pendingPlan.id].finalAmount, pendingPlan.currency)}
+                  </>
+                ) : (
+                  `${pendingPlan.name} — ${formatPrice(pendingPlan.priceInPaise, pendingPlan.currency)}`
+                ))}
             </DialogDescription>
           </DialogHeader>
-          <PaymentMethodPicker
-            gateways={gateways}
-            onSelect={(provider) => startCheckout(pendingPlan, provider)}
-            pendingProvider={pendingProvider}
-            disabled={processing}
-          />
+
+          {checkoutStep === "coupon" ? (
+            <div className={styles.couponStep}>
+              {pendingPlan && appliedCoupons[pendingPlan.id] ? (
+                <Badge variant="secondary" className={styles.couponBadge}>
+                  <Tag size={12} /> {appliedCoupons[pendingPlan.id].code} applied
+                </Badge>
+              ) : (
+                <div className={styles.couponInputRow}>
+                  <Input
+                    placeholder="Coupon code (optional)"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value)}
+                    className={styles.couponInput}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={applyingCoupon || !couponInput}
+                    onClick={handleApplyCoupon}
+                  >
+                    {applyingCoupon ? <Loader2 size={14} className={styles.spin} /> : "Apply"}
+                  </Button>
+                </div>
+              )}
+              <Button className={styles.buyButton} onClick={handleContinueFromCoupon} disabled={processing}>
+                Continue
+              </Button>
+            </div>
+          ) : (
+            <PaymentMethodPicker
+              gateways={gateways}
+              onSelect={(provider) => startCheckout(pendingPlan, provider)}
+              pendingProvider={pendingProvider}
+              disabled={processing}
+            />
+          )}
         </DialogContent>
       </Dialog>
 
