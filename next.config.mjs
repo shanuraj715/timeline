@@ -62,54 +62,14 @@ const nextConfig = {
       },
     ];
   },
-  // Backend-split migration (see the plan in progress): routes get added here
-  // one at a time, in lockstep with removing their Next.js API route
-  // equivalent, as each chunk of src/app/api/** is ported to the standalone
-  // backend project. Using `beforeFiles` + an explicit path list (not a
-  // blanket /api/:path*) is deliberate — anything NOT listed here keeps
-  // hitting this project's own not-yet-migrated route handlers, so the app
-  // stays fully working throughout the migration instead of breaking every
-  // route the moment this file changes. The browser never sees the backend's
-  // own origin: Next.js proxies the request server-side, so cookies/CSRF/CSP
-  // all keep working exactly as before.
+  // Backend split: every /api/* route now lives in the standalone backend
+  // project (src/app/api/** was fully removed once the last route was
+  // migrated), so this proxies the whole prefix rather than maintaining an
+  // ever-growing explicit path list. The browser never sees the backend's
+  // own origin: Next.js proxies the request server-side, so cookies/CSRF/
+  // CSP all keep working exactly as if it were one project.
   async rewrites() {
-    return {
-      beforeFiles: [
-        { source: "/api/health", destination: `${BACKEND_URL}/api/health` },
-        { source: "/api/auth/me", destination: `${BACKEND_URL}/api/auth/me` },
-        { source: "/api/auth/login", destination: `${BACKEND_URL}/api/auth/login` },
-        { source: "/api/auth/register", destination: `${BACKEND_URL}/api/auth/register` },
-        { source: "/api/auth/refresh", destination: `${BACKEND_URL}/api/auth/refresh` },
-        { source: "/api/auth/logout", destination: `${BACKEND_URL}/api/auth/logout` },
-        { source: "/api/auth/change-password", destination: `${BACKEND_URL}/api/auth/change-password` },
-        { source: "/api/auth/sessions", destination: `${BACKEND_URL}/api/auth/sessions` },
-        { source: "/api/auth/sessions/:id", destination: `${BACKEND_URL}/api/auth/sessions/:id` },
-        { source: "/api/admin/stats", destination: `${BACKEND_URL}/api/admin/stats` },
-        { source: "/api/admin/users", destination: `${BACKEND_URL}/api/admin/users` },
-        { source: "/api/admin/users/:id", destination: `${BACKEND_URL}/api/admin/users/:id` },
-        { source: "/api/admin/timelines", destination: `${BACKEND_URL}/api/admin/timelines` },
-        { source: "/api/admin/security-log", destination: `${BACKEND_URL}/api/admin/security-log` },
-        { source: "/api/timelines", destination: `${BACKEND_URL}/api/timelines` },
-        { source: "/api/timelines/:slug", destination: `${BACKEND_URL}/api/timelines/:slug` },
-        { source: "/api/timelines/:slug/activity", destination: `${BACKEND_URL}/api/timelines/:slug/activity` },
-        { source: "/api/timelines/:slug/days", destination: `${BACKEND_URL}/api/timelines/:slug/days` },
-        { source: "/api/timelines/:slug/days/:dayKey", destination: `${BACKEND_URL}/api/timelines/:slug/days/:dayKey` },
-        { source: "/api/timelines/:slug/facets", destination: `${BACKEND_URL}/api/timelines/:slug/facets` },
-        { source: "/api/timelines/:slug/members", destination: `${BACKEND_URL}/api/timelines/:slug/members` },
-        { source: "/api/timelines/:slug/members/:userId", destination: `${BACKEND_URL}/api/timelines/:slug/members/:userId` },
-        { source: "/api/timelines/:slug/invitations", destination: `${BACKEND_URL}/api/timelines/:slug/invitations` },
-        { source: "/api/timelines/:slug/invitations/:id", destination: `${BACKEND_URL}/api/timelines/:slug/invitations/:id` },
-        { source: "/api/invitations/:token", destination: `${BACKEND_URL}/api/invitations/:token` },
-        { source: "/api/invitations/:token/accept", destination: `${BACKEND_URL}/api/invitations/:token/accept` },
-        { source: "/api/timelines/:slug/media", destination: `${BACKEND_URL}/api/timelines/:slug/media` },
-        { source: "/api/timelines/:slug/media/search", destination: `${BACKEND_URL}/api/timelines/:slug/media/search` },
-        { source: "/api/timelines/:slug/trash", destination: `${BACKEND_URL}/api/timelines/:slug/trash` },
-        { source: "/api/media/:id", destination: `${BACKEND_URL}/api/media/:id` },
-        { source: "/api/media/:id/file", destination: `${BACKEND_URL}/api/media/:id/file` },
-        { source: "/api/media/:id/thumbnail", destination: `${BACKEND_URL}/api/media/:id/thumbnail` },
-        { source: "/api/media/:id/restore", destination: `${BACKEND_URL}/api/media/:id/restore` },
-      ],
-    };
+    return [{ source: "/api/:path*", destination: `${BACKEND_URL}/api/:path*` }];
   },
 };
 
