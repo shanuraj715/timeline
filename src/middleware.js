@@ -8,7 +8,7 @@ import { ACCESS_COOKIE } from "@/lib/auth/cookies";
 // superadmin flag are re-verified for real in every route handler / server
 // component (see lib/auth/guards.js). This is just fast, cheap UX routing.
 
-const PROTECTED_PREFIXES = ["/dashboard", "/timeline", "/admin", "/invite"];
+const PROTECTED_PREFIXES = ["/dashboard", "/timeline", "/invite"];
 const AUTH_ROUTES = ["/login", "/register"];
 
 export async function middleware(request) {
@@ -32,12 +32,6 @@ export async function middleware(request) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";
-    return NextResponse.redirect(url);
-  }
-
-  if (pathname.startsWith("/admin") && claims?.role !== "superadmin") {
-    const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
     return NextResponse.redirect(url);
   }
 

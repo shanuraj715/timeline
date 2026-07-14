@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { LogOut, Settings, ShieldCheck, User as UserIcon } from "lucide-react";
+import { LogOut, Settings, User as UserIcon } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -61,13 +61,6 @@ export function UserMenu() {
             <Settings size={16} /> Settings
           </Link>
         </DropdownMenuItem>
-        {user.role === "superadmin" && (
-          <DropdownMenuItem asChild>
-            <Link href="/admin">
-              <ShieldCheck size={16} /> Admin panel
-            </Link>
-          </DropdownMenuItem>
-        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem destructive onSelect={handleLogout}>
           <LogOut size={16} /> Log out
