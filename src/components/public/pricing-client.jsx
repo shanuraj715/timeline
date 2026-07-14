@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2, Tag } from "lucide-react";
+import { Check, Loader2, Tag, X } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/apiClient";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -75,6 +75,16 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
     } finally {
       setApplyingCoupon(false);
     }
+  }
+
+  function handleRemoveCoupon() {
+    if (!pendingPlan) return;
+    setAppliedCoupons((prev) => {
+      const next = { ...prev };
+      delete next[pendingPlan.id];
+      return next;
+    });
+    setCouponInput("");
   }
 
   function handleBuyClick(plan) {
@@ -278,9 +288,20 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
           {checkoutStep === "coupon" ? (
             <div className={styles.couponStep}>
               {pendingPlan && appliedCoupons[pendingPlan.id] ? (
-                <Badge variant="secondary" className={styles.couponBadge}>
-                  <Tag size={12} /> {appliedCoupons[pendingPlan.id].code} applied
-                </Badge>
+                <div className={styles.appliedCoupon}>
+                  <span className={styles.appliedCouponLabel}>
+                    <Tag size={14} />
+                    {appliedCoupons[pendingPlan.id].code} applied
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleRemoveCoupon}
+                    className={styles.removeCouponButton}
+                    aria-label="Remove coupon"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
               ) : (
                 <div className={styles.couponInputRow}>
                   <Input

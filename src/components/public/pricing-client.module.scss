@@ -84,6 +84,45 @@
   gap: rem(4);
 }
 
+.appliedCoupon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: rem(12);
+  padding: rem(10) rem(14);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-accent-soft-dark);
+  }
+}
+
+.appliedCouponLabel {
+  display: flex;
+  align-items: center;
+  gap: rem(6);
+  font-size: rem(13);
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.removeCouponButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: rem(22);
+  height: rem(22);
+  border-radius: var(--radius-pill);
+  color: var(--color-accent);
+  transition: background-color duration(fast) var(--ease-apple);
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  }
+}
+
 .credits {
   display: flex;
   align-items: center;
