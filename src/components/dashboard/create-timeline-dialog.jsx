@@ -4,7 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2, Plus } from "lucide-react";
-import { useCreateTimeline } from "@/hooks/useTimelines";
+import { useCreateTimeline, useTimelines } from "@/hooks/useTimelines";
+import { usePlatformSettings } from "@/hooks/useSettings";
+import { useCreditConfirm } from "@/hooks/useCreditConfirm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,9 +28,26 @@ export function CreateTimelineDialog() {
   const [description, setDescription] = useState("");
   const router = useRouter();
   const createTimeline = useCreateTimeline();
+  const { data: timelines } = useTimelines();
+  const { data: settings } = usePlatformSettings();
+  const { confirmSpend, dialog: creditConfirmDialog } = useCreditConfirm();
 
   async function handleSubmit(e) {
     e.preventDefault();
+
+    if (settings && timelines) {
+      const ownedCount = timelines.filter((t) => t.role === "owner").length;
+      if (ownedCount >= settings.freeTimelinesPerAccount) {
+        const ok = await confirmSpend({
+          cost: settings.creditsPerExtraTimeline,
+          description: `You've used your ${settings.freeTimelinesPerAccount} free timeline${
+            settings.freeTimelinesPerAccount === 1 ? "" : "s"
+          }. Creating another one costs ${settings.creditsPerExtraTimeline} credits from your balance.`,
+        });
+        if (!ok) return;
+      }
+    }
+
     try {
       const { timeline } = await createTimeline.mutateAsync({ title, description });
       setOpen(false);
@@ -84,6 +103,7 @@ export function CreateTimelineDialog() {
           </DialogFooter>
         </form>
       </DialogContent>
+      {creditConfirmDialog}
     </Dialog>
   );
 }

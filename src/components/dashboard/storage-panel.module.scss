@@ -99,18 +99,14 @@
   }
 }
 
-.planGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(rem(140), 1fr));
-  gap: rem(12);
-}
-
-.planCard {
+.stepperRow {
   display: flex;
-  flex-direction: column;
-  gap: rem(6);
+  align-items: center;
+  justify-content: center;
+  gap: rem(16);
+  margin-bottom: rem(16);
   border-radius: rem(14);
-  padding: rem(14);
+  padding: rem(16);
   background: color-mix(in srgb, black 3%, transparent);
 
   :global([data-theme="dark"]) & {
@@ -118,13 +114,26 @@
   }
 }
 
-.planName {
-  font-size: rem(14);
-  font-weight: 600;
+.stepperValue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: rem(2);
+  min-width: rem(120);
 }
 
-.planGrant {
-  font-size: rem(12);
+.stepperAmount {
+  font-size: rem(20);
+  font-weight: 700;
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.stepperCost {
+  font-size: rem(13);
   color: var(--color-ink-muted);
 
   :global([data-theme="dark"]) & {
@@ -133,7 +142,6 @@
 }
 
 .buyButton {
-  margin-top: rem(4);
   width: 100%;
 }
 

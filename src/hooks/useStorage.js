@@ -14,10 +14,10 @@ export function useTimelineStorage(slug) {
 export function usePurchaseStorage(slug) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (storagePlanId) =>
+    mutationFn: (bytes) =>
       apiFetch(`/api/timelines/${slug}/storage/purchase`, {
         method: "POST",
-        body: JSON.stringify({ storagePlanId }),
+        body: JSON.stringify({ bytes }),
       }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["timeline-storage", slug] }),
   });

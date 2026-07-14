@@ -13,6 +13,7 @@ import {
   useAddThemeOverride,
   useRemoveThemeOverride,
 } from "@/hooks/useThemes";
+import { useCreditConfirm } from "@/hooks/useCreditConfirm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,15 +47,23 @@ export function ThemePanel({ slug, canChangeTheme }) {
   const setBaseTheme = useSetBaseTheme(slug);
   const addOverride = useAddThemeOverride(slug);
   const removeOverride = useRemoveThemeOverride(slug);
+  const { confirmSpend, dialog: creditConfirmDialog } = useCreditConfirm();
 
   const [overrideThemeId, setOverrideThemeId] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [label, setLabel] = useState("");
 
-  async function handleUseTheme(themeId) {
+  async function handleUseTheme(theme) {
+    if (!theme.isUnlocked) {
+      const ok = await confirmSpend({
+        cost: theme.priceCredits,
+        description: `Unlock "${theme.name}" for this timeline for ${theme.priceCredits} credits. This is a one-time purchase — anyone with permission can reuse it on this timeline afterward for free.`,
+      });
+      if (!ok) return;
+    }
     try {
-      await setBaseTheme.mutateAsync(themeId);
+      await setBaseTheme.mutateAsync(theme.id);
       await refreshUser();
       toast.success("Theme applied");
     } catch (err) {
@@ -67,6 +76,14 @@ export function ThemePanel({ slug, canChangeTheme }) {
     if (!overrideThemeId || !startDate || !endDate) {
       toast.error("Pick a theme and a date range");
       return;
+    }
+    const selectedTheme = catalog?.find((t) => t.id === overrideThemeId);
+    if (selectedTheme && !selectedTheme.isUnlocked) {
+      const ok = await confirmSpend({
+        cost: selectedTheme.priceCredits,
+        description: `Unlock "${selectedTheme.name}" for this timeline for ${selectedTheme.priceCredits} credits, applied to ${startDate} – ${endDate}. This is a one-time purchase — anyone with permission can reuse it on this timeline afterward for free.`,
+      });
+      if (!ok) return;
     }
     try {
       await addOverride.mutateAsync({ themeId: overrideThemeId, startDate, endDate, label });
@@ -171,7 +188,7 @@ export function ThemePanel({ slug, canChangeTheme }) {
                         size="sm"
                         variant={theme.isCurrent ? "outline" : "default"}
                         disabled={theme.isCurrent || setBaseTheme.isPending}
-                        onClick={() => handleUseTheme(theme.id)}
+                        onClick={() => handleUseTheme(theme)}
                         className={styles.useButton}
                       >
                         {setBaseTheme.isPending ? <Loader2 size={14} className={styles.spinIcon} /> : null}
@@ -265,6 +282,7 @@ export function ThemePanel({ slug, canChangeTheme }) {
           </CardContent>
         </Card>
       )}
+      {creditConfirmDialog}
     </div>
   );
 }
