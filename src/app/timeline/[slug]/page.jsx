@@ -8,6 +8,7 @@ import { resolveActiveTheme } from "@/lib/theme/resolveActiveTheme";
 import { Logo } from "@/components/shared/logo";
 import { SettingsMenu } from "@/components/shared/settings-menu";
 import { UserMenu } from "@/components/shared/user-menu";
+import { CreditsBadge } from "@/components/shared/credits-badge";
 import { TimelineView } from "@/components/timeline/timeline-view";
 import Link from "next/link";
 import styles from "./page.module.scss";
@@ -49,6 +50,7 @@ export default async function TimelinePage({ params }) {
             <span className={styles.timelineTitle}>{timeline.title}</span>
           </div>
           <div className={styles.right}>
+            <CreditsBadge />
             <SettingsMenu slug={slug} role={membership.role} />
             <UserMenu />
           </div>

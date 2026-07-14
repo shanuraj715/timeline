@@ -1,27 +1,45 @@
 @use "mixins" as *;
 
+// max-width + padding-inline breakpoints intentionally mirror
+// public-header's .inner / public-footer's .inner so the article's left
+// edge lines up with the logo/footer columns instead of being centered
+// within its own narrower column. Line length is capped separately on
+// .title/.content below rather than on this outer container.
 .article {
   margin-inline: auto;
-  max-width: 44rem;
-  padding: rem(64) rem(16);
+  max-width: 80rem;
+  padding: rem(32) rem(16) rem(64);
 
   @include respond-to(sm) {
     padding-inline: rem(24);
+    padding-top: rem(48);
+  }
+
+  @include respond-to(lg) {
+    padding-inline: rem(32);
+    padding-top: rem(64);
   }
 }
 
 .title {
-  margin-bottom: rem(24);
-  font-size: rem(36);
+  max-width: 44rem;
+  margin-bottom: rem(16);
+  font-size: rem(26);
   font-weight: 700;
   color: var(--color-ink);
 
   :global([data-theme="dark"]) & {
     color: var(--color-ink-dark);
   }
+
+  @include respond-to(sm) {
+    margin-bottom: rem(24);
+    font-size: rem(36);
+  }
 }
 
 .content {
+  max-width: 44rem;
   font-size: rem(16);
   line-height: 1.7;
   color: var(--color-ink-muted);
