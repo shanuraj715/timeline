@@ -41,5 +41,17 @@ services:
       - media_storage:/app/storage
     restart: unless-stopped
 
+  admin:
+    build: ../timeline-admin
+    ports:
+      - "5174:5174"
+    environment:
+      # Reaches the backend over the compose network, not localhost — see
+      # timeline-admin/vite.config.js's proxy target for why.
+      BACKEND_URL: http://backend:4000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
 volumes:
   media_storage:
