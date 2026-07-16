@@ -36,5 +36,16 @@ export function sanitizeContentHtml(html) {
     },
     allowedIframeHostnames: ["www.youtube.com", "www.youtube-nocookie.com"],
     allowIframeRelativeUrls: false,
+    // A `target="_blank"` link without `rel="noopener"` gives the opened
+    // page `window.opener` access back to this tab (reverse tabnabbing) —
+    // it could rewrite this tab to a phishing page while attention is on
+    // the new one. Force it on rather than trust every CMS author to
+    // remember it themselves.
+    transformTags: {
+      a: (tagName, attribs) =>
+        attribs.target === "_blank"
+          ? { tagName, attribs: { ...attribs, rel: "noopener noreferrer" } }
+          : { tagName, attribs },
+    },
   });
 }
