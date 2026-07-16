@@ -6,6 +6,7 @@ import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { CreditsBadge } from "@/components/shared/credits-badge";
+import { CurrencySwitcher } from "@/components/shared/currency-switcher";
 import styles from "./public-header.module.scss";
 
 export function PublicHeader({ navItems, user }) {
@@ -44,6 +45,7 @@ export function PublicHeader({ navItems, user }) {
 
         <div className={styles.actions}>
           <CreditsBadge className={styles.desktopOnly} />
+          <CurrencySwitcher />
           <ThemeToggle />
           <div className={styles.desktopOnly}>
             {user ? (
@@ -77,6 +79,7 @@ export function PublicHeader({ navItems, user }) {
         <div className={styles.mobilePanel}>
           <div className={styles.mobileCredits}>
             <CreditsBadge />
+            <CurrencySwitcher />
           </div>
           <nav className={styles.mobileNav}>
             {navItems.map((item) => (

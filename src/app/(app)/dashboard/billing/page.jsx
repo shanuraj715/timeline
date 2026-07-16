@@ -13,8 +13,12 @@ import styles from "./page.module.scss";
 
 const STATUS_VARIANT = { paid: "success", created: "secondary", failed: "destructive", cancelled: "warning" };
 
+// Always formats from the order's own stored currency (never the viewer's
+// currently active currency) — a past order is a locked-in historical
+// snapshot, not something that should re-price itself. `undefined` locale
+// lets Intl render the correct symbol/decimals for any currency code.
 function formatPrice(paise, currency) {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency }).format(paise / 100);
+  return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(paise / 100);
 }
 
 export default function BillingPage() {

@@ -18,17 +18,25 @@ import {
 } from "@/components/ui/dialog";
 import { loadRazorpayCheckout, unloadRazorpayCheckout } from "@/lib/razorpay";
 import { useAuth } from "@/components/providers/auth-provider";
+import { useCurrency } from "@/lib/currency";
 import { PaymentMethodPicker } from "./payment-method-picker";
 import { toast } from "sonner";
 import styles from "./pricing-client.module.scss";
 
+// `undefined` locale lets Intl use the runtime's own locale while still
+// rendering the correct symbol/decimal-places for whatever `currency` code
+// is given.
 function formatPrice(paise, currency) {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency }).format(paise / 100);
+  return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(paise / 100);
 }
 
 export function PricingClient({ plans, gateways, isLoggedIn }) {
   const router = useRouter();
   const { refreshUser } = useAuth();
+  const { currency: activeCurrency } = useCurrency();
+  // Fall back to whatever currency the first plan happens to be priced in
+  // while detection is still resolving, so prices never render blank.
+  const currency = activeCurrency || Object.keys(plans[0]?.prices || {})[0] || "INR";
   const [pendingPlan, setPendingPlan] = useState(null); // plan the user clicked "buy" on
   const [checkoutStep, setCheckoutStep] = useState("coupon"); // "coupon" | "gateway", within the same dialog
   const [mockOrder, setMockOrder] = useState(null); // { orderId, plan }
@@ -66,7 +74,7 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
     try {
       const result = await apiFetch("/api/coupons/apply", {
         method: "POST",
-        body: JSON.stringify({ code, planId: pendingPlan.id }),
+        body: JSON.stringify({ code, planId: pendingPlan.id, currency }),
       });
       setAppliedCoupons((prev) => ({ ...prev, [pendingPlan.id]: { code: code.toUpperCase(), ...result } }));
       toast.success("Coupon applied");
@@ -116,7 +124,12 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
       const couponCode = appliedCoupons[plan.id]?.code;
       const data = await apiFetch("/api/payments/checkout", {
         method: "POST",
-        body: JSON.stringify({ planId: plan.id, gatewayProvider: provider, ...(couponCode ? { couponCode } : {}) }),
+        body: JSON.stringify({
+          planId: plan.id,
+          gatewayProvider: provider,
+          currency,
+          ...(couponCode ? { couponCode } : {}),
+        }),
       });
 
       if (provider === "mock") {
@@ -126,6 +139,15 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
       }
 
       if (provider === "razorpay") {
+        // Close our own dialog (and let its scroll-lock fully release)
+        // *before* Razorpay's overlay opens and applies its own — opening
+        // Razorpay first and closing ours afterward, as this used to do,
+        // raced the two libraries' body-scroll-lock logic against each
+        // other and could leave the page's real content scrolled out from
+        // under a blank body, showing as a plain white backdrop behind the
+        // widget instead of the dimmed pricing page.
+        setPendingPlan(null);
+        await new Promise((resolve) => requestAnimationFrame(resolve));
         await openRazorpayCheckout(data, plan);
         return;
       }
@@ -233,11 +255,11 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
               <CardContent>
                 {applied ? (
                   <div className={styles.priceRow}>
-                    <p className={styles.priceStruck}>{formatPrice(plan.priceInPaise, plan.currency)}</p>
-                    <p className={styles.price}>{formatPrice(applied.finalAmount, plan.currency)}</p>
+                    <p className={styles.priceStruck}>{formatPrice(plan.prices[currency], currency)}</p>
+                    <p className={styles.price}>{formatPrice(applied.finalAmount, currency)}</p>
                   </div>
                 ) : (
-                  <p className={styles.price}>{formatPrice(plan.priceInPaise, plan.currency)}</p>
+                  <p className={styles.price}>{formatPrice(plan.prices[currency], currency)}</p>
                 )}
                 <p className={styles.credits}>
                   <Check size={16} /> {plan.credits} credits
@@ -275,12 +297,12 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
                   <>
                     {pendingPlan.name} —{" "}
                     <span className={styles.priceStruck}>
-                      {formatPrice(pendingPlan.priceInPaise, pendingPlan.currency)}
+                      {formatPrice(pendingPlan.prices[currency], currency)}
                     </span>{" "}
-                    {formatPrice(appliedCoupons[pendingPlan.id].finalAmount, pendingPlan.currency)}
+                    {formatPrice(appliedCoupons[pendingPlan.id].finalAmount, currency)}
                   </>
                 ) : (
-                  `${pendingPlan.name} — ${formatPrice(pendingPlan.priceInPaise, pendingPlan.currency)}`
+                  `${pendingPlan.name} — ${formatPrice(pendingPlan.prices[currency], currency)}`
                 ))}
             </DialogDescription>
           </DialogHeader>
