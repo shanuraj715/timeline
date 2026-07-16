@@ -3,6 +3,7 @@ import {
   getPublicPaymentGateways,
   getPublicFeatureFlags,
   getCurrentUserFromBackend,
+  getDetectedCurrency,
 } from "@/lib/backendClient";
 import { PricingClient } from "@/components/public/pricing-client";
 import styles from "./page.module.scss";
@@ -10,11 +11,12 @@ import styles from "./page.module.scss";
 export const metadata = { title: "Pricing" };
 
 export default async function PricingPage() {
-  const [plans, gateways, flags, user] = await Promise.all([
+  const [plans, gateways, flags, user, currency] = await Promise.all([
     getPublicPricingPlans(),
     getPublicPaymentGateways(),
     getPublicFeatureFlags(),
     getCurrentUserFromBackend(),
+    getDetectedCurrency(),
   ]);
 
   if (flags.pricing_page_enabled === false) {
@@ -32,7 +34,7 @@ export default async function PricingPage() {
         <h1 className={styles.heroTitle}>Buy credits</h1>
         <p className={styles.heroSubtitle}>Top up your account to unlock more of Timeline.</p>
       </div>
-      <PricingClient plans={plans} gateways={gateways} isLoggedIn={Boolean(user)} />
+      <PricingClient plans={plans} gateways={gateways} isLoggedIn={Boolean(user)} currency={currency} />
     </div>
   );
 }

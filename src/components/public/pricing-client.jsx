@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/dialog";
 import { loadRazorpayCheckout, unloadRazorpayCheckout } from "@/lib/razorpay";
 import { useAuth } from "@/components/providers/auth-provider";
-import { useCurrency } from "@/lib/currency";
 import { PaymentMethodPicker } from "./payment-method-picker";
 import { PaymentResultDialog } from "./payment-result-dialog";
 import { toast } from "sonner";
@@ -31,13 +30,15 @@ function formatPrice(paise, currency) {
   return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(paise / 100);
 }
 
-export function PricingClient({ plans, gateways, isLoggedIn }) {
+export function PricingClient({ plans, gateways, isLoggedIn, currency: detectedCurrency }) {
   const router = useRouter();
   const { refreshUser } = useAuth();
-  const { currency: activeCurrency } = useCurrency();
-  // Fall back to whatever currency the first plan happens to be priced in
-  // while detection is still resolving, so prices never render blank.
-  const currency = activeCurrency || Object.keys(plans[0]?.prices || {})[0] || "INR";
+  // `currency` is resolved server-side (see pricing/page.jsx's
+  // getDetectedCurrency()) so the correct one is already in the first HTML
+  // — no client-side detection gap, so no flash of a fallback currency
+  // before swapping to the real one. Only falls back here if detection
+  // itself came back empty (e.g. no currencies configured at all).
+  const currency = detectedCurrency || Object.keys(plans[0]?.prices || {})[0] || "INR";
   const [pendingPlan, setPendingPlan] = useState(null); // plan the user clicked "buy" on
   const [checkoutStep, setCheckoutStep] = useState("coupon"); // "coupon" | "gateway", within the same dialog
   const [mockOrder, setMockOrder] = useState(null); // { orderId, plan }

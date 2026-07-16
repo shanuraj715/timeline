@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 // Server components that need auth/membership data call the backend
@@ -95,4 +95,30 @@ export async function getPublicFeatureFlags() {
 export async function getPublicPaymentGateways() {
   const { res, data } = await publicFetch("/api/public/payment-gateways");
   return res.ok ? data.gateways : [];
+}
+
+// Resolved server-side (not via a client-side fetch after mount) so the
+// correct currency is already baked into the first HTML the browser gets
+// — a client-only fetch meant the page briefly rendered with a fallback
+// currency, then visibly swapped to the real one once detection resolved.
+// The backend detects by IP (lib/countryCurrencyMap.js), so the incoming
+// request's own x-forwarded-for/x-real-ip has to be forwarded through
+// explicitly — a server-to-server fetch() doesn't carry the original
+// browser's IP the way a client-side request proxied through Next's
+// rewrites does.
+export async function getDetectedCurrency() {
+  const headerStore = await headers();
+  const forwardedFor = headerStore.get("x-forwarded-for");
+  const realIp = headerStore.get("x-real-ip");
+
+  const res = await fetch(`${BACKEND_URL}/api/public/currencies`, {
+    headers: {
+      ...(forwardedFor ? { "x-forwarded-for": forwardedFor } : {}),
+      ...(realIp ? { "x-real-ip": realIp } : {}),
+    },
+    cache: "no-store",
+  });
+  const data = await res.json().catch(() => null);
+  maybeRedirectToMaintenance(res, data);
+  return res.ok ? data.detected : null;
 }
