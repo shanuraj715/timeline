@@ -1,6 +1,12 @@
 services:
   web:
-    build: .
+    build:
+      context: .
+      # Also needed at build time, not just below as a runtime `environment:`
+      # — see Dockerfile's own comment on why (next.config.mjs's rewrites()
+      # bakes this in during `next build`).
+      args:
+        BACKEND_URL: http://backend:4000
     ports:
       - "3000:3000"
     env_file:
