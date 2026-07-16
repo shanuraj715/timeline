@@ -33,10 +33,15 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
-  const register = useCallback(async ({ name, email, password, recaptchaToken }) => {
+  // Forwards the whole payload as-is (firstName/lastName/email/password/dob/
+  // gender/phone/country/recaptchaToken) rather than destructuring each
+  // field by name — the register page already builds exactly the shape the
+  // backend's registerSchema expects, so this doesn't need its own
+  // field-by-field copy of that list to keep in sync.
+  const register = useCallback(async (payload) => {
     const data = await apiFetch("/api/auth/register", {
       method: "POST",
-      body: JSON.stringify({ name, email, password, recaptchaToken }),
+      body: JSON.stringify(payload),
     });
     setUser(data.user);
     return data.user;

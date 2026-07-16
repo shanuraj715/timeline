@@ -24,3 +24,14 @@
     radial-gradient(60% 50% at 20% 15%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent),
     radial-gradient(50% 40% at 85% 80%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent);
 }
+
+// Sits above ParticleField's own fixed z-index:5 layer, so the actual
+// login/register card always renders on top of the decorative particles
+// instead of behind them.
+.content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}

@@ -1,20 +1,27 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, Mail, Lock } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { getRecaptchaToken } from "@/lib/recaptcha";
 import { Logo } from "@/components/shared/logo";
+import { GoogleSignInButton } from "@/components/shared/google-signin-button";
+import { useGoogleSignInEnabled } from "@/lib/googleAuth";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import styles from "./page.module.scss";
+
+const GOOGLE_ERROR_MESSAGES = {
+  google_failed: "Google sign-in didn't work. Please try again.",
+  account_locked: "This account is temporarily locked. Try again later.",
+};
 
 export default function LoginPage() {
   return (
@@ -36,6 +43,20 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const googleEnabled = useGoogleSignInEnabled();
+
+  // The Google button navigates away entirely (see google-signin-button.jsx)
+  // and only ever comes back here on failure, landing with an error code in
+  // the URL rather than in any component state a normal submit would set.
+  useEffect(() => {
+    const googleError = searchParams.get("error");
+    if (!googleError) return;
+    toast.error(GOOGLE_ERROR_MESSAGES[googleError] || "Something went wrong signing in with Google.");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("error");
+    router.replace(url.pathname + url.search);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -70,6 +91,15 @@ function LoginForm() {
       </div>
 
       <Card glass className={styles.card}>
+        {googleEnabled && (
+          <>
+            <GoogleSignInButton />
+            <div className={styles.divider}>
+              <span>or</span>
+            </div>
+          </>
+        )}
+
         <form onSubmit={handleSubmit} action="/login" method="post" className={styles.form}>
           <div className={styles.field}>
             <Label htmlFor="email">Email</Label>
@@ -79,6 +109,7 @@ function LoginForm() {
               type="email"
               autoComplete="username"
               required
+              icon={<Mail size={16} />}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
@@ -96,10 +127,11 @@ function LoginForm() {
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 required
+                icon={<Lock size={16} />}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className={styles.passwordInput}
+                inputClassName={styles.passwordInput}
               />
               <button
                 type="button"

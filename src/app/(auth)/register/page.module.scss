@@ -2,7 +2,9 @@
 
 .wrapper {
   width: 100%;
-  max-width: 24rem;
+  // Slightly wider than login's 24rem — the two-column name row and the
+  // step-2 fields need a bit more breathing room than a single-column form.
+  max-width: 27rem;
 }
 
 .headerBlock {
@@ -25,12 +27,73 @@
 
 .card {
   padding: rem(28);
+  // The step form swaps height between step 1 and step 2 — overflow:hidden
+  // keeps the exit/enter slide transition from briefly showing a scrollbar
+  // or clipped content mid-animation.
+  overflow: hidden;
+}
+
+.stepIndicator {
+  display: flex;
+  justify-content: center;
+  gap: rem(6);
+  margin-bottom: rem(20);
+}
+
+.stepDot {
+  height: rem(6);
+  width: rem(20);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  transition: background-color duration(base) var(--ease-apple);
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, white 15%, transparent);
+  }
+}
+
+.stepDotActive {
+  background: var(--color-accent);
+}
+
+// A direct flex child of .form below (not a sibling outside it, unlike the
+// login page's layout) — relies on .form's own `gap` for spacing above and
+// below rather than its own margin, so it doesn't double up with it.
+.divider {
+  display: flex;
+  align-items: center;
+  gap: rem(12);
+  font-size: rem(12);
+  color: var(--color-ink-muted);
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: color-mix(in srgb, black 10%, transparent);
+  }
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+
+    &::before,
+    &::after {
+      background: color-mix(in srgb, white 15%, transparent);
+    }
+  }
 }
 
 .form {
   display: flex;
   flex-direction: column;
   gap: rem(16);
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: rem(12);
 }
 
 .field {
@@ -105,5 +168,89 @@
 
   &:hover {
     text-decoration: underline;
+  }
+}
+
+.genderGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: rem(8);
+}
+
+.genderPill {
+  border-radius: rem(10);
+  border: 1px solid color-mix(in srgb, black 10%, transparent);
+  background: color-mix(in srgb, white 60%, transparent);
+  padding: rem(10) rem(12);
+  font-size: rem(13);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  transition:
+    border-color duration(fast) var(--ease-apple),
+    background-color duration(fast) var(--ease-apple),
+    color duration(fast) var(--ease-apple);
+
+  &:hover {
+    color: var(--color-ink);
+  }
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 15%, transparent);
+    background: color-mix(in srgb, white 5%, transparent);
+    color: var(--color-ink-muted-dark);
+  }
+
+  :global([data-theme="dark"]) &:hover {
+    color: var(--color-ink-dark);
+  }
+}
+
+.genderPillActive {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
+
+  &:hover {
+    color: var(--color-accent);
+  }
+
+  :global([data-theme="dark"]) & {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+    color: var(--color-accent);
+  }
+
+  :global([data-theme="dark"]) &:hover {
+    color: var(--color-accent);
+  }
+}
+
+// SelectTrigger itself is `display:flex; justify-content:space-between`
+// (trigger content on the left, the library's own chevron on the right) —
+// this groups the icon + value into one flex item so they stay paired on
+// the left instead of both spreading out against the chevron.
+.selectValueGroup {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.selectIcon {
+  flex-shrink: 0;
+  margin-right: rem(8);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.stepButtons {
+  display: flex;
+  gap: rem(10);
+
+  .submitBtn {
+    flex: 1;
+    margin-top: 0;
   }
 }

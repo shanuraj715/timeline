@@ -27,6 +27,32 @@
   padding: rem(28);
 }
 
+.divider {
+  display: flex;
+  align-items: center;
+  gap: rem(12);
+  margin: rem(20) 0;
+  font-size: rem(12);
+  color: var(--color-ink-muted);
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: color-mix(in srgb, black 10%, transparent);
+  }
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+
+    &::before,
+    &::after {
+      background: color-mix(in srgb, white 15%, transparent);
+    }
+  }
+}
+
 .form {
   display: flex;
   flex-direction: column;

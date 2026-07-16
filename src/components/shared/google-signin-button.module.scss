@@ -1,0 +1,37 @@
+@use "mixins" as *;
+
+// Deliberately theme-invariant (always light) — Google's own brand
+// guidelines for third-party "Sign in with Google" buttons specify a
+// light button regardless of the host app's own theme, so this doesn't
+// follow this app's [data-theme="dark"] convention the way its own
+// buttons do.
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: rem(10);
+  height: rem(44);
+  width: 100%;
+  border-radius: rem(12);
+  border: 1px solid color-mix(in srgb, black 15%, transparent);
+  background: white;
+  font-size: rem(14);
+  font-weight: 500;
+  color: #1f1f1f;
+  transition:
+    background-color duration(fast) var(--ease-apple),
+    box-shadow duration(fast) var(--ease-apple);
+
+  &:hover {
+    background: #f7f7f7;
+    box-shadow: var(--shadow-soft);
+  }
+
+  &:active {
+    background: #f0f0f0;
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+}

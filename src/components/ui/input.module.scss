@@ -38,3 +38,28 @@
     }
   }
 }
+
+.wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.iconSlot {
+  position: absolute;
+  left: rem(14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink-muted);
+  pointer-events: none;
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.inputWithIcon {
+  padding-left: rem(42);
+}
