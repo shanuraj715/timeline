@@ -66,6 +66,21 @@
     color-scheme: dark;
   }
 
+  /* Razorpay's checkout iframe has no dark-mode styling of its own, but
+     `color-scheme` is inherited — with the app in dark mode, the iframe
+     picks up `dark` from :root above with nothing on its own side to
+     paint the "dark" background with, and the browser corrects by
+     painting it opaque white instead of the intended translucent
+     backdrop that would otherwise let this page show through, dimmed,
+     behind the widget. Pinning the iframe itself back to `light`
+     (regardless of the app's theme) sidesteps that entirely — scoped to
+     Razorpay's iframe specifically (by its `name`) rather than every
+     iframe on the page, so a CMS-embedded YouTube iframe elsewhere isn't
+     affected. */
+  iframe[name="razorpay-checkout-frame"] {
+    color-scheme: light;
+  }
+
   body {
     background: var(--color-canvas);
     color: var(--color-ink);
