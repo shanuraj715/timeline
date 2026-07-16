@@ -3,6 +3,8 @@
 // once on a 401 so a 15-minute access token expiring mid-session doesn't
 // interrupt the user. Concurrent 401s share a single in-flight refresh call.
 
+import { setMaintenance } from "@/lib/maintenanceStore";
+
 let refreshPromise = null;
 
 function refreshAccessToken() {
@@ -56,6 +58,16 @@ export async function apiFetch(path, options = {}) {
 
   const contentType = res.headers.get("content-type") || "";
   const data = contentType.includes("application/json") ? await res.json().catch(() => ({})) : null;
+
+  // Every API call goes through this one function, so this is the single
+  // interception point for "any API resolves with maintenance status" —
+  // flips the global store, which components/providers/maintenance-gate.jsx
+  // is watching to swap the whole app over to the maintenance screen. Still
+  // throws below like any other error response so existing callers' own
+  // error handling (toasts, etc.) doesn't need to know this code exists.
+  if (res.status === 503 && data?.code === "MAINTENANCE_MODE") {
+    setMaintenance({ active: true, message: data.error || "" });
+  }
 
   if (!res.ok) {
     throw new ApiError(data?.error || `Request failed (${res.status})`, {

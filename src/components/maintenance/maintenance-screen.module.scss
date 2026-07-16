@@ -1,0 +1,169 @@
+@use "mixins" as *;
+
+.wrapper {
+  position: fixed;
+  inset: 0;
+  z-index: z(modal);
+  overflow: hidden;
+  @include flex-center;
+  padding: rem(24);
+  background: var(--color-canvas);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-canvas-dark);
+  }
+}
+
+// Same ambient-glow language as the (auth) route group's own layout — this
+// screen can be reached from anywhere in the app, so it borrows that
+// treatment rather than looking like a bare, unstyled error page.
+.glow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  background:
+    radial-gradient(60% 50% at 20% 15%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent),
+    radial-gradient(50% 40% at 85% 80%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent);
+}
+
+.floatIconTopLeft,
+.floatIconBottomRight {
+  position: absolute;
+  display: flex;
+  color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  pointer-events: none;
+}
+
+.floatIconTopLeft {
+  top: 14%;
+  left: 14%;
+
+  @include respond-to(sm) {
+    left: 20%;
+  }
+}
+
+.floatIconBottomRight {
+  bottom: 16%;
+  right: 12%;
+
+  @include respond-to(sm) {
+    right: 18%;
+  }
+}
+
+.content {
+  display: flex;
+  width: 100%;
+  max-width: rem(400);
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.logo {
+  margin-bottom: rem(28);
+}
+
+.iconStage {
+  position: relative;
+  @include flex-center;
+  width: rem(72);
+  height: rem(72);
+  margin-bottom: rem(24);
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-accent);
+}
+
+.iconBadge {
+  position: relative;
+  @include flex-center;
+  width: rem(64);
+  height: rem(64);
+  border-radius: 50%;
+  background: linear-gradient(
+    155deg,
+    var(--color-accent),
+    color-mix(in srgb, var(--color-accent) 70%, #6d28ff)
+  );
+  box-shadow:
+    var(--shadow-lifted),
+    0 0 0 6px color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+.icon {
+  color: white;
+}
+
+.card {
+  width: 100%;
+  padding: rem(32) rem(28);
+}
+
+.title {
+  font-size: rem(21);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  margin-bottom: rem(10);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.message {
+  font-size: rem(14);
+  line-height: 1.55;
+  color: var(--color-ink-muted);
+  margin-bottom: rem(20);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+// Short and fixed-content by design (unlike .message above, which holds
+// the admin-authored, unbounded-length text) — a pill this rounded reads
+// badly the moment its content wraps to a second line, so this must always
+// fit on one.
+.statusRow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: rem(6);
+  width: fit-content;
+  margin: 0 auto;
+  padding: rem(7) rem(14);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  font-size: rem(12);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-accent);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-accent-soft-dark);
+  }
+}
+
+.statusIcon {
+  @include spin(2.2s);
+  flex-shrink: 0;
+}
+
+.hint {
+  margin-top: rem(12);
+  font-size: rem(12);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}

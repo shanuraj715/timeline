@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 // Server components that need auth/membership data call the backend
 // directly over HTTP instead of touching MongoDB in-process, forwarding
@@ -6,6 +7,21 @@ import { cookies } from "next/headers";
 // doesn't do that automatically the way credentials:"include" does
 // client-side. Only used by server components — never imported client-side.
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:4000";
+
+// Mirrors the client-side interception in lib/apiClient.js, but for the
+// server-rendered path: a server component hitting this during maintenance
+// mode redirects straight to /maintenance before any HTML is ever sent,
+// rather than rendering a half-broken page (or the null/empty fallback
+// every function below otherwise returns for a failed request) and relying
+// on a client-side API call to catch it after the fact. `redirect()` throws
+// internally — that's intentional, it's meant to unwind out of whichever
+// server component called in here uncaught, same as it would from that
+// component's own body.
+function maybeRedirectToMaintenance(res, data) {
+  if (res.status === 503 && data?.code === "MAINTENANCE_MODE") {
+    redirect("/maintenance");
+  }
+}
 
 async function backendFetch(path) {
   const cookieStore = await cookies();
@@ -16,6 +32,7 @@ async function backendFetch(path) {
     cache: "no-store",
   });
   const data = await res.json().catch(() => null);
+  maybeRedirectToMaintenance(res, data);
   return { res, data };
 }
 
@@ -46,6 +63,7 @@ export async function getTimelineThemeFromBackend(slug) {
 async function publicFetch(path) {
   const res = await fetch(`${BACKEND_URL}${path}`, { cache: "no-store" });
   const data = await res.json().catch(() => null);
+  maybeRedirectToMaintenance(res, data);
   return { res, data };
 }
 
