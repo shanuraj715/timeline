@@ -72,3 +72,208 @@
   flex-shrink: 0;
   border-radius: 50%;
 }
+
+// Portaled to document.body (same as .themeChip below) — a detached bar
+// docked to the bottom of the whole viewer, inset from both edges,
+// deliberately NOT positioned relative to the video's own bounds (an
+// earlier version measured those directly; this is simpler and has no
+// dependency on the video's aspect ratio at all). Needs the same
+// z(lightbox)+1 treatment as .themeChip for the same reason: a body-level
+// sibling of the lightbox's own portal needs an explicit z-index to paint
+// above it.
+.videoControls {
+  position: fixed;
+  // Insets from both edges (not full-bleed) plus a rounded pill shape,
+  // matching .yarl__toolbar's own language elsewhere in this viewer — with
+  // `left`/`right` both set and no explicit width, the box's width is
+  // simply "whatever's between those two edges" (standard CSS for a
+  // positioned element with width:auto), so it stays centered and
+  // responsive without needing to compute a width by hand.
+  left: rem(16);
+  right: rem(16);
+  // Docked above the thumbnail strip with a visible gap, not flush against
+  // it — the Thumbnails plugin reserves that row whenever it's active
+  // (always, in this viewer). 90px matches THUMB_HEIGHT in media-viewer.jsx
+  // (the strip's own fixed height — see that file); the rest is breathing
+  // room between the two bars plus the strip's own container margin/padding.
+  bottom: rem(126);
+  z-index: z(lightbox) + 1;
+  display: flex;
+  align-items: center;
+  gap: rem(12);
+  padding: rem(10) rem(20);
+  border-radius: var(--radius-pill);
+  // backdrop-filter reliably blurs a plain DOM background, but blurring
+  // *through to an actively-playing <video> element* behind it is a known
+  // cross-browser/GPU-compositing inconsistency — it silently no-ops in
+  // some browsers instead of blurring. Docked below the video (not
+  // overlaid on it) now, so this matters less than it used to, but the
+  // higher opacity is kept for reliable legibility regardless of whatever
+  // ends up behind the bar.
+  @include glass-dark($blur: 20px, $saturate: 1.8, $opacity: 78%, $border-opacity: 28%);
+  // The drop shadow alone barely reads against an equally-dark backdrop
+  // (the lightbox background, or a dark video) — this inset top highlight
+  // gives the bar a visible top edge so it reads as a distinct panel
+  // regardless of what's behind it.
+  box-shadow:
+    0 8px 24px -8px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  // Below `sm`, the full row (play + both time labels + seek + mute +
+  // volume slider + fullscreen, each with fixed min widths) doesn't fit the
+  // available width even with the seek bar's flex:1 shrinking to nothing —
+  // the volume slider (fixed rem(64), flex-shrink:0 by design so its own
+  // drag thumb never gets too small to hit) was the one item with nowhere
+  // left to give, so it overflowed past the right edge instead of wrapping
+  // or clipping cleanly. Hiding it below `sm` (the mute button alone still
+  // toggles muted/unmuted — the same binary control most mobile players
+  // expose in place of a drag slider at this width) plus tightening the
+  // gap/padding/insets reclaims enough width for everything else to fit.
+  @media (max-width: bp("sm")) {
+    left: rem(8);
+    right: rem(8);
+    gap: rem(8);
+    padding: rem(8) rem(14);
+  }
+}
+
+.videoControlButton {
+  @include flex-center;
+  flex-shrink: 0;
+  width: rem(30);
+  height: rem(30);
+  border-radius: 50%;
+  // The other lightbox buttons share the library's own .yarl__button class,
+  // which already resets `outline: none` in its base CSS — these don't use
+  // that class, so without this the browser's harsh default blue focus
+  // ring shows on click (most browsers focus a button on mouse click, not
+  // just keyboard). :focus-visible below restores a real indicator for
+  // keyboard users, styled to match the app instead of the UA default.
+  outline: none;
+  color: color-mix(in srgb, white 88%, transparent);
+  transition:
+    background-color duration(fast) var(--ease-apple),
+    color duration(fast) var(--ease-apple),
+    box-shadow duration(fast) var(--ease-apple);
+
+  &:hover {
+    background-color: color-mix(in srgb, white 14%, transparent);
+    color: white;
+  }
+
+  &:focus-visible {
+    color: white;
+    @include glow(var(--color-accent), 8px, 65%);
+  }
+}
+
+.videoTime {
+  flex-shrink: 0;
+  min-width: rem(34);
+  font-size: rem(11);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, white 75%, transparent);
+
+  @media (max-width: bp("sm")) {
+    min-width: rem(26);
+    font-size: rem(10);
+  }
+}
+
+.videoSeek {
+  flex: 1;
+  height: rem(4);
+  appearance: none;
+  outline: none;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    to right,
+    var(--color-accent) 0%,
+    var(--color-accent) var(--video-progress, 0%),
+    color-mix(in srgb, white 22%, transparent) var(--video-progress, 0%),
+    color-mix(in srgb, white 22%, transparent) 100%
+  );
+  cursor: pointer;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: rem(12);
+    height: rem(12);
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    transition: transform duration(fast) var(--ease-apple);
+  }
+
+  &::-moz-range-thumb {
+    width: rem(12);
+    height: rem(12);
+    border: none;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  &:hover::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+
+  &:focus-visible::-webkit-slider-thumb {
+    @include glow(var(--color-accent), 6px, 75%);
+  }
+
+  &:focus-visible::-moz-range-thumb {
+    @include glow(var(--color-accent), 6px, 75%);
+  }
+}
+
+.volumeSlider {
+  flex-shrink: 0;
+  width: rem(64);
+  height: rem(4);
+  appearance: none;
+  outline: none;
+  border-radius: var(--radius-pill);
+
+  // See the `sm` media query on .videoControls above — this is the one
+  // fixed-width item with no room left to give on a phone-width screen, so
+  // it's dropped entirely rather than shrunk to an unusably tiny drag
+  // target. The mute button (kept) still provides binary mute/unmute.
+  @media (max-width: bp("sm")) {
+    display: none;
+  }
+  background: linear-gradient(
+    to right,
+    var(--color-accent) 0%,
+    var(--color-accent) var(--volume-level, 100%),
+    color-mix(in srgb, white 22%, transparent) var(--volume-level, 100%),
+    color-mix(in srgb, white 22%, transparent) 100%
+  );
+  cursor: pointer;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: rem(10);
+    height: rem(10);
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  &::-moz-range-thumb {
+    width: rem(10);
+    height: rem(10);
+    border: none;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  &:focus-visible::-webkit-slider-thumb {
+    @include glow(var(--color-accent), 6px, 75%);
+  }
+
+  &:focus-visible::-moz-range-thumb {
+    @include glow(var(--color-accent), 6px, 75%);
+  }
+}

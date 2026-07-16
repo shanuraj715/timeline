@@ -1,9 +1,30 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Images, Settings, Users } from "lucide-react";
+import { toast } from "sonner";
+import { ExternalLink, Images, Copy, Settings, Trash2, Users } from "lucide-react";
+import { useDeleteTimeline } from "@/hooks/useTimelines";
 import { Badge } from "@/components/ui/badge";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import styles from "@/components/dashboard/timeline-card.module.scss";
 
 const GRADIENTS = [
@@ -22,55 +43,122 @@ function gradientFor(id) {
 }
 
 export function TimelineCard({ timeline }) {
+  const router = useRouter();
+  const deleteTimeline = useDeleteTimeline(timeline.slug);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const canManage = timeline.role === "owner" || timeline.role === "admin";
+  const canDelete = timeline.role === "owner";
+
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/timeline/${timeline.slug}`);
+      toast.success("Copied");
+    } catch {
+      toast.error("Couldn't copy link");
+    }
+  }
+
+  async function handleDelete() {
+    try {
+      await deleteTimeline.mutateAsync();
+      toast.success("Timeline deleted");
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
   return (
-    <motion.div
-      whileHover={{ y: -3 }}
-      transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
-      className={styles.card}
-    >
-      <Link href={`/timeline/${timeline.slug}`} className={styles.coverLink}>
-        <div
-          className={styles.cover}
-          style={
-            timeline.coverMedia?.thumbnailUrl
-              ? undefined
-              : { background: gradientFor(timeline.id) }
-          }
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <motion.div
+          whileHover={{ y: -3 }}
+          transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
+          className={styles.card}
         >
-          {timeline.coverMedia?.thumbnailUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={timeline.coverMedia.thumbnailUrl}
-              alt=""
-              className={styles.coverImage}
-            />
-          )}
-          <div className={styles.overlay} />
-          <div className={styles.info}>
-            <div>
-              <h3 className={styles.title}>
-                {timeline.title}
-              </h3>
-              <p className={styles.subtitle}>
-                <Images size={12} /> {timeline.mediaCount} memories
-              </p>
+          <Link href={`/timeline/${timeline.slug}`} className={styles.coverLink}>
+            <div
+              className={styles.cover}
+              style={
+                timeline.coverMedia?.thumbnailUrl
+                  ? undefined
+                  : { background: gradientFor(timeline.id) }
+              }
+            >
+              {timeline.coverMedia?.thumbnailUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={timeline.coverMedia.thumbnailUrl}
+                  alt=""
+                  className={styles.coverImage}
+                />
+              )}
+              <div className={styles.overlay} />
+              <div className={styles.info}>
+                <div>
+                  <h3 className={styles.title}>
+                    {timeline.title}
+                  </h3>
+                  <p className={styles.subtitle}>
+                    <Images size={12} /> {timeline.mediaCount} memories
+                  </p>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </Link>
-      <div className={styles.footer}>
-        <Badge variant="secondary" className={styles.roleBadge}>
-          <Users size={12} /> {timeline.role}
-        </Badge>
-        {(timeline.role === "owner" || timeline.role === "admin") && (
-          <Link
-            href={`/dashboard/timelines/${timeline.slug}`}
-            className={styles.manageLink}
-          >
-            <Settings size={14} /> Manage
           </Link>
+          <div className={styles.footer}>
+            <Badge variant="secondary" className={styles.roleBadge}>
+              <Users size={12} /> {timeline.role}
+            </Badge>
+            {canManage && (
+              <Link
+                href={`/dashboard/timelines/${timeline.slug}`}
+                className={styles.manageLink}
+              >
+                <Settings size={14} /> Manage
+              </Link>
+            )}
+          </div>
+        </motion.div>
+      </ContextMenuTrigger>
+
+      <ContextMenuContent>
+        <ContextMenuItem onSelect={() => router.push(`/timeline/${timeline.slug}`)}>
+          <ExternalLink size={14} /> Open timeline
+        </ContextMenuItem>
+        {canManage && (
+          <ContextMenuItem onSelect={() => router.push(`/dashboard/timelines/${timeline.slug}`)}>
+            <Settings size={14} /> Manage
+          </ContextMenuItem>
         )}
-      </div>
-    </motion.div>
+        <ContextMenuItem onSelect={handleCopyLink}>
+          <Copy size={14} /> Copy link
+        </ContextMenuItem>
+        {canDelete && (
+          <>
+            <ContextMenuSeparator />
+            <ContextMenuItem destructive onSelect={() => setDeleteOpen(true)}>
+              <Trash2 size={14} /> Delete timeline
+            </ContextMenuItem>
+          </>
+        )}
+      </ContextMenuContent>
+
+      {canDelete && (
+        <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete &quot;{timeline.title}&quot;?</AlertDialogTitle>
+              <AlertDialogDescription>
+                All members will lose access immediately. This can be restored within 30 days.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+    </ContextMenu>
   );
 }

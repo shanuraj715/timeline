@@ -15,18 +15,69 @@
   --yarl__color_button_active: #fff;
   --yarl__color_button_disabled: rgba(255, 255, 255, 0.25);
   --yarl__toolbar_width: 64px;
-  --yarl__navigation_button_width: 56px;
+  --yarl__icon_size: 18px;
+}
+
+// CSS-only attempts at correct video sizing (forcing width/height via
+// !important, object-fit: contain/cover) went through several rounds here
+// and never reliably held up — most recently, `object-fit: contain` +
+// forced 100%x100% rendered every video at the *container's* shape
+// (visibly square in one test, regardless of the source video's own
+// portrait/landscape aspect ratio), meaning the browser was stretching to
+// fill rather than containing. Rather than keep guessing at the CSS
+// interaction, sizing is now computed explicitly in JS (VideoControls in
+// media-viewer.jsx, the same approach AspectThumbnail already uses
+// reliably for thumbnails).
+.yarl__video_container {
+  position: relative;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+}
+
+// The library's own VideoSlide component re-sets its calculated width/
+// height as an inline style on every render it does (unlike the thumbnail
+// button, which never gets an inline size from the library at all) — a
+// one-time imperative `video.style.width = ...` would just get overwritten
+// the next time that component re-renders (e.g. on window resize, which is
+// exactly when a fresh size is needed most). Consuming a JS-set CSS custom
+// property through an !important rule instead survives that: React
+// reconciliation only touches the `style` properties it explicitly sets
+// (width/height as literal px), never touches this custom property, and
+// !important always wins over a plain inline style regardless of how many
+// times the library re-asserts its own width/height.
+.yarl__video_container video {
+  width: var(--video-computed-width, 100%) !important;
+  height: var(--video-computed-height, 100%) !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
 }
 
 .yarl__toolbar {
   margin: 14px;
   padding: 8px;
+  gap: 4px;
   border-radius: 999px;
   @include glass-dark($blur: 20px, $saturate: 1.9, $opacity: 40%, $border-opacity: 16%);
   box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
 }
 
+// Fixed, equal width/height on every button (toolbar's zoom/info/close AND
+// the nav arrows) instead of the library's default padding-driven sizing.
+// The nav buttons in particular used asymmetric padding (24px top/bottom,
+// 16px left/right by default), which renders as a squashed oval rather
+// than a circle — pinning explicit equal dimensions fixes the shape
+// outright. Using plain px (never vw/vh/% or anything viewport-relative)
+// on both axes means the aspect ratio can't drift apart at any screen
+// size either, since px is an absolute unit unaffected by the viewport.
 .yarl__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   backdrop-filter: blur(12px);
   border-radius: 999px;
   transition:
@@ -47,8 +98,27 @@
 
 .yarl__navigation_prev,
 .yarl__navigation_next {
+  width: 40px;
+  height: 40px;
   margin: 0 18px;
   @include glass-dark($blur: 16px, $saturate: 1.8, $opacity: 34%, $border-opacity: 14%);
+
+  // The library's own base rule vertically centers these with
+  // `transform: translateY(-50%)` (they're `position: absolute; top: 50%`).
+  // .yarl__button's :hover/:active above set a bare `transform: scale(...)`,
+  // which — being a single non-additive property — replaces that
+  // translateY entirely rather than combining with it, so on hover the
+  // button lost its centering and visibly jumped down by half its own
+  // height before scaling. Composing both transforms here (at equal
+  // specificity to .yarl__button's hover/active, so these declarations
+  // win by source order) keeps the centering intact through both states.
+  &:hover {
+    transform: translateY(-50%) scale(1.06);
+  }
+
+  &:active {
+    transform: translateY(-50%) scale(0.95);
+  }
 }
 
 .yarl__thumbnails_container {

@@ -100,35 +100,37 @@ export function TimelineSettingsForm({ timeline, actorRole }) {
                 onChange={(e) => setDescription(e.target.value)}
               />
             </div>
-            <div className={styles.field}>
-              <Label htmlFor="default-role">Default role for new invitees</Label>
-              <Select value={defaultRole} onValueChange={setDefaultRole} disabled={!canEdit}>
-                <SelectTrigger id="default-role">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="viewer">Viewer</SelectItem>
-                  <SelectItem value="editor">Editor</SelectItem>
-                </SelectContent>
-              </Select>
-              <p className={styles.fieldDesc}>
-                New people you invite default to this role unless you pick one explicitly when
-                inviting.
-              </p>
-            </div>
-            <div className={styles.field}>
-              <Label>Timeline URL</Label>
-              <div className={styles.urlRow}>
-                <code className={styles.urlValue}>/timeline/{timeline.slug}</code>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={handleCopyUrl}
-                  aria-label="Copy timeline URL"
-                >
-                  <Copy size={14} />
-                </Button>
+            <div className={styles.fieldRow}>
+              <div className={styles.field}>
+                <Label htmlFor="default-role">Default role for new invitees</Label>
+                <Select value={defaultRole} onValueChange={setDefaultRole} disabled={!canEdit}>
+                  <SelectTrigger id="default-role">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="viewer">Viewer</SelectItem>
+                    <SelectItem value="editor">Editor</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className={styles.fieldDesc}>
+                  New people you invite default to this role unless you pick one explicitly when
+                  inviting.
+                </p>
+              </div>
+              <div className={styles.field}>
+                <Label>Timeline URL</Label>
+                <div className={styles.urlRow}>
+                  <code className={styles.urlValue}>/timeline/{timeline.slug}</code>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={handleCopyUrl}
+                    aria-label="Copy timeline URL"
+                  >
+                    <Copy size={14} />
+                  </Button>
+                </div>
               </div>
             </div>
             <div className={styles.field}>

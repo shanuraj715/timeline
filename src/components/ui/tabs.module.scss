@@ -1,6 +1,7 @@
 @use "mixins" as *;
 
 .list {
+  position: relative;
   display: inline-flex;
   height: rem(40px); // h-10
   align-items: center;
@@ -14,7 +15,31 @@
   }
 }
 
+// The single sliding "selected" pill — see tabs.jsx's TabsList for how its
+// position/width are measured and kept in sync with the active trigger.
+.indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  border: 1px solid color-mix(in srgb, white 50%, transparent);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(10px) saturate(1.6);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6);
+  transition: transform duration(fast) var(--ease-apple), width duration(fast) var(--ease-apple);
+  will-change: transform;
+
+  :global([data-theme="dark"]) & {
+    background: color-mix(in srgb, var(--color-surface-dark) 65%, transparent);
+    border-color: color-mix(in srgb, white 12%, transparent);
+  }
+}
+
 .trigger {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -23,15 +48,31 @@
   padding: 6px 16px;
   font-size: rem(14px);
   font-weight: 500;
-  transition: all duration(fast) var(--ease-apple);
+  color: var(--color-ink-muted);
+  transition: color duration(fast) var(--ease-apple);
 
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  &:hover:not([data-state="active"]) {
+    color: var(--color-ink);
+
+    :global([data-theme="dark"]) & {
+      color: var(--color-ink-dark);
+    }
+  }
+
+  // The sliding .indicator behind it provides the background — this only
+  // needs to swap text color/weight, which can stay instant since only the
+  // indicator's motion needs to be animated.
   &[data-state="active"] {
-    background: var(--color-surface);
-    box-shadow: var(--shadow-soft);
+    color: var(--color-ink);
+    font-weight: 600;
   }
 
   :global([data-theme="dark"]) &[data-state="active"] {
-    background: var(--color-surface-dark);
+    color: var(--color-ink-dark);
   }
 
   &:disabled {

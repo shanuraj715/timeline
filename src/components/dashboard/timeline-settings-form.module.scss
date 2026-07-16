@@ -18,6 +18,16 @@
   gap: rem(6);
 }
 
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: rem(16);
+
+  @include respond-to(sm) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .fieldDesc {
   font-size: rem(12);
   color: var(--color-ink-muted);

@@ -4,6 +4,12 @@
   display: flex;
   flex-direction: column;
   gap: rem(24);
+  // The page container is deliberately wide (80rem, for the Library/Trash
+  // photo grids — see page.module.scss) but this panel's content (a
+  // progress bar, a small credits row, a stepper) has nothing to fill that
+  // width with and just looks stretched and sparse at it, so it caps its
+  // own width instead of inheriting the full container.
+  max-width: rem(560);
 }
 
 .skeletonCard {
