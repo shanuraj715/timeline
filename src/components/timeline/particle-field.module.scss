@@ -1,0 +1,36 @@
+.field {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+// Position/rotation/opacity/size/blur are all written directly to each
+// node's style by particle-field.jsx's requestAnimationFrame loop (gravity
+// + drag + wind-sway physics), not a CSS @keyframes animation — real
+// per-particle motion (each one on its own gravity/sway/spin) isn't
+// expressible as a single shared keyframe timeline.
+.particle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  line-height: 1;
+  will-change: transform, opacity;
+}
+
+// Snow's renderMode: "dot" — a plain glowing white circle instead of an
+// emoji glyph (real snow doesn't look like the ❄️ character). Width/height
+// are written per-frame by particle-field.jsx; only the round, glowing
+// look lives here.
+.dot {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #eaf3ff 65%, rgba(255, 255, 255, 0.3) 100%);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field {
+    display: none;
+  }
+}

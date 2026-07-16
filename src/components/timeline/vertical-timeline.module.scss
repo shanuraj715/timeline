@@ -58,34 +58,57 @@ $rail-offset: 28px;
 
 // Same theme-aware color source as day-node.module.scss's .rail/.dot, so a
 // timeline's applied theme looks consistent whether viewed in the desktop
-// horizontal layout or this mobile vertical one.
+// horizontal layout or this mobile vertical one — including edgeStyle's
+// thickness/dash pattern (this rail is vertical, so it uses the "to
+// bottom" gradient variant, --theme-edge-fill-y).
 .rail {
   position: absolute;
   left: $rail-offset;
   inset-block: 0;
-  width: 1px;
+  width: var(--theme-edge-thickness, 1px);
+  border-radius: var(--theme-edge-thickness, 1px);
   transform: translateX(-50%);
-  background: var(--theme-edge-color, color-mix(in srgb, black 10%, transparent));
+  color: color-mix(in srgb, black 10%, transparent);
+  background: var(--theme-edge-fill-y, var(--theme-edge-color, color-mix(in srgb, black 10%, transparent)));
 
   :global([data-theme="dark"]) & {
-    background: var(--theme-edge-color, color-mix(in srgb, white 15%, transparent));
+    color: color-mix(in srgb, white 15%, transparent);
+    background: var(--theme-edge-fill-y, var(--theme-edge-color, color-mix(in srgb, white 15%, transparent)));
   }
 }
 
+// Same shape/border technique as day-node.module.scss's .dot — see that
+// file's comment. .dot is just a positioning anchor sized by
+// --theme-node-size; ::before (border, larger) paints behind ::after
+// (fill, .dot's own size).
 .dot {
   position: absolute;
   left: $rail-offset;
   top: 50%;
-  height: 8px;
-  width: 8px;
+  height: var(--theme-node-size, 8px);
+  width: var(--theme-node-size, 8px);
   transform: translate(-50%, -50%);
-  border-radius: var(--radius-pill);
-  background: var(--theme-node-color, var(--color-accent));
-  box-shadow: 0 0 0 4px var(--color-canvas);
+}
 
-  :global([data-theme="dark"]) & {
-    box-shadow: 0 0 0 4px var(--color-canvas-dark);
-  }
+.dot::before,
+.dot::after {
+  content: "";
+  position: absolute;
+  clip-path: var(--theme-node-clip-path, circle(50% at 50% 50%));
+}
+
+.dot::before {
+  inset: calc(-1 * var(--theme-node-border-width, 4px));
+  background: var(--theme-node-border-color, var(--color-canvas));
+}
+
+.dot::after {
+  inset: 0;
+  background: var(--theme-node-color, var(--color-accent));
+}
+
+:global([data-theme="dark"]) .dot::before {
+  background: var(--theme-node-border-color, var(--color-canvas-dark));
 }
 
 .content {

@@ -5,11 +5,14 @@ import {
   getTimelineThemeFromBackend,
 } from "@/lib/backendClient";
 import { resolveActiveTheme } from "@/lib/theme/resolveActiveTheme";
+import { nodeClipPath } from "@/lib/theme/nodeShapes";
+import { edgeThickness, edgeFill } from "@/lib/theme/edgeStyles";
 import { Logo } from "@/components/shared/logo";
 import { SettingsMenu } from "@/components/shared/settings-menu";
 import { UserMenu } from "@/components/shared/user-menu";
 import { CreditsBadge } from "@/components/shared/credits-badge";
 import { TimelineView } from "@/components/timeline/timeline-view";
+import { ParticleField } from "@/components/timeline/particle-field";
 import Link from "next/link";
 import styles from "./page.module.scss";
 
@@ -51,6 +54,20 @@ export default async function TimelinePage({ params }) {
           "--theme-chip-bg": activeTheme.colors.dateChipBackground,
         }),
         ...(activeTheme.colors.dateChipText && { "--theme-chip-text": activeTheme.colors.dateChipText }),
+        "--theme-node-clip-path": nodeClipPath(activeTheme.nodeShape),
+        "--theme-node-border-width": `${activeTheme.nodeBorderWidth ?? 4}px`,
+        "--theme-node-size": `${activeTheme.nodeSize ?? 8}px`,
+        ...(activeTheme.colors.nodeBorder && { "--theme-node-border-color": activeTheme.colors.nodeBorder }),
+        "--theme-wash-filter": activeTheme.glassEffect
+          ? `blur(${activeTheme.glassBlur ?? 20}px) saturate(1.4)`
+          : "none",
+        "--theme-edge-thickness": edgeThickness(activeTheme.edgeStyle),
+        ...(edgeFill(activeTheme.edgeStyle, "to right") && {
+          "--theme-edge-fill-x": edgeFill(activeTheme.edgeStyle, "to right"),
+        }),
+        ...(edgeFill(activeTheme.edgeStyle, "to bottom") && {
+          "--theme-edge-fill-y": edgeFill(activeTheme.edgeStyle, "to bottom"),
+        }),
       }
     : undefined;
 
@@ -58,6 +75,17 @@ export default async function TimelinePage({ params }) {
     <div className={styles.page} style={themeStyle}>
       {activeTheme && (
         <div className={styles.themeWash} data-overlay-style={activeTheme.overlayStyle || "gradient"} aria-hidden="true" />
+      )}
+      {activeTheme?.particleEffect && activeTheme.particleEffect !== "none" && (
+        <ParticleField
+          effect={activeTheme.particleEffect}
+          count={activeTheme.particleCount}
+          speed={activeTheme.particleSpeed ?? 1}
+          minSize={activeTheme.particleMinSize ?? 14}
+          maxSize={activeTheme.particleMaxSize ?? 34}
+          interactive={activeTheme.particleInteractive ?? false}
+          interactionStrength={activeTheme.particleInteractionStrength ?? 1}
+        />
       )}
       <header className={styles.header}>
         <div className={styles.headerInner}>

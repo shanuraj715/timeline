@@ -8,34 +8,62 @@
 // segments connect into one continuous line without any global offset math.
 // --theme-edge-color (set on the page wrapper when a theme customizes it)
 // overrides the plain color-mix line in both light and dark mode; when
-// unset, each mode's own fallback below applies as before.
+// unset, each mode's own fallback below applies as before. --theme-edge-
+// thickness/-fill-x (set per edgeStyle: line/ribbon/dashed/dotted) come
+// from lib/theme/edgeStyles.js — `color` here exists only so those
+// generated gradients' `currentColor` reference resolves to the right
+// light/dark fallback tint; .rail never otherwise uses text color.
 .rail {
   position: absolute;
   inset-inline: 0;
   top: 50%;
-  height: 1px;
+  height: var(--theme-edge-thickness, 1px);
+  border-radius: var(--theme-edge-thickness, 1px);
   transform: translateY(-50%);
-  background: var(--theme-edge-color, color-mix(in srgb, black 10%, transparent));
+  color: color-mix(in srgb, black 10%, transparent);
+  background: var(--theme-edge-fill-x, var(--theme-edge-color, color-mix(in srgb, black 10%, transparent)));
 
   :global([data-theme="dark"]) & {
-    background: var(--theme-edge-color, color-mix(in srgb, white 15%, transparent));
+    color: color-mix(in srgb, white 15%, transparent);
+    background: var(--theme-edge-fill-x, var(--theme-edge-color, color-mix(in srgb, white 15%, transparent)));
   }
 }
 
+// Shape (circle/square/triangle/heart, set per-theme) comes from
+// --theme-node-clip-path, applied identically to both layers below so the
+// border ring matches the fill's outline exactly. .dot itself paints
+// nothing — it's just a positioning anchor sized by --theme-node-size;
+// ::before (larger, painted first/behind) is the border-color layer,
+// ::after (.dot's own size, painted after/on top) is the fill. Replaces
+// the old box-shadow ring, which only ever worked for a circle.
 .dot {
   position: absolute;
   left: 50%;
   top: 50%;
-  height: 8px;
-  width: 8px;
+  height: var(--theme-node-size, 8px);
+  width: var(--theme-node-size, 8px);
   transform: translate(-50%, -50%);
-  border-radius: var(--radius-pill);
-  background: var(--theme-node-color, var(--color-accent));
-  box-shadow: 0 0 0 4px var(--color-canvas);
+}
 
-  :global([data-theme="dark"]) & {
-    box-shadow: 0 0 0 4px var(--color-canvas-dark);
-  }
+.dot::before,
+.dot::after {
+  content: "";
+  position: absolute;
+  clip-path: var(--theme-node-clip-path, circle(50% at 50% 50%));
+}
+
+.dot::before {
+  inset: calc(-1 * var(--theme-node-border-width, 4px));
+  background: var(--theme-node-border-color, var(--color-canvas));
+}
+
+.dot::after {
+  inset: 0;
+  background: var(--theme-node-color, var(--color-accent));
+}
+
+:global([data-theme="dark"]) .dot::before {
+  background: var(--theme-node-border-color, var(--color-canvas-dark));
 }
 
 .marker {
@@ -76,10 +104,13 @@
 }
 
 .stem {
-  width: 1px;
-  background: var(--theme-edge-color, color-mix(in srgb, black 15%, transparent));
+  width: var(--theme-edge-thickness, 1px);
+  border-radius: var(--theme-edge-thickness, 1px);
+  color: color-mix(in srgb, black 15%, transparent);
+  background: var(--theme-edge-fill-y, var(--theme-edge-color, color-mix(in srgb, black 15%, transparent)));
 
   :global([data-theme="dark"]) & {
-    background: var(--theme-edge-color, color-mix(in srgb, white 20%, transparent));
+    color: color-mix(in srgb, white 20%, transparent);
+    background: var(--theme-edge-fill-y, var(--theme-edge-color, color-mix(in srgb, white 20%, transparent)));
   }
 }

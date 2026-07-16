@@ -30,13 +30,28 @@
 // individually re-skinned per theme.
 .themeWash {
   position: absolute;
-  inset: 0;
+  // Oversized past the viewport on all sides, not flush at inset: 0 — a
+  // CSS `filter: blur()` pads its source with transparent right at the
+  // filtered element's own box edge, so a blurred layer sized exactly to
+  // the viewport fades to transparent right at the visible border,
+  // revealing .page's own background (near-white in light mode) as a soft
+  // white halo/vignette all the way around. Pushing the box (and the blur's
+  // edge-fade with it) past the viewport means that fade happens off-screen
+  // instead. Harmless for non-blurred themes too — background-size: cover
+  // already fills the viewport regardless of the box being slightly larger.
+  inset: -60px;
   z-index: -1;
   pointer-events: none;
   background-image: var(--theme-image, none);
   background-size: cover;
   background-position: var(--theme-image-position, center);
   background-color: var(--theme-primary, transparent);
+  // Per-theme "glass effect" toggle — blurs the image into a soft frosted
+  // backdrop. Safe to apply to the whole element (not just the image):
+  // .themeWash is aria-hidden with no text content, just this background
+  // plus the ::after gradient overlay, and blurring a flat gradient has no
+  // visible effect.
+  filter: var(--theme-wash-filter, none);
 
   // Default ("gradient"): a diagonal two-tone wash from the theme's own
   // colors. Set per-theme in the admin panel.
