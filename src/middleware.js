@@ -11,6 +11,44 @@ import { ACCESS_COOKIE } from "@/lib/auth/cookies";
 const PROTECTED_PREFIXES = ["/dashboard", "/timeline", "/invite"];
 const AUTH_ROUTES = ["/login", "/register"];
 
+// 'unsafe-eval' is dev-only — Next's dev-mode React Refresh / eval-based
+// source maps require it; the production build does not.
+const isDev = process.env.NODE_ENV !== "production";
+
+// Razorpay's Checkout widget (the pricing page's buy-credits flow) needs its
+// script allowed, its own iframe (for 3DS/other redirect flows), and XHR
+// access to its API. Google reCAPTCHA v3 (login/register, only active when
+// a site key is configured) needs its script + badge iframe. Everything
+// else stays 'self'-only.
+//
+// `'nonce-${nonce}'` replaces what used to be 'unsafe-inline' — a fresh
+// nonce is generated per request below and threaded through both the
+// response's own CSP header and an `x-nonce` request header that reaches
+// Next's own request-header reading; Next detects this shape and
+// automatically applies the same nonce to its own framework-injected
+// inline scripts (the RSC streaming payload), no further wiring needed —
+// see https://nextjs.org/docs/app/guides/content-security-policy. Only
+// script-src moved to nonce-based; style-src keeps 'unsafe-inline' since
+// inline styles are a much weaker injection vector and nonce-ing them
+// would require touching every CSS-in-JS-ish style prop in the app for
+// comparatively little benefit.
+function buildCsp(nonce) {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' https://checkout.razorpay.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/${isDev ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' blob: data: https://*.razorpay.com",
+    "media-src 'self' blob:",
+    "font-src 'self'",
+    "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com",
+    "frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.google.com/recaptcha/",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
+
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(ACCESS_COOKIE)?.value;
@@ -35,7 +73,16 @@ export async function middleware(request) {
     return NextResponse.redirect(url);
   }
 
-  return NextResponse.next();
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const csp = buildCsp(nonce);
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
+
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
 }
 
 export const config = {

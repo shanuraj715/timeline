@@ -1,38 +1,10 @@
 import path from "node:path";
 
-// script-src allows 'unsafe-inline' because a fully nonce-based CSP needs
-// per-request nonce wiring through middleware into Next's own script tags,
-// which risks silently breaking hydration app-wide if misconfigured. React
-// escapes all rendered content by default, and the two places that use
-// dangerouslySetInnerHTML ([slug]/page.jsx's CMS content, public-footer.jsx's
-// HTML columns) both sanitize through sanitize-html first — so this CSP is
-// defense-in-depth on top of an already-safe rendering path, not the only
-// thing preventing XSS. A nonce-based strict-dynamic policy is documented
-// as a future improvement.
-//
-// 'unsafe-eval' is added in development only — Next's dev-mode React
-// Refresh / eval-based source maps require it; the production build does not.
-const isDev = process.env.NODE_ENV !== "production";
-// Razorpay's Checkout widget (the pricing page's buy-credits flow) needs its
-// script allowed, its own iframe (for 3DS/other redirect flows), and XHR
-// access to its API. Google reCAPTCHA v3 (login/register, only active when
-// NEXT_PUBLIC_RECAPTCHA_SITE_KEY is set) needs its script + badge iframe.
-// Everything else stays 'self'-only.
-const CSP = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data: https://*.razorpay.com",
-  "media-src 'self' blob:",
-  "font-src 'self'",
-  "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com",
-  "frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.google.com/recaptcha/",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
-
+// Content-Security-Policy lives in src/middleware.js instead of here — it
+// needs a fresh per-request nonce for script-src (replacing what used to be
+// 'unsafe-inline'), and this headers() config only runs once per route
+// pattern at build/start time, not per request, so it has no way to vary
+// the nonce. Every other static security header stays here.
 /** @type {import('next').NextConfig} */
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -46,7 +18,6 @@ const securityHeaders = [
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
   },
-  { key: "Content-Security-Policy", value: CSP },
 ];
 
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:4000";
