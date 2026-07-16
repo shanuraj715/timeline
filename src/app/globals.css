@@ -53,8 +53,17 @@
     border-color: color-mix(in srgb, currentColor 12%, transparent);
   }
 
+  /* Native browser chrome (scrollbars, form controls) — tied to the app's
+     own [data-theme] toggle, not just prefers-color-scheme: `light dark`
+     tells the browser to pick automatically off the OS setting, which is
+     wrong whenever the in-app toggle disagrees with it (e.g. OS light +
+     app manually set to dark still showed a white scrollbar). */
   html {
-    color-scheme: light dark;
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
   }
 
   body {

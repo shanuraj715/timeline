@@ -15,17 +15,26 @@ $breakpoints: (
   2xl: 96rem, // 1536px
 );
 
+// "modal" is shared by every blocking/interactive overlay (Dialog,
+// AlertDialog, Select, Dropdown, Popover, Tooltip — see their .module.scss
+// files) and must sit above the media viewer's lightbox/panel tiers: all
+// of Radix's portals and the lightbox library's own portal render as
+// siblings of document.body, so DOM nesting never determines paint order,
+// only these numbers do. A delete-confirmation AlertDialog opened from
+// inside the viewer was rendering behind it before this was raised above
+// "panel" — a modal has to out-rank literally everything else, including
+// the viewer it was opened from.
 $z-index: (
   base: 0,
   dropdown: 10,
   sticky: 20,
   fixed: 30,
   header: 40,
-  modal: 50,
-  popover: 60,
-  toast: 70,
   lightbox: 9999,
   panel: 100000,
+  modal: 200000,
+  popover: 200010,
+  toast: 200020,
 );
 
 $duration: (

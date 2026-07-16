@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getPublicPage } from "@/lib/backendClient";
 import { sanitizeContentHtml } from "@/lib/sanitizeContentHtml";
+import { AnimatedDetails } from "@/components/public/animated-details";
 import styles from "./page.module.scss";
 
 export async function generateMetadata({ params }) {
@@ -23,7 +24,8 @@ export default async function PublicCmsPage({ params }) {
   return (
     <article className={styles.article}>
       {page.showTitle !== false && <h1 className={styles.title}>{page.title}</h1>}
-      <div className={styles.content} dangerouslySetInnerHTML={{ __html: safeHtml }} />
+      <div className={styles.content} data-cms-content dangerouslySetInnerHTML={{ __html: safeHtml }} />
+      <AnimatedDetails selector="[data-cms-content]" />
     </article>
   );
 }

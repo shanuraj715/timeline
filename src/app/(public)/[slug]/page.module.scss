@@ -121,4 +121,95 @@
       color: var(--color-ink-muted-dark);
     }
   }
+
+  :global(img),
+  :global(video) {
+    max-width: 100%;
+    height: auto;
+    margin-block: rem(16);
+    border-radius: rem(8);
+    display: block;
+  }
+
+  // YouTube embeds (TipTap's youtube extension) ship fixed width/height
+  // attributes — overridden here so the embed fills the content column at
+  // a real 16:9 instead of a fixed pixel box that overflows on mobile.
+  :global(iframe) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    margin-block: rem(16);
+    border-radius: rem(8);
+    border: none;
+  }
+
+  // Native <details>/<summary> accordion — e.g. for FAQ pages. Expand/
+  // collapse is animated by components/public/animated-details.jsx (Web
+  // Animations API), which measures details.offsetHeight (closed) against
+  // details.scrollHeight (open) — that only comes out exact if <details>
+  // itself carries no padding of its own, so all padding here lives on
+  // <summary> and on the answer content that follows it instead.
+  :global(details) {
+    margin-bottom: rem(10);
+    border: 1px solid color-mix(in srgb, black 10%, transparent);
+    border-radius: rem(10);
+
+    :global([data-theme="dark"]) & {
+      border-color: color-mix(in srgb, white 12%, transparent);
+    }
+  }
+
+  :global(summary) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: rem(12);
+    padding: rem(14) rem(16);
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    color: var(--color-ink);
+
+    :global([data-theme="dark"]) & {
+      color: var(--color-ink-dark);
+    }
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    // Chevron drawn as a rotated border-corner rather than a glyph, so it
+    // never depends on font/emoji rendering across platforms.
+    &::after {
+      content: "";
+      flex-shrink: 0;
+      width: rem(8);
+      height: rem(8);
+      border-right: 2px solid var(--color-ink-muted);
+      border-bottom: 2px solid var(--color-ink-muted);
+      transform: rotate(45deg);
+      transition: transform 0.15s ease;
+
+      :global([data-theme="dark"]) & {
+        border-color: var(--color-ink-muted-dark);
+      }
+    }
+  }
+
+  :global(details[open] summary)::after {
+    transform: rotate(-135deg);
+  }
+
+  // Everything after <summary> is the answer body (usually a <p>, but can
+  // be a <ul> or several elements) — horizontal padding matches summary's,
+  // and only the last one carries the closing bottom padding.
+  :global(summary) ~ * {
+    padding-inline: rem(16);
+
+    &:last-child {
+      padding-bottom: rem(14);
+      margin-bottom: 0;
+    }
+  }
 }

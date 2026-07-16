@@ -72,17 +72,14 @@
 
 .link {
   font-size: rem(14);
-  color: var(--color-ink-muted);
-
-  :global([data-theme="dark"]) & {
-    color: var(--color-ink-muted-dark);
-  }
+  color: var(--color-accent);
 
   &:hover {
-    color: var(--color-ink);
+    color: color-mix(in srgb, var(--color-accent) 80%, black);
+    text-decoration: underline;
 
     :global([data-theme="dark"]) & {
-      color: var(--color-ink-dark);
+      color: color-mix(in srgb, var(--color-accent) 80%, white);
     }
   }
 }
@@ -101,18 +98,14 @@
   }
 
   :global(a) {
-    color: var(--color-ink-muted);
+    color: var(--color-accent);
     text-decoration: underline;
 
-    :global([data-theme="dark"]) & {
-      color: var(--color-ink-muted-dark);
-    }
-
     &:hover {
-      color: var(--color-ink);
+      color: color-mix(in srgb, var(--color-accent) 80%, black);
 
       :global([data-theme="dark"]) & {
-        color: var(--color-ink-dark);
+        color: color-mix(in srgb, var(--color-accent) 80%, white);
       }
     }
   }
@@ -121,6 +114,14 @@
   :global(ol) {
     padding-left: rem(18);
     margin-bottom: rem(8);
+  }
+
+  :global(img),
+  :global(video),
+  :global(iframe) {
+    max-width: 100%;
+    height: auto;
+    border-radius: rem(6);
   }
 }
 

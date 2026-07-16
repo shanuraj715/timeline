@@ -17,6 +17,7 @@ export function PublicFooter({ columns }) {
             {column.contentType === "html" ? (
               <div
                 className={styles.htmlContent}
+                data-cms-content
                 dangerouslySetInnerHTML={{ __html: sanitizeContentHtml(column.html) }}
               />
             ) : (
