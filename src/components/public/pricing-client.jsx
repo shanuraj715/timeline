@@ -20,6 +20,7 @@ import { loadRazorpayCheckout, unloadRazorpayCheckout } from "@/lib/razorpay";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useCurrency } from "@/lib/currency";
 import { PaymentMethodPicker } from "./payment-method-picker";
+import { PaymentResultDialog } from "./payment-result-dialog";
 import { toast } from "sonner";
 import styles from "./pricing-client.module.scss";
 
@@ -40,6 +41,7 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
   const [pendingPlan, setPendingPlan] = useState(null); // plan the user clicked "buy" on
   const [checkoutStep, setCheckoutStep] = useState("coupon"); // "coupon" | "gateway", within the same dialog
   const [mockOrder, setMockOrder] = useState(null); // { orderId, plan }
+  const [paymentResult, setPaymentResult] = useState(null); // { status: "success" | "failure", plan, credits?, message? }
   const [processing, setProcessing] = useState(false);
   const [pendingProvider, setPendingProvider] = useState(null); // which gateway option is mid-request, for its own spinner
   const rzpRef = useRef(null); // current Razorpay checkout instance, so it can be closed rather than orphaned
@@ -203,10 +205,14 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
               }),
             });
             await refreshUser();
-            toast.success(`${plan.credits} credits added to your account!`);
+            setPaymentResult({ status: "success", plan, credits: plan.credits });
             router.refresh();
           } catch (err) {
-            toast.error(err instanceof ApiError ? err.message : "Payment verification failed.");
+            setPaymentResult({
+              status: "failure",
+              plan,
+              message: err instanceof ApiError ? err.message : "Payment verification failed.",
+            });
           } finally {
             // Payment is settled (or definitively failed) either way — the
             // widget has nothing left to do, so stop it from continuing to
@@ -226,16 +232,27 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
     if (!mockOrder) return;
     setProcessing(true);
     try {
-      const data = await apiFetch(`/api/payments/mock/${mockOrder.orderId}/complete`, { method: "POST" });
+      await apiFetch(`/api/payments/mock/${mockOrder.orderId}/complete`, { method: "POST" });
       await refreshUser();
-      toast.success(`${mockOrder.plan.credits} credits added! New balance: ${data.credits}`);
+      setPaymentResult({ status: "success", plan: mockOrder.plan, credits: mockOrder.plan.credits });
       setMockOrder(null);
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Failed to complete payment.");
+      setPaymentResult({
+        status: "failure",
+        plan: mockOrder.plan,
+        message: err instanceof ApiError ? err.message : "Failed to complete payment.",
+      });
+      setMockOrder(null);
     } finally {
       setProcessing(false);
     }
+  }
+
+  function handleRetryPayment() {
+    const plan = paymentResult?.plan;
+    setPaymentResult(null);
+    if (plan) handleBuyClick(plan);
   }
 
   return (
@@ -377,6 +394,8 @@ export function PricingClient({ plans, gateways, isLoggedIn }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <PaymentResultDialog result={paymentResult} onClose={() => setPaymentResult(null)} onRetry={handleRetryPayment} />
     </>
   );
 }

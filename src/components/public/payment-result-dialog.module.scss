@@ -1,0 +1,63 @@
+@use "mixins" as *;
+
+.content {
+  text-align: center;
+}
+
+.iconStage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: rem(64px);
+  margin: 0 auto rem(4px);
+}
+
+.confettiField {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.confettiPiece {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: rem(7px);
+  height: rem(7px);
+  margin: rem(-3.5px) 0 0 rem(-3.5px);
+  border-radius: 2px;
+}
+
+.successBadge,
+.failureBadge {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: rem(64px);
+  height: rem(64px);
+  border-radius: 50%;
+}
+
+.successBadge {
+  background: color-mix(in srgb, #30d158 15%, transparent);
+  color: #30d158;
+}
+
+.failureBadge {
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+  color: var(--color-danger);
+}
+
+.header {
+  align-items: center;
+  text-align: center;
+}
+
+.footer {
+  @include respond-to(sm) {
+    justify-content: center;
+  }
+}
