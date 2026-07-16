@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Check, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -55,7 +55,23 @@ function Confetti() {
 // just swap the icon/copy/confetti.
 export function PaymentResultDialog({ result, onClose, onRetry }) {
   const open = Boolean(result);
-  const isSuccess = result?.status === "success";
+
+  // `result` goes straight to null the instant the dialog is asked to
+  // close, but Dialog/DialogContent don't unmount instantly — they play a
+  // ~200ms fade/zoom-out (dialog.module.scss's enter-exit-animation) while
+  // still rendering. Deriving content directly from `result` meant that,
+  // for that whole closing window, a just-closed *success* dialog would
+  // read `result?.status === "success"` as false and flash over to the
+  // failure copy/icon before it finished fading out. Keeping the last
+  // non-null result around for rendering — independent of `open`, which
+  // still comes straight from `result` — means the closing animation shows
+  // the outcome that was actually just displayed, not a reset default.
+  const [displayResult, setDisplayResult] = useState(result);
+  useEffect(() => {
+    if (result) setDisplayResult(result);
+  }, [result]);
+
+  const isSuccess = displayResult?.status === "success";
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -75,8 +91,8 @@ export function PaymentResultDialog({ result, onClose, onRetry }) {
           <DialogTitle>{isSuccess ? "Payment successful!" : "Payment failed"}</DialogTitle>
           <DialogDescription>
             {isSuccess
-              ? `${result?.credits ?? ""} credits have been added to your account.`
-              : result?.message || "Something went wrong while processing your payment."}
+              ? `${displayResult?.credits ?? ""} credits have been added to your account.`
+              : displayResult?.message || "Something went wrong while processing your payment."}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className={styles.footer}>
