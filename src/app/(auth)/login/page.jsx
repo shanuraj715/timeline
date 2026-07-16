@@ -23,6 +23,18 @@ const GOOGLE_ERROR_MESSAGES = {
   account_locked: "This account is temporarily locked. Try again later.",
 };
 
+// `next` only ever comes from middleware.js's own redirects (always an
+// internal pathname) in normal use, but it's still attacker-controlled —
+// anyone can send someone a link like /login?next=https://evil.example.
+// Only accept it if it's genuinely a same-site path: must start with a
+// single "/", not "//" or "/\", both of which a browser treats as
+// protocol-relative — i.e. an absolute URL to a *different* origin, same
+// as a bare "https://evil.example" would be.
+function safeNextPath(value) {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return "/dashboard";
+  return value;
+}
+
 export default function LoginPage() {
   return (
     <Suspense fallback={null}>
@@ -35,7 +47,7 @@ function LoginForm() {
   const { login } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") || "/dashboard";
+  const next = safeNextPath(searchParams.get("next"));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
