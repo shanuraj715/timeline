@@ -4,8 +4,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { apiFetch } from "./apiClient";
 
-const CURRENCY_COOKIE = "tl_currency";
-
 let configPromise = null;
 function getCurrencyConfig() {
   if (!configPromise) {
@@ -14,45 +12,28 @@ function getCurrencyConfig() {
   return configPromise;
 }
 
-function readCookie(name) {
-  if (typeof document === "undefined") return null;
-  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
-  return match ? decodeURIComponent(match[1]) : null;
-}
+const CurrencyContext = createContext({ currency: null, loading: true });
 
-function writeCookie(name, value) {
-  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
-}
-
-const CurrencyContext = createContext({
-  currency: null,
-  currencies: [],
-  setCurrency: () => {},
-  loading: true,
-});
-
+// IP-detected only — no manual override. There used to be a currency
+// switcher + a `tl_currency` cookie a visitor's pick would stick to
+// forever, but a sticky manual choice can permanently disagree with
+// where someone's actually buying from (most visibly: it never
+// re-detects once set, even after switching networks/locations), which
+// is worse than just always trusting fresh detection on every visit.
 export function CurrencyProvider({ children }) {
-  const [currencies, setCurrencies] = useState([]);
-  const [currency, setCurrencyState] = useState(null);
+  const [currency, setCurrency] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Clears out any leftover cookie from before the switcher was removed
+    // — inert now that nothing reads it, but no reason to leave stale
+    // data sitting in a visitor's browser.
+    document.cookie = "tl_currency=; path=/; max-age=0";
+
     let cancelled = false;
     getCurrencyConfig().then((config) => {
       if (cancelled) return;
-      const list = config.currencies || [];
-      setCurrencies(list);
-
-      // Resolution order: a manual override from a previous visit -> the
-      // server's IP-detected currency -> whatever came back first.
-      const override = readCookie(CURRENCY_COOKIE);
-      const resolved =
-        (override && list.some((c) => c.code === override) && override) ||
-        (list.some((c) => c.code === config.detected) && config.detected) ||
-        list[0]?.code ||
-        null;
-
-      setCurrencyState(resolved);
+      setCurrency(config.detected || config.currencies?.[0]?.code || null);
       setLoading(false);
     });
     return () => {
@@ -60,19 +41,10 @@ export function CurrencyProvider({ children }) {
     };
   }, []);
 
-  function setCurrency(code) {
-    setCurrencyState(code);
-    writeCookie(CURRENCY_COOKIE, code);
-  }
-
-  return (
-    <CurrencyContext.Provider value={{ currency, currencies, setCurrency, loading }}>
-      {children}
-    </CurrencyContext.Provider>
-  );
+  return <CurrencyContext.Provider value={{ currency, loading }}>{children}</CurrencyContext.Provider>;
 }
 
-/** { currency, currencies, setCurrency, loading } — active ISO code, the enabled list, a setter that persists the choice, and whether detection has resolved yet. */
+/** { currency, loading } — the visitor's IP-detected ISO currency code, and whether detection has resolved yet. */
 export function useCurrency() {
   return useContext(CurrencyContext);
 }
