@@ -8,7 +8,7 @@ import { ACCESS_COOKIE } from "@/lib/auth/cookies";
 // superadmin flag are re-verified for real in every route handler / server
 // component (see lib/auth/guards.js). This is just fast, cheap UX routing.
 
-const PROTECTED_PREFIXES = ["/dashboard", "/timeline", "/invite"];
+const PROTECTED_PREFIXES = ["/dashboard", "/timeline", "/invite", "/complete-profile"];
 const AUTH_ROUTES = ["/login", "/register"];
 
 // 'unsafe-eval' is dev-only — Next's dev-mode React Refresh / eval-based

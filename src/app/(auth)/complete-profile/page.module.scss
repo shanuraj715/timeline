@@ -1,0 +1,158 @@
+@use "mixins" as *;
+
+.wrapper {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.headerBlock {
+  margin-bottom: rem(32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: rem(12);
+  text-align: center;
+}
+
+.tagline {
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.card {
+  padding: rem(28);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: rem(16);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: rem(6);
+}
+
+.fieldError {
+  font-size: rem(12);
+  color: var(--color-danger);
+}
+
+.errorBox {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  padding: rem(8) rem(12);
+  font-size: rem(14);
+  color: var(--color-danger);
+}
+
+.submitBtn {
+  margin-top: rem(4);
+}
+
+.spinIcon {
+  @include spin;
+}
+
+.genderGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: rem(8);
+}
+
+.genderPill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: rem(6);
+  border-radius: rem(10);
+  border: 1px solid color-mix(in srgb, black 10%, transparent);
+  background: color-mix(in srgb, white 60%, transparent);
+  padding: rem(10) rem(12);
+  font-size: rem(13);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  transition:
+    border-color duration(fast) var(--ease-apple),
+    background-color duration(fast) var(--ease-apple),
+    color duration(fast) var(--ease-apple);
+
+  &:hover {
+    color: var(--color-ink);
+  }
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 15%, transparent);
+    background: color-mix(in srgb, white 5%, transparent);
+    color: var(--color-ink-muted-dark);
+  }
+
+  :global([data-theme="dark"]) &:hover {
+    color: var(--color-ink-dark);
+  }
+}
+
+// Fixed footprint so the plain-text gender symbols (♂ ♀ ⚧) and the
+// EyeOff SVG icon line up identically — both inherit `color` from
+// .genderPill/.genderPillActive already, so no color rule needed here.
+.genderIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: rem(16);
+  height: rem(16);
+  font-size: rem(15);
+  line-height: 1;
+}
+
+.genderPillActive {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
+
+  &:hover {
+    color: var(--color-accent);
+  }
+
+  :global([data-theme="dark"]) & {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+    color: var(--color-accent);
+  }
+
+  :global([data-theme="dark"]) &:hover {
+    color: var(--color-accent);
+  }
+}
+
+// The doubled selector isn't a stylistic tic — it's load-bearing.
+// select.module.scss has its own `.trigger > span { display: -webkit-box;
+// -webkit-box-orient: vertical; ... }` for line-clamping a bare SelectValue,
+// and `.trigger > span` (a class + an element) outranks a single class
+// selector, so a plain `.selectValueGroup { display: flex }` here loses the
+// cascade and silently reverts to that box-orient:vertical rule — which
+// stacks the icon above the text instead of placing them side by side.
+// Repeating the class doubles its specificity (two classes beats one class
+// + one element) without resorting to !important.
+.selectValueGroup.selectValueGroup {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.selectIcon {
+  flex-shrink: 0;
+  margin-right: rem(8);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}

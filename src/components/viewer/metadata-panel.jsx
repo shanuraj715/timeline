@@ -6,9 +6,12 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import {
   Calendar,
+  Camera,
+  Download,
   Heart,
   Loader2,
   MapPin,
+  Share2,
   Tag,
   Trash2,
   Upload as UploadIcon,
@@ -16,7 +19,9 @@ import {
   X,
 } from "lucide-react";
 import { useUpdateMedia, useDeleteMedia } from "@/hooks/useDayMedia";
+import { useShareMedia } from "@/hooks/useMediaShare";
 import { permissions } from "@/lib/rbac/permissions";
+import { MediaDateTimePicker } from "@/components/viewer/media-date-time-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -35,11 +40,32 @@ import {
 } from "@/components/ui/alert-dialog";
 import styles from "@/components/viewer/metadata-panel.module.scss";
 
+function cameraTitle(camera) {
+  return [camera.make, camera.model].filter(Boolean).join(" ");
+}
+
+function cameraSpecLine(camera) {
+  const parts = [];
+  if (camera.fNumber != null) parts.push(`f/${camera.fNumber}`);
+  if (camera.exposureTime != null) {
+    parts.push(camera.exposureTime < 1 ? `1/${Math.round(1 / camera.exposureTime)}s` : `${camera.exposureTime}s`);
+  }
+  if (camera.iso != null) parts.push(`ISO ${camera.iso}`);
+  if (camera.focalLength != null) parts.push(`${camera.focalLength}mm`);
+  return parts.join(" · ");
+}
+
+function mapUrl(location) {
+  return `https://www.google.com/maps?q=${location.lat},${location.lng}`;
+}
+
 export function MetadataPanel({ media, role, onClose, onDeleted }) {
   const canEdit = permissions.editMediaMetadata(role);
   const canDelete = permissions.deleteMedia(role);
   const updateMedia = useUpdateMedia();
   const deleteMedia = useDeleteMedia();
+  const shareMedia = useShareMedia();
+  const hasLocation = media.location?.lat != null && media.location?.lng != null;
 
   const [title, setTitle] = useState(media.title || "");
   const [description, setDescription] = useState(media.description || "");
@@ -81,6 +107,21 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
     await save({ favorite: !media.favorite });
   }
 
+  async function handleCaptureDateChange(next) {
+    if (next.getTime() === new Date(media.captureDate).getTime()) return;
+    await save({ captureDate: next.toISOString() });
+  }
+
+  async function handleShare() {
+    try {
+      const data = await shareMedia.mutateAsync(media.id);
+      await navigator.clipboard.writeText(data.url);
+      toast.success("Link copied — valid for 7 days");
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
   async function handleDelete() {
     try {
       await deleteMedia.mutateAsync(media.id);
@@ -113,10 +154,61 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
       </div>
 
       <div className={styles.content}>
-        <div className={styles.dateRow}>
-          <Calendar size={16} />
-          {format(new Date(media.captureDate), "EEEE, MMMM d, yyyy · h:mm a")}
+        {canEdit ? (
+          <div className={styles.fieldGroup}>
+            <Label className={styles.fieldLabel}>
+              <Calendar size={14} /> Date &amp; time
+              {media.captureDateSource === "manual" && (
+                <span className={styles.editedBadge} title="Manually adjusted from the original capture date">
+                  edited
+                </span>
+              )}
+            </Label>
+            <MediaDateTimePicker value={new Date(media.captureDate)} onChange={handleCaptureDateChange} />
+            <p className={styles.fieldHint}>
+              This is what places it on the timeline — correct it if the wrong date is showing.
+            </p>
+          </div>
+        ) : (
+          <div className={styles.dateRow}>
+            <Calendar size={16} />
+            {format(new Date(media.captureDate), "EEEE, MMMM d, yyyy · h:mm a")}
+          </div>
+        )}
+
+        <div className={styles.actionsRow}>
+          <Button asChild variant="ghost" size="sm" className={styles.actionButton}>
+            <a
+              href={`${media.fileUrl}${media.fileUrl.includes("?") ? "&" : "?"}download=1`}
+              download
+            >
+              <Download size={16} /> Download
+            </a>
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className={styles.actionButton}
+            onClick={handleShare}
+            disabled={shareMedia.isPending}
+          >
+            {shareMedia.isPending ? <Loader2 size={16} className={styles.spinIcon} /> : <Share2 size={16} />}
+            Share
+          </Button>
         </div>
+
+        {media.camera && (
+          <div className={styles.metaRow}>
+            <Camera size={16} />
+            <div className={styles.cameraInfo}>
+              {cameraTitle(media.camera) && <p className={styles.cameraTitle}>{cameraTitle(media.camera)}</p>}
+              {media.camera.lens && <p className={styles.cameraDetail}>{media.camera.lens}</p>}
+              {cameraSpecLine(media.camera) && (
+                <p className={styles.cameraDetail}>{cameraSpecLine(media.camera)}</p>
+              )}
+            </div>
+          </div>
+        )}
 
         {canEdit ? (
           <>
@@ -154,6 +246,16 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
                 className={styles.input}
                 placeholder="Add a place"
               />
+              {hasLocation && (
+                <a
+                  href={mapUrl(media.location)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.mapLinkSecondary}
+                >
+                  View on map
+                </a>
+              )}
             </div>
             <div className={styles.fieldGroup}>
               <Label className={styles.fieldLabel}>
@@ -186,7 +288,19 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
             {media.description && <p className={styles.readDescription}>{media.description}</p>}
             {media.location?.name && (
               <div className={styles.metaRow}>
-                <MapPin size={16} /> {media.location.name}
+                <MapPin size={16} />
+                {hasLocation ? (
+                  <a
+                    href={mapUrl(media.location)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.mapLink}
+                  >
+                    {media.location.name}
+                  </a>
+                ) : (
+                  media.location.name
+                )}
               </div>
             )}
             {media.tags?.length > 0 && (

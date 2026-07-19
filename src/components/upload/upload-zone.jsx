@@ -1,9 +1,7 @@
 "use client";
 
-import { useCallback, useRef } from "react";
-import { useDropzone } from "react-dropzone";
-import { motion, AnimatePresence } from "framer-motion";
-import { FolderUp, ImageUp, Plus, UploadCloud } from "lucide-react";
+import { useRef } from "react";
+import { FolderUp, ImageUp, Plus } from "lucide-react";
 import { useUpload } from "@/components/providers/upload-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,48 +12,18 @@ import {
 } from "@/components/ui/dropdown-menu";
 import styles from "@/components/upload/upload-zone.module.scss";
 
-const ACCEPTED = {
-  "image/jpeg": [], "image/png": [], "image/webp": [], "image/gif": [],
-  "image/heic": [], "image/heif": [], "image/tiff": [],
-  "video/mp4": [], "video/quicktime": [], "video/webm": [], "video/x-matroska": [], "video/x-msvideo": [],
-};
-
+// Drag-and-drop upload was deliberately removed from this page — uploading
+// here only ever goes through the "+" button below (Settings → Library has
+// its own separate upload UI). No react-dropzone/onDrop wiring on the root
+// element anymore, so dropping a file onto the timeline does nothing.
 export function UploadZone({ slug, canUpload, children }) {
   const { enqueue } = useUpload(slug);
   const filePickerRef = useRef(null);
   const folderPickerRef = useRef(null);
 
-  const onDrop = useCallback((acceptedFiles) => enqueue(acceptedFiles), [enqueue]);
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    accept: ACCEPTED,
-    noClick: true,
-    noKeyboard: true,
-    disabled: !canUpload,
-  });
-
   return (
-    <div {...getRootProps()} className={styles.zone}>
-      <input {...getInputProps()} />
-
+    <div className={styles.zone}>
       {children}
-
-      <AnimatePresence>
-        {isDragActive && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className={styles.dragOverlay}
-          >
-            <div className={styles.dragCard}>
-              <UploadCloud size={32} className={styles.dragIcon} />
-              <p className={styles.dragText}>Drop to add to this timeline</p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {canUpload && (
         <div className={styles.fabWrapper}>

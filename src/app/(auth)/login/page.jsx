@@ -21,6 +21,7 @@ import styles from "./page.module.scss";
 const GOOGLE_ERROR_MESSAGES = {
   google_failed: "Google sign-in didn't work. Please try again.",
   account_locked: "This account is temporarily locked. Try again later.",
+  account_banned: "This account has been suspended.",
 };
 
 // `next` only ever comes from middleware.js's own redirects (always an

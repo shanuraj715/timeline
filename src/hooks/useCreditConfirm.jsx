@@ -12,6 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import styles from "@/hooks/useCreditConfirm.module.scss";
 
 /**
  * Gate any credit-spending action behind an explicit confirmation —
@@ -41,7 +42,7 @@ export function useCreditConfirm() {
     <AlertDialog open={Boolean(request)} onOpenChange={(open) => !open && respond(false)}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <AlertDialogTitle className={styles.titleRow}>
             <Coins size={18} /> Use {request?.cost} credit{request?.cost === 1 ? "" : "s"}?
           </AlertDialogTitle>
           <AlertDialogDescription>{request?.description}</AlertDialogDescription>

@@ -5,13 +5,15 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { ExternalLink, Images, Copy, Settings, Trash2, Users } from "lucide-react";
-import { useDeleteTimeline } from "@/hooks/useTimelines";
+import { ExternalLink, Images, Copy, Settings, Trash2, LogOut, Users } from "lucide-react";
+import { useAuth } from "@/components/providers/auth-provider";
+import { useDeleteTimeline, useLeaveTimeline } from "@/hooks/useTimelines";
 import { Badge } from "@/components/ui/badge";
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuLabel,
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
@@ -44,10 +46,18 @@ function gradientFor(id) {
 
 export function TimelineCard({ timeline }) {
   const router = useRouter();
+  const { user } = useAuth();
   const deleteTimeline = useDeleteTimeline(timeline.slug);
+  const leaveTimeline = useLeaveTimeline();
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [removeOpen, setRemoveOpen] = useState(false);
   const canManage = timeline.role === "owner" || timeline.role === "admin";
   const canDelete = timeline.role === "owner";
+  // Anyone who isn't the owner is here because someone else shared it with
+  // them — "Remove Timeline" below is that account's own membership, not
+  // the timeline itself, so it's available to any shared role (viewer,
+  // editor, admin), not gated the way canManage/canDelete are.
+  const isShared = timeline.role !== "owner";
 
   async function handleCopyLink() {
     try {
@@ -62,6 +72,15 @@ export function TimelineCard({ timeline }) {
     try {
       await deleteTimeline.mutateAsync();
       toast.success("Timeline deleted");
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  async function handleRemove() {
+    try {
+      await leaveTimeline.mutateAsync({ slug: timeline.slug, userId: user.id });
+      toast.success("Removed from your dashboard");
     } catch (err) {
       toast.error(err.message);
     }
@@ -91,6 +110,11 @@ export function TimelineCard({ timeline }) {
                   alt=""
                   className={styles.coverImage}
                 />
+              )}
+              {isShared && (
+                <Badge variant="secondary" className={styles.sharedBadge}>
+                  Shared
+                </Badge>
               )}
               <div className={styles.overlay} />
               <div className={styles.info}>
@@ -122,6 +146,16 @@ export function TimelineCard({ timeline }) {
       </ContextMenuTrigger>
 
       <ContextMenuContent>
+        {isShared && timeline.owner && (
+          <>
+            <ContextMenuLabel className={styles.ownerLabel}>
+              <span className={styles.ownerLabelHeading}>Shared by</span>
+              <span className={styles.ownerName}>{timeline.owner.name}</span>
+              <span className={styles.ownerEmail}>{timeline.owner.email}</span>
+            </ContextMenuLabel>
+            <ContextMenuSeparator />
+          </>
+        )}
         <ContextMenuItem onSelect={() => router.push(`/timeline/${timeline.slug}`)}>
           <ExternalLink size={14} /> Open timeline
         </ContextMenuItem>
@@ -141,6 +175,14 @@ export function TimelineCard({ timeline }) {
             </ContextMenuItem>
           </>
         )}
+        {isShared && (
+          <>
+            <ContextMenuSeparator />
+            <ContextMenuItem destructive onSelect={() => setRemoveOpen(true)}>
+              <LogOut size={14} /> Remove Timeline
+            </ContextMenuItem>
+          </>
+        )}
       </ContextMenuContent>
 
       {canDelete && (
@@ -155,6 +197,24 @@ export function TimelineCard({ timeline }) {
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+
+      {isShared && (
+        <AlertDialog open={removeOpen} onOpenChange={setRemoveOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Remove &quot;{timeline.title}&quot;?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This only removes it from your own dashboard — it stays intact for everyone else. You&apos;ll
+                need a new invite from {timeline.owner?.name || "the owner"} to see it again.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleRemove}>Remove</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

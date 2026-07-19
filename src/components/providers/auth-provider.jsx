@@ -55,6 +55,19 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  // Used by /complete-profile — same dob/gender/phone/country shape
+  // register() sends, just without the identity fields a Google signup
+  // already has. Sets user directly from the response instead of relying
+  // on a follow-up refreshUser() round trip.
+  const completeProfile = useCallback(async ({ dob, gender, phone, country }) => {
+    const data = await apiFetch("/api/auth/profile", {
+      method: "PATCH",
+      body: JSON.stringify({ dob, gender, phone: phone || undefined, country: country || undefined }),
+    });
+    setUser(data.user);
+    return data.user;
+  }, []);
+
   const changePassword = useCallback(async ({ currentPassword, newPassword }) => {
     const data = await apiFetch("/api/auth/change-password", {
       method: "POST",
@@ -75,7 +88,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, logout, changePassword, deleteAccount, refreshUser }}
+      value={{ user, loading, login, register, logout, completeProfile, changePassword, deleteAccount, refreshUser }}
     >
       {children}
     </AuthContext.Provider>

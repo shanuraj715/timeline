@@ -229,7 +229,17 @@
 // (trigger content on the left, the library's own chevron on the right) —
 // this groups the icon + value into one flex item so they stay paired on
 // the left instead of both spreading out against the chevron.
-.selectValueGroup {
+//
+// The doubled selector isn't a stylistic tic — it's load-bearing.
+// select.module.scss has its own `.trigger > span { display: -webkit-box;
+// -webkit-box-orient: vertical; ... }` for line-clamping a bare SelectValue,
+// and `.trigger > span` (a class + an element) outranks a single class
+// selector, so a plain `.selectValueGroup { display: flex }` here loses the
+// cascade and silently reverts to that box-orient:vertical rule — which
+// stacks the icon above the text instead of placing them side by side.
+// Repeating the class doubles its specificity (two classes beats one class
+// + one element) without resorting to !important.
+.selectValueGroup.selectValueGroup {
   display: flex;
   align-items: center;
   min-width: 0;

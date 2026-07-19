@@ -33,6 +33,20 @@ const nextConfig = {
   sassOptions: {
     includePaths: [path.join(process.cwd(), "src/styles")],
   },
+  experimental: {
+    // Next's own rewrites() proxy silently truncates any request body over
+    // 10MB by default — completely independent of src/middleware.js (whose
+    // matcher already excludes /api/*), since rewrites() runs this same
+    // body-buffering step internally regardless of what our own middleware
+    // matches. A truncated multipart upload then reaches the backend as a
+    // malformed body, which fails the connection and surfaces to the
+    // browser as a bare "Internal Server Error" — never even reaching the
+    // backend's own error handling. Media uploads (originals up to
+    // MAX_UPLOAD_SIZE_MB in timeline-backend/.env, default 500) go straight
+    // through this same proxy, so this needs to allow at least that much.
+    // Keep in sync with the backend's own MAX_UPLOAD_SIZE_MB.
+    middlewareClientMaxBodySize: "500mb",
+  },
   async headers() {
     return [
       {

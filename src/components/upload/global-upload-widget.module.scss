@@ -82,6 +82,20 @@
   align-items: center;
   gap: 10px;
   padding: 6px 8px;
+  border-radius: rem(8);
+}
+
+.itemClickable {
+  cursor: pointer;
+  transition: background-color duration(fast) var(--ease-apple);
+
+  &:hover {
+    background: color-mix(in srgb, black 4%, transparent);
+  }
+
+  :global([data-theme="dark"]) &:hover {
+    background: color-mix(in srgb, white 6%, transparent);
+  }
 }
 
 .itemIcon {
@@ -160,4 +174,9 @@
 
 .itemStatusFailed {
   color: var(--color-danger);
+}
+
+.itemStatusClickable {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

@@ -32,6 +32,18 @@ export function useRemoveMember(slug) {
   });
 }
 
+export function useTransferOwnership(slug) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (newOwnerUserId) =>
+      apiFetch(`/api/timelines/${slug}/transfer-ownership`, {
+        method: "POST",
+        body: JSON.stringify({ newOwnerUserId }),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["members", slug] }),
+  });
+}
+
 export function useInvitations(slug) {
   return useQuery({
     queryKey: ["invitations", slug],

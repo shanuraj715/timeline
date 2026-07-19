@@ -36,6 +36,16 @@
   transition: transform 500ms var(--ease-apple);
 }
 
+.sharedBadge {
+  position: absolute;
+  left: rem(12);
+  top: rem(12);
+  z-index: 1;
+  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, black 45%, transparent);
+  color: white;
+}
+
 .overlay {
   position: absolute;
   inset: 0;
@@ -82,6 +92,43 @@
 
 .roleBadge {
   text-transform: capitalize;
+}
+
+.ownerLabel {
+  display: flex;
+  flex-direction: column;
+  gap: rem(2);
+}
+
+.ownerLabelHeading {
+  font-size: rem(11px);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.ownerName {
+  font-size: rem(13px);
+  font-weight: 600;
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.ownerEmail {
+  font-size: rem(12px);
+  font-weight: 400;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
 }
 
 .manageLink {

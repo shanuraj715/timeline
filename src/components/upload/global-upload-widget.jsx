@@ -2,6 +2,7 @@
 
 import { useCallback, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { toast } from "sonner";
 import { AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Copy, HardDrive, Loader2, X } from "lucide-react";
 import { useUploadWidget } from "@/components/providers/upload-provider";
 import { Progress } from "@/components/ui/progress";
@@ -97,41 +98,52 @@ export function GlobalUploadWidget() {
           {!collapsed && (
             <div className={styles.list} style={{ maxHeight: panelHeight }}>
               <AnimatePresence initial={false}>
-                {queue.map((item) => (
-                  <motion.div
-                    key={item.id}
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className={styles.item}
-                  >
-                    <span className={styles.itemIcon}>
-                      {item.status === "queued" || item.status === "uploading" ? (
-                        <Loader2 size={16} className={styles.iconMuted} />
-                      ) : (
-                        STATUS_ICON[item.status]
-                      )}
-                    </span>
-                    <div className={styles.itemBody}>
-                      <div className={styles.itemNameRow}>
-                        <p className={styles.itemFileName}>{item.name}</p>
-                        <span className={styles.itemFileSize}>{formatBytes(item.file.size)}</span>
+                {queue.map((item) => {
+                  const isDuplicate = item.status === "duplicate" && item.mediaId;
+                  return (
+                    <motion.div
+                      key={item.id}
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className={cn(styles.item, isDuplicate && styles.itemClickable)}
+                      onClick={
+                        isDuplicate
+                          ? () => toast.info("This photo is already in this timeline.")
+                          : undefined
+                      }
+                      role={isDuplicate ? "button" : undefined}
+                      tabIndex={isDuplicate ? 0 : undefined}
+                    >
+                      <span className={styles.itemIcon}>
+                        {item.status === "queued" || item.status === "uploading" ? (
+                          <Loader2 size={16} className={styles.iconMuted} />
+                        ) : (
+                          STATUS_ICON[item.status]
+                        )}
+                      </span>
+                      <div className={styles.itemBody}>
+                        <div className={styles.itemNameRow}>
+                          <p className={styles.itemFileName}>{item.name}</p>
+                          <span className={styles.itemFileSize}>{formatBytes(item.file.size)}</span>
+                        </div>
+                        {item.status === "uploading" ? (
+                          <Progress value={item.progress * 100} className={styles.itemProgress} />
+                        ) : (
+                          <p
+                            className={cn(
+                              styles.itemStatus,
+                              item.status === "failed" && styles.itemStatusFailed,
+                              isDuplicate && styles.itemStatusClickable
+                            )}
+                          >
+                            {item.error || STATUS_LABEL[item.status]}
+                          </p>
+                        )}
                       </div>
-                      {item.status === "uploading" ? (
-                        <Progress value={item.progress * 100} className={styles.itemProgress} />
-                      ) : (
-                        <p
-                          className={cn(
-                            styles.itemStatus,
-                            item.status === "failed" && styles.itemStatusFailed
-                          )}
-                        >
-                          {item.error || STATUS_LABEL[item.status]}
-                        </p>
-                      )}
-                    </div>
-                  </motion.div>
-                ))}
+                    </motion.div>
+                  );
+                })}
               </AnimatePresence>
             </div>
           )}

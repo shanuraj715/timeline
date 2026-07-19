@@ -38,8 +38,32 @@
   gap: rem(8);
 }
 
+// Cancels out (via negative margin) the exact same responsive side padding
+// the parent manage-timeline page applies (see dashboard/timelines/[slug]/
+// page.module.scss's .container: rem(16)/rem(24) at sm/rem(32) at lg), then
+// re-adds it as inner padding — net effect is zero visual change to where
+// the grid renders, but this element (not the tight grid itself) is what
+// carries the rubber-band containerRef/onPointerDown, so a drag started
+// anywhere in that side padding actually starts a selection instead of
+// silently doing nothing. Also anchors the marquee overlay's coordinates
+// now, not .grid — .grid deliberately isn't position:relative anymore.
+.dragSurface {
+  position: relative;
+  margin-inline: rem(-16);
+  padding-inline: rem(16);
+
+  @include respond-to(sm) {
+    margin-inline: rem(-24);
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    margin-inline: rem(-32);
+    padding-inline: rem(32);
+  }
+}
+
 .grid {
-  position: relative; // anchors the rubber-band marquee overlay's coordinates
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: rem(8);

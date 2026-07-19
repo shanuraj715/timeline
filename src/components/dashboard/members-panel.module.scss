@@ -84,6 +84,18 @@
   text-transform: capitalize;
 }
 
+.transferButton {
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  &:hover {
+    color: var(--color-accent);
+  }
+}
+
 .pendingHeading {
   margin-bottom: rem(8);
   font-size: rem(12);

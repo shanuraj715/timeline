@@ -11,11 +11,27 @@
   background: color-mix(in srgb, white 60%, transparent);
   padding: 0 16px;
   font-size: rem(14px);
+  font-weight: 400;
+  color: var(--color-ink);
   outline: none;
 
   :global([data-theme="dark"]) & {
     border-color: color-mix(in srgb, white 15%, transparent);
     background: color-mix(in srgb, white 5%, transparent);
+    color: var(--color-ink-dark);
+  }
+
+  // Radix stamps this on the trigger itself (not the Value span) whenever
+  // there's no value yet — without it a `<button>` here just inherits
+  // `body`'s near-white/near-black text color, so "Select your country"
+  // rendered exactly as prominent as a real chosen value instead of
+  // reading as an empty field.
+  &[data-placeholder] {
+    color: var(--color-ink-muted);
+
+    :global([data-theme="dark"]) & {
+      color: var(--color-ink-muted-dark);
+    }
   }
 
   &:focus {

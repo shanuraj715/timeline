@@ -93,7 +93,7 @@ function EmptyState({ canUpload }) {
       </span>
       <p className={styles.emptyText}>
         {canUpload
-          ? "No memories yet — drag photos and videos in, or use the + button."
+          ? "No memories yet — use the + button to add photos and videos."
           : "No memories have been added to this timeline yet."}
       </p>
     </div>

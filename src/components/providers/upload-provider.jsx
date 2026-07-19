@@ -4,17 +4,24 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState } fro
 import { useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/apiClient";
 
-const BATCH_SIZE = 6;
 const MIN_PANEL_HEIGHT = 160;
 const MAX_PANEL_HEIGHT = 560;
 
 const UploadContext = createContext(null);
 
-function uploadBatch(slug, files, onProgress) {
+// One file per request — previously this sent up to 6 files in a single
+// multipart request, processed on the backend with bounded concurrency. One
+// bad file in that batch (a corrupt upload, a storage write error) could
+// throw past the whole request as an uncaught 500, silently losing the
+// results of every other file in the batch that had already succeeded. One
+// file per request means one failure only ever affects that one file, and
+// each file now gets its own accurate progress instead of sharing one
+// fraction across however many files happened to land in the same batch.
+function uploadOne(slug, file, onProgress) {
   return new Promise((resolve, reject) => {
     const form = new FormData();
-    for (const file of files) form.append("files", file, file.name);
-    form.append("clientDates", JSON.stringify(files.map((f) => new Date(f.lastModified).toISOString())));
+    form.append("file", file, file.name);
+    form.append("clientDate", new Date(file.lastModified).toISOString());
 
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `/api/timelines/${slug}/media`);
@@ -25,7 +32,7 @@ function uploadBatch(slug, files, onProgress) {
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
         try {
-          resolve(JSON.parse(xhr.responseText).results);
+          resolve(JSON.parse(xhr.responseText).result);
         } catch (err) {
           reject(err);
         }
@@ -67,13 +74,14 @@ export function UploadProvider({ children }) {
       if (!files.length) return;
 
       // Fail fast, before any file leaves the browser, if the whole
-      // selection obviously can't fit — same total-batch-size rule the
-      // backend enforces per upload request (POST .../media), just
-      // surfaced instantly instead of waiting on a rejected request. This
-      // is UX only: the backend re-checks with a fresh, live-computed
-      // usedBytes and is the only check that's actually trusted, since
-      // storage here could be stale by the time the upload lands (another
-      // tab, another member uploading concurrently, etc).
+      // selection obviously can't fit — the backend only ever checks quota
+      // per individual file now (one file per request), so without this a
+      // folder upload that's too big overall would just keep succeeding
+      // file by file until it suddenly didn't, partway through. This is UX
+      // only: the backend re-checks with a fresh, live-computed usedBytes
+      // on every single file and is the only check that's actually
+      // trusted, since storage here could be stale by the time the upload
+      // lands (another tab, another member uploading concurrently, etc).
       const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
       try {
         const storage = await apiFetch(`/api/timelines/${slug}/storage`);
@@ -99,43 +107,33 @@ export function UploadProvider({ children }) {
       setQueue((prev) => [...prev, ...items]);
       setCollapsed(false);
 
-      for (let i = 0; i < items.length; i += BATCH_SIZE) {
-        const batch = items.slice(i, i + BATCH_SIZE);
-        setQueue((prev) =>
-          prev.map((q) => (batch.some((b) => b.id === q.id) ? { ...q, status: "uploading" } : q))
-        );
+      // Sequential, not concurrent — each file's request only starts once
+      // the previous one has fully resolved, so a queue of 50 photos sends
+      // 50 separate requests one at a time rather than several at once.
+      for (const item of items) {
+        setQueue((prev) => prev.map((q) => (q.id === item.id ? { ...q, status: "uploading" } : q)));
 
         try {
-          const results = await uploadBatch(
-            slug,
-            batch.map((b) => b.file),
-            (fraction) => {
-              setQueue((prev) =>
-                prev.map((q) => (batch.some((b) => b.id === q.id) ? { ...q, progress: fraction } : q))
-              );
-            }
-          );
+          const result = await uploadOne(slug, item.file, (fraction) => {
+            setQueue((prev) => prev.map((q) => (q.id === item.id ? { ...q, progress: fraction } : q)));
+          });
 
           setQueue((prev) =>
-            prev.map((q) => {
-              const idx = batch.findIndex((b) => b.id === q.id);
-              if (idx === -1) return q;
-              const result = results[idx];
-              return {
-                ...q,
-                progress: 1,
-                status: result?.status || "failed",
-                error: result?.error,
-                mediaId: result?.mediaId,
-              };
-            })
-          );
-        } catch (err) {
-          setQueue((prev) =>
             prev.map((q) =>
-              batch.some((b) => b.id === q.id) ? { ...q, status: "failed", error: err.message } : q
+              q.id === item.id
+                ? {
+                    ...q,
+                    progress: 1,
+                    status: result?.status || "failed",
+                    error: result?.error,
+                    mediaId: result?.mediaId,
+                    dayKey: result?.dayKey,
+                  }
+                : q
             )
           );
+        } catch (err) {
+          setQueue((prev) => prev.map((q) => (q.id === item.id ? { ...q, status: "failed", error: err.message } : q)));
         }
       }
 

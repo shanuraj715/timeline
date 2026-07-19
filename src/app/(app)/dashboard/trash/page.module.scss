@@ -1,0 +1,168 @@
+@use "mixins" as *;
+
+.container {
+  margin-inline: auto;
+  max-width: 80rem;
+  padding: rem(40) rem(16);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    padding-inline: rem(32);
+  }
+}
+
+.headerRow {
+  display: flex;
+  flex-direction: column;
+  gap: rem(16);
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(6);
+  margin-bottom: rem(12);
+  font-size: rem(13);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+
+  &:hover {
+    color: var(--color-ink);
+  }
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  :global([data-theme="dark"]) &:hover {
+    color: var(--color-ink-dark);
+  }
+}
+
+.title {
+  font-size: rem(24);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin-top: rem(6);
+  max-width: 40rem;
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.grid {
+  margin-top: rem(32);
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: rem(20);
+
+  @include respond-to(sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include respond-to(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pagination {
+  margin-top: rem(32);
+}
+
+.skeletonCard {
+  height: rem(180);
+  border-radius: var(--radius-card);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+}
+
+.cardTitle {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.mediaCount {
+  font-size: rem(13);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+// Two always-visible, evenly-sized action buttons — no hover-reveal, since
+// this needs to work the same for a mouse and for touch (touch has no
+// hover state to reveal a hidden action with). They wrap onto their own
+// lines on very narrow screens instead of squeezing unreadably.
+.cardFooter {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: rem(8);
+}
+
+.actionButton {
+  flex: 1 1 rem(140);
+}
+
+.spinIcon {
+  @include spin;
+}
+
+.emptyState {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: rem(12);
+  border-radius: var(--radius-card);
+  border: 1px dashed color-mix(in srgb, black 10%, transparent);
+  padding-block: rem(80);
+  text-align: center;
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 15%, transparent);
+  }
+}
+
+.emptyIconWrap {
+  display: flex;
+  height: rem(48);
+  width: rem(48);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-accent-soft-dark);
+  }
+}
+
+.emptyIcon {
+  color: var(--color-accent);
+}
+
+.emptyText {
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}

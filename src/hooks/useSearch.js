@@ -1,7 +1,27 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/apiClient";
+
+const QUERY_DEBOUNCE_MS = 300;
+
+// Only the free-text field needs debouncing — the other filters (year,
+// tags, favorite, type…) change via discrete clicks, not keystrokes, so
+// debouncing them too would just add a perceived-lag delay to a toggle
+// click for no benefit.
+function useDebouncedQuery(filters) {
+  const [debouncedQ, setDebouncedQ] = useState(filters.q);
+
+  useEffect(() => {
+    if (filters.q === debouncedQ) return;
+    const timer = setTimeout(() => setDebouncedQ(filters.q), QUERY_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters.q]);
+
+  return debouncedQ;
+}
 
 function buildQuery(filters) {
   const params = new URLSearchParams();
@@ -30,11 +50,14 @@ function hasAnyFilter(filters) {
 }
 
 export function useSearch(slug, filters) {
+  const debouncedQ = useDebouncedQuery(filters);
+  const effectiveFilters = { ...filters, q: debouncedQ };
+
   return useQuery({
-    queryKey: ["search", slug, filters],
-    queryFn: () => apiFetch(`/api/timelines/${slug}/media/search?${buildQuery(filters)}`),
+    queryKey: ["search", slug, effectiveFilters],
+    queryFn: () => apiFetch(`/api/timelines/${slug}/media/search?${buildQuery(effectiveFilters)}`),
     select: (data) => data.results,
-    enabled: Boolean(slug) && hasAnyFilter(filters),
+    enabled: Boolean(slug) && hasAnyFilter(effectiveFilters),
   });
 }
 

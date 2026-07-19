@@ -1,0 +1,78 @@
+@use "mixins" as *;
+
+.wrapper {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.headerBlock {
+  margin-bottom: rem(32);
+  display: flex;
+  justify-content: center;
+}
+
+.card {
+  padding: rem(28);
+}
+
+.statusBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: rem(14);
+  text-align: center;
+  padding: rem(8) 0;
+}
+
+.statusText {
+  font-size: rem(15);
+  font-weight: 500;
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.hint {
+  font-size: rem(13);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.errorBox {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  padding: rem(8) rem(12);
+  font-size: rem(14);
+  color: var(--color-danger);
+}
+
+.actionBtn {
+  margin-top: rem(4);
+}
+
+.spinIcon {
+  @include spin;
+}
+
+.iconNeutral {
+  color: var(--color-accent);
+}
+
+.iconSuccess {
+  color: var(--color-success, #34c759);
+}
+
+.iconDanger {
+  color: var(--color-danger);
+}

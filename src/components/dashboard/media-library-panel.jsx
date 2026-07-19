@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { AlertCircle, Clock, Heart, Square, SquareCheck, Trash2, Upload as UploadIcon } from "lucide-react";
+import { AlertCircle, Clock, Heart, PencilLine, Square, SquareCheck, Trash2, Upload as UploadIcon } from "lucide-react";
 import { useMediaLibrary } from "@/hooks/useMediaLibrary";
 import { useUpdateMedia, useDeleteMedia } from "@/hooks/useDayMedia";
 import { useUpload } from "@/components/providers/upload-provider";
+import { runBulkAction, bulkFailureMessage } from "@/lib/bulkAction";
 import { useRubberBandSelect } from "@/hooks/useRubberBandSelect";
 import { MediaPreviewLightbox } from "@/components/dashboard/media-preview-lightbox";
+import { BulkEditMetadataDialog } from "@/components/dashboard/bulk-edit-metadata-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +26,7 @@ export function MediaLibraryPanel({ slug, canUpload }) {
   const pageCount = data?.pageCount ?? 1;
   const [selected, setSelected] = useState(new Set());
   const [previewIndex, setPreviewIndex] = useState(null);
+  const [editMetadataOpen, setEditMetadataOpen] = useState(false);
   const updateMedia = useUpdateMedia();
   const deleteMedia = useDeleteMedia();
   const { enqueue } = useUpload(slug);
@@ -78,20 +81,50 @@ export function MediaLibraryPanel({ slug, canUpload }) {
 
   async function bulkFavorite() {
     const ids = [...selected];
-    const results = await Promise.allSettled(ids.map((id) => updateMedia.mutateAsync({ id, favorite: true })));
-    const failed = results.filter((r) => r.status === "rejected").length;
-    if (failed) toast.error(`${failed} item${failed === 1 ? "" : "s"} could not be favorited`);
-    if (failed < ids.length) toast.success(`Favorited ${ids.length - failed} item${ids.length - failed === 1 ? "" : "s"}`);
-    setSelected(new Set());
+    const { succeeded, failed, firstError } = await runBulkAction(ids, (id) =>
+      updateMedia.mutateAsync({ id, favorite: true })
+    );
+    if (failed.length) toast.error(bulkFailureMessage("favorited", ids, failed, firstError));
+    if (succeeded.length) toast.success(`Favorited ${succeeded.length} item${succeeded.length === 1 ? "" : "s"}`);
+    // Only the items that actually went through get deselected — a failed
+    // one stays selected so it's visibly still there, not silently dropped
+    // from the selection as if the action had succeeded on it too.
+    setSelected(new Set(failed));
   }
 
   async function bulkDelete() {
     const ids = [...selected];
-    const results = await Promise.allSettled(ids.map((id) => deleteMedia.mutateAsync(id)));
-    const failed = results.filter((r) => r.status === "rejected").length;
-    if (failed) toast.error(`${failed} item${failed === 1 ? "" : "s"} could not be deleted`);
-    if (failed < ids.length) toast.success(`Moved ${ids.length - failed} item${ids.length - failed === 1 ? "" : "s"} to trash`);
-    setSelected(new Set());
+    const { succeeded, failed, firstError } = await runBulkAction(ids, (id) => deleteMedia.mutateAsync(id));
+    if (failed.length) toast.error(bulkFailureMessage("deleted", ids, failed, firstError));
+    if (succeeded.length) toast.success(`Moved ${succeeded.length} item${succeeded.length === 1 ? "" : "s"} to trash`);
+    setSelected(new Set(failed));
+  }
+
+  // Tags/people are merged per item (each selected item keeps whatever it
+  // already had, plus whatever's being added here) rather than sent as one
+  // shared payload — PATCH /api/media/:id replaces the whole tags/people
+  // array wholesale, so blindly sending the same array to every selected
+  // item would wipe out anything already on a given photo that isn't in
+  // this batch's list. media is already the full serialized items for the
+  // current page (selection never spans pages), so each item's current
+  // tags/people/location are already right here, no extra fetch needed.
+  async function bulkEditMetadata({ addTags, addPeople, setLocationName }) {
+    const ids = [...selected];
+    const byId = new Map((media ?? []).map((item) => [item.id, item]));
+
+    const { succeeded, failed, firstError } = await runBulkAction(ids, (id) => {
+      const item = byId.get(id);
+      const payload = {};
+      if (addTags.length) payload.tags = [...new Set([...(item?.tags ?? []), ...addTags])];
+      if (addPeople.length) payload.people = [...new Set([...(item?.people ?? []), ...addPeople])];
+      if (setLocationName) payload.location = { ...item?.location, name: setLocationName };
+      return updateMedia.mutateAsync({ id, ...payload });
+    });
+
+    if (failed.length) toast.error(bulkFailureMessage("updated", ids, failed, firstError));
+    if (succeeded.length) toast.success(`Updated ${succeeded.length} item${succeeded.length === 1 ? "" : "s"}`);
+    setSelected(new Set(failed));
+    if (!failed.length) setEditMetadataOpen(false);
   }
 
   return (
@@ -124,6 +157,9 @@ export function MediaLibraryPanel({ slug, canUpload }) {
           </div>
 
           <div className={styles.selectionActions}>
+            <Button size="sm" variant="secondary" onClick={() => setEditMetadataOpen(true)}>
+              <PencilLine size={14} /> Edit
+            </Button>
             <Button size="sm" variant="secondary" onClick={bulkFavorite}>
               <Heart size={14} /> Favorite
             </Button>
@@ -137,76 +173,80 @@ export function MediaLibraryPanel({ slug, canUpload }) {
         </div>
       )}
 
-      {isLoading && (
-        <div className={styles.grid}>
-          {Array.from({ length: 12 }).map((_, i) => (
-            <Skeleton key={i} className={styles.skeletonTile} />
-          ))}
-        </div>
-      )}
+      {/* Extends past this panel's own content width into the manage-
+          timeline page's side padding (see .dragSurface) — without this,
+          pressing down in what still visually reads as "the grid area" but
+          falls in that padding never reached the grid element at all, so a
+          drag started there did nothing. containerRef/onPointerDown live
+          here now, not on .grid, so the whole padded width is live. */}
+      <div ref={containerRef} className={styles.dragSurface} onPointerDown={canUpload ? onPointerDown : undefined}>
+        {isLoading && (
+          <div className={styles.grid}>
+            {Array.from({ length: 12 }).map((_, i) => (
+              <Skeleton key={i} className={styles.skeletonTile} />
+            ))}
+          </div>
+        )}
 
-      {!isLoading && media?.length === 0 && (
-        <p className={styles.emptyState}>No media uploaded yet.</p>
-      )}
+        {!isLoading && media?.length === 0 && (
+          <p className={styles.emptyState}>No media uploaded yet.</p>
+        )}
 
-      {media?.length > 0 && (
-        <div
-          ref={containerRef}
-          className={styles.grid}
-          onPointerDown={canUpload ? onPointerDown : undefined}
-        >
-          {media.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              data-drag-select-id={item.id}
-              disabled={!canUpload}
-              aria-pressed={canUpload ? selected.has(item.id) : undefined}
-              onClick={canUpload ? handleTileClick(item.id) : undefined}
-              className={cn(
-                styles.tile,
-                selected.has(item.id) && styles.tileSelected,
-                !canUpload && styles.tileDisabled
-              )}
-            >
-              {item.thumbnailUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={item.thumbnailUrl} alt="" className={styles.thumbnail} draggable={false} />
-              )}
-              {item.processingStatus !== "ready" && (
-                <div className={styles.processingOverlay}>
-                  {item.processingStatus === "failed" ? (
-                    <AlertCircle size={20} className={styles.errorIcon} />
-                  ) : (
-                    <Clock size={20} className={styles.pendingIcon} />
-                  )}
-                </div>
-              )}
-              {item.favorite && <Heart size={14} className={styles.favoriteIcon} />}
-              {item.processingStatus !== "ready" && (
-                <Badge
-                  variant={item.processingStatus === "failed" ? "destructive" : "secondary"}
-                  className={styles.statusBadge}
-                >
-                  {item.processingStatus}
-                </Badge>
-              )}
-            </button>
-          ))}
+        {media?.length > 0 && (
+          <div className={styles.grid}>
+            {media.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                data-drag-select-id={item.id}
+                disabled={!canUpload}
+                aria-pressed={canUpload ? selected.has(item.id) : undefined}
+                onClick={canUpload ? handleTileClick(item.id) : undefined}
+                className={cn(
+                  styles.tile,
+                  selected.has(item.id) && styles.tileSelected,
+                  !canUpload && styles.tileDisabled
+                )}
+              >
+                {item.thumbnailUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={item.thumbnailUrl} alt="" className={styles.thumbnail} draggable={false} />
+                )}
+                {item.processingStatus !== "ready" && (
+                  <div className={styles.processingOverlay}>
+                    {item.processingStatus === "failed" ? (
+                      <AlertCircle size={20} className={styles.errorIcon} />
+                    ) : (
+                      <Clock size={20} className={styles.pendingIcon} />
+                    )}
+                  </div>
+                )}
+                {item.favorite && <Heart size={14} className={styles.favoriteIcon} />}
+                {item.processingStatus !== "ready" && (
+                  <Badge
+                    variant={item.processingStatus === "failed" ? "destructive" : "secondary"}
+                    className={styles.statusBadge}
+                  >
+                    {item.processingStatus}
+                  </Badge>
+                )}
+              </button>
+            ))}
 
-          {selectionRect && (
-            <div
-              className={styles.marquee}
-              style={{
-                left: selectionRect.left,
-                top: selectionRect.top,
-                width: selectionRect.width,
-                height: selectionRect.height,
-              }}
-            />
-          )}
-        </div>
-      )}
+            {selectionRect && (
+              <div
+                className={styles.marquee}
+                style={{
+                  left: selectionRect.left,
+                  top: selectionRect.top,
+                  width: selectionRect.width,
+                  height: selectionRect.height,
+                }}
+              />
+            )}
+          </div>
+        )}
+      </div>
 
       {media?.length > 0 && (
         <Pagination page={page} pageCount={pageCount} onPageChange={setPage} isLoading={isFetching} />
@@ -217,6 +257,14 @@ export function MediaLibraryPanel({ slug, canUpload }) {
         index={previewIndex}
         onClose={() => setPreviewIndex(null)}
         onIndexChange={setPreviewIndex}
+      />
+
+      <BulkEditMetadataDialog
+        open={editMetadataOpen}
+        onOpenChange={setEditMetadataOpen}
+        count={selected.size}
+        onApply={bulkEditMetadata}
+        isSubmitting={updateMedia.isPending}
       />
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
-import { Clock, Loader2, X } from "lucide-react";
+import { Clock, Crown, Loader2, X } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import {
   useMembers,
@@ -9,6 +9,7 @@ import {
   useRemoveMember,
   useInvitations,
   useRevokeInvitation,
+  useTransferOwnership,
 } from "@/hooks/useMembers";
 import { InviteDialog } from "@/components/dashboard/invite-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -40,7 +41,9 @@ export function MembersPanel({ slug, actorRole }) {
   const updateRole = useUpdateMemberRole(slug);
   const removeMember = useRemoveMember(slug);
   const revokeInvitation = useRevokeInvitation(slug);
+  const transferOwnership = useTransferOwnership(slug);
   const canManage = actorRole === "owner" || actorRole === "admin";
+  const canTransferOwnership = actorRole === "owner";
 
   async function handleRoleChange(userId, role) {
     try {
@@ -55,6 +58,15 @@ export function MembersPanel({ slug, actorRole }) {
     try {
       await removeMember.mutateAsync(userId);
       toast.success("Member removed");
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  async function handleTransferOwnership(userId) {
+    try {
+      await transferOwnership.mutateAsync(userId);
+      toast.success("Ownership transferred");
     } catch (err) {
       toast.error(err.message);
     }
@@ -112,6 +124,28 @@ export function MembersPanel({ slug, actorRole }) {
                 <Badge variant="secondary" className={styles.roleBadge}>
                   {m.role}
                 </Badge>
+              )}
+
+              {canTransferOwnership && m.role !== "owner" && (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="ghost" size="icon-sm" className={styles.transferButton} title="Make owner">
+                      <Crown size={16} />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Make {m.name} the owner of this timeline?</AlertDialogTitle>
+                      <AlertDialogDescription>You'll become an admin.</AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => handleTransferOwnership(m.userId)}>
+                        Make owner
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               )}
 
               {canManage && m.role !== "owner" && (

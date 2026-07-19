@@ -26,6 +26,11 @@
   }
 }
 
+.headerActions {
+  display: flex;
+  gap: rem(10);
+}
+
 .title {
   font-size: rem(24);
   font-weight: 600;
@@ -41,6 +46,15 @@
   :global([data-theme="dark"]) & {
     color: var(--color-ink-muted-dark);
   }
+}
+
+.searchInput {
+  margin-top: rem(20);
+  max-width: 24rem;
+}
+
+.pagination {
+  margin-top: rem(32);
 }
 
 .grid {

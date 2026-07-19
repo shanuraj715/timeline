@@ -6,6 +6,7 @@ import { Loader2, RotateCcw, Trash2 } from "lucide-react";
 import { useTrash, useRestoreMedia } from "@/hooks/useMediaLibrary";
 import { useDeleteMedia } from "@/hooks/useDayMedia";
 import { useRubberBandSelect } from "@/hooks/useRubberBandSelect";
+import { runBulkAction, bulkFailureMessage } from "@/lib/bulkAction";
 import { MediaPreviewLightbox } from "@/components/dashboard/media-preview-lightbox";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -64,26 +65,23 @@ export function TrashPanel({ slug, canRestore }) {
 
   async function bulkRestore() {
     const ids = [...selected];
-    const results = await Promise.allSettled(ids.map((id) => restoreMedia.mutateAsync(id)));
-    const failed = results.filter((r) => r.status === "rejected").length;
-    if (failed) toast.error(`${failed} item${failed === 1 ? "" : "s"} could not be restored`);
-    if (failed < ids.length) {
-      toast.success(`Restored ${ids.length - failed} item${ids.length - failed === 1 ? "" : "s"}`);
-    }
-    setSelected(new Set());
+    const { succeeded, failed, firstError } = await runBulkAction(ids, (id) => restoreMedia.mutateAsync(id));
+    if (failed.length) toast.error(bulkFailureMessage("restored", ids, failed, firstError));
+    if (succeeded.length) toast.success(`Restored ${succeeded.length} item${succeeded.length === 1 ? "" : "s"}`);
+    // Only the items that actually went through get deselected — a failed
+    // one stays selected so it's visibly still there, not silently dropped
+    // from the selection as if the action had succeeded on it too.
+    setSelected(new Set(failed));
   }
 
   async function bulkDelete() {
     const ids = [...selected];
-    const results = await Promise.allSettled(ids.map((id) => deleteMedia.mutateAsync(id)));
-    const failed = results.filter((r) => r.status === "rejected").length;
-    if (failed) toast.error(`${failed} item${failed === 1 ? "" : "s"} could not be deleted`);
-    if (failed < ids.length) {
-      toast.success(
-        `Permanently deleted ${ids.length - failed} item${ids.length - failed === 1 ? "" : "s"}`
-      );
+    const { succeeded, failed, firstError } = await runBulkAction(ids, (id) => deleteMedia.mutateAsync(id));
+    if (failed.length) toast.error(bulkFailureMessage("deleted", ids, failed, firstError));
+    if (succeeded.length) {
+      toast.success(`Permanently deleted ${succeeded.length} item${succeeded.length === 1 ? "" : "s"}`);
     }
-    setSelected(new Set());
+    setSelected(new Set(failed));
   }
 
   if (isLoading) {
@@ -148,61 +146,65 @@ export function TrashPanel({ slug, canRestore }) {
         </div>
       )}
 
-      <div
-        ref={containerRef}
-        className={styles.grid}
-        onPointerDown={canRestore ? onPointerDown : undefined}
-      >
-        {media?.map((item) => (
-          <div
-            key={item.id}
-            data-drag-select-id={item.id}
-            className={cn(styles.tile, selected.has(item.id) && styles.tileSelected)}
-          >
-            {item.thumbnailUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={item.thumbnailUrl}
-                alt=""
-                className={styles.thumbnail}
-                draggable={false}
-              />
-            )}
-            {canRestore && (
-              <div className={styles.restoreOverlay}>
-                <Button
-                  size="sm"
-                  variant="glass"
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRestore(item.id);
-                  }}
-                  disabled={restoreMedia.isPending}
-                >
-                  {restoreMedia.isPending ? (
-                    <Loader2 size={14} className={styles.spinIcon} />
-                  ) : (
-                    <RotateCcw size={14} />
-                  )}
-                  Restore
-                </Button>
-              </div>
-            )}
-          </div>
-        ))}
+      {/* Extends past this panel's own content width into the manage-
+          timeline page's side padding (see .dragSurface) — without this,
+          pressing down in what still visually reads as "the grid area" but
+          falls in that padding never reached the grid element at all, so a
+          drag started there did nothing. containerRef/onPointerDown live
+          here now, not on .grid, so the whole padded width is live. */}
+      <div ref={containerRef} className={styles.dragSurface} onPointerDown={canRestore ? onPointerDown : undefined}>
+        <div className={styles.grid}>
+          {media?.map((item) => (
+            <div
+              key={item.id}
+              data-drag-select-id={item.id}
+              className={cn(styles.tile, selected.has(item.id) && styles.tileSelected)}
+            >
+              {item.thumbnailUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={item.thumbnailUrl}
+                  alt=""
+                  className={styles.thumbnail}
+                  draggable={false}
+                />
+              )}
+              {canRestore && (
+                <div className={styles.restoreOverlay}>
+                  <Button
+                    size="sm"
+                    variant="glass"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRestore(item.id);
+                    }}
+                    disabled={restoreMedia.isPending}
+                  >
+                    {restoreMedia.isPending ? (
+                      <Loader2 size={14} className={styles.spinIcon} />
+                    ) : (
+                      <RotateCcw size={14} />
+                    )}
+                    Restore
+                  </Button>
+                </div>
+              )}
+            </div>
+          ))}
 
-        {selectionRect && (
-          <div
-            className={styles.marquee}
-            style={{
-              left: selectionRect.left,
-              top: selectionRect.top,
-              width: selectionRect.width,
-              height: selectionRect.height,
-            }}
-          />
-        )}
+          {selectionRect && (
+            <div
+              className={styles.marquee}
+              style={{
+                left: selectionRect.left,
+                top: selectionRect.top,
+                width: selectionRect.width,
+                height: selectionRect.height,
+              }}
+            />
+          )}
+        </div>
       </div>
 
       <Pagination

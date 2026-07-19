@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2, Plus } from "lucide-react";
-import { useCreateTimeline, useTimelines } from "@/hooks/useTimelines";
+import { useCreateTimeline, useOwnedTimelineCount } from "@/hooks/useTimelines";
 import { usePlatformSettings } from "@/hooks/useSettings";
 import { useCreditConfirm } from "@/hooks/useCreditConfirm";
 import { Button } from "@/components/ui/button";
@@ -28,15 +28,14 @@ export function CreateTimelineDialog() {
   const [description, setDescription] = useState("");
   const router = useRouter();
   const createTimeline = useCreateTimeline();
-  const { data: timelines } = useTimelines();
+  const { data: ownedCount } = useOwnedTimelineCount();
   const { data: settings } = usePlatformSettings();
   const { confirmSpend, dialog: creditConfirmDialog } = useCreditConfirm();
 
   async function handleSubmit(e) {
     e.preventDefault();
 
-    if (settings && timelines) {
-      const ownedCount = timelines.filter((t) => t.role === "owner").length;
+    if (settings && ownedCount !== undefined) {
       if (ownedCount >= settings.freeTimelinesPerAccount) {
         const ok = await confirmSpend({
           cost: settings.creditsPerExtraTimeline,

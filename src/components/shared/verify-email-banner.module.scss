@@ -1,0 +1,49 @@
+@use "mixins" as *;
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: rem(10);
+  padding: rem(10) rem(20);
+  background: color-mix(in srgb, var(--color-warning, #ff9f0a) 12%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-warning, #ff9f0a) 25%, transparent);
+  font-size: rem(13);
+}
+
+.icon {
+  flex-shrink: 0;
+  color: var(--color-warning, #ff9f0a);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.action {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: rem(6);
+  font-weight: 600;
+  color: var(--color-accent);
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+}
+
+.spinIcon {
+  @include spin;
+}

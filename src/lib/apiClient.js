@@ -4,6 +4,7 @@
 // interrupt the user. Concurrent 401s share a single in-flight refresh call.
 
 import { setMaintenance } from "@/lib/maintenanceStore";
+import { notifyForbidden } from "@/lib/permissionStore";
 
 let refreshPromise = null;
 
@@ -67,6 +68,23 @@ export async function apiFetch(path, options = {}) {
   // error handling (toasts, etc.) doesn't need to know this code exists.
   if (res.status === 503 && data?.code === "MAINTENANCE_MODE") {
     setMaintenance({ active: true, message: data.error || "" });
+  }
+
+  // A 403 (role too low for this action) or a 401 with code UNAUTHORIZED
+  // for a route that isn't part of the login/session-bootstrap flow itself
+  // (e.g. "you don't have access to this timeline" — timeline-scoped routes
+  // use the same 401 as "not logged in at all" when a membership was
+  // removed outright, not downgraded) both mean the backend just re-checked
+  // this account's real, current access (every route does — see
+  // lib/auth/guards.js) and said no. If a page's buttons still show an
+  // action as available, that access changed since the page loaded (e.g.
+  // someone's role was changed or they were removed while their tab stayed
+  // open) — this is components/providers/permission-revalidator.jsx's cue
+  // to refetch whatever query drove that stale UI, same request-scoped
+  // pattern the maintenance-mode interception above already uses.
+  const isAuthBootstrapRoute = path === "/api/auth/me" || path === "/api/auth/refresh" || path === "/api/auth/login";
+  if ((res.status === 403 && data?.code === "FORBIDDEN") || (res.status === 401 && data?.code === "UNAUTHORIZED" && !isAuthBootstrapRoute)) {
+    notifyForbidden();
   }
 
   if (!res.ok) {
