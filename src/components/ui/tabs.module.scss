@@ -3,6 +3,16 @@
 .list {
   position: relative;
   display: inline-flex;
+  // Pages with enough tabs (the manage-timeline page has 7) overflow a
+  // narrow mobile viewport's width — inline-flex alone just grows the pill
+  // wider than the screen with nothing to contain it, which doesn't clip:
+  // it drags the whole page into horizontal scroll instead. Capping width
+  // and scrolling the overflow *inside* the pill (a swipeable tab bar,
+  // same pattern as native iOS/Android tab strips) keeps that contained
+  // instead of leaking out to the page.
+  max-width: 100%;
+  overflow-x: auto;
+  @include scrollbar-hidden;
   height: rem(40px); // h-10
   align-items: center;
   gap: 4px;
@@ -41,6 +51,7 @@
   position: relative;
   z-index: 1;
   display: inline-flex;
+  flex-shrink: 0; // keeps every tab at its natural width so overflow scrolls instead of squishing them
   align-items: center;
   justify-content: center;
   white-space: nowrap;

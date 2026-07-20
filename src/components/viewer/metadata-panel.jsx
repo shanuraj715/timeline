@@ -144,9 +144,11 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
       <div className={styles.header}>
         <h2 className={styles.title}>Info</h2>
         <div className={styles.headerActions}>
-          <Button variant="ghost" size="icon-sm" className={styles.iconButton} onClick={toggleFavorite}>
-            <Heart size={16} className={media.favorite ? styles.favoriteActive : undefined} />
-          </Button>
+          {canEdit && (
+            <Button variant="ghost" size="icon-sm" className={styles.iconButton} onClick={toggleFavorite}>
+              <Heart size={16} className={media.favorite ? styles.favoriteActive : undefined} />
+            </Button>
+          )}
           <Button variant="ghost" size="icon-sm" className={styles.iconButton} onClick={onClose}>
             <X size={16} />
           </Button>

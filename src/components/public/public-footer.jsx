@@ -1,15 +1,17 @@
 import Link from "next/link";
-import { Logo } from "@/components/shared/logo";
+import { FooterLogo } from "@/components/shared/logo";
 import { sanitizeContentHtml } from "@/lib/sanitizeContentHtml";
 import styles from "./public-footer.module.scss";
 
-export function PublicFooter({ columns }) {
+const DEFAULT_TAGLINE = "A private, timeless home for your family's photos and videos.";
+
+export function PublicFooter({ columns, branding }) {
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
-        <div className={styles.brand}>
-          <Logo />
-          <p className={styles.tagline}>A private, timeless home for your family's photos and videos.</p>
+        <div className={styles.brand} data-align={branding?.footerAlign || "left"}>
+          <FooterLogo />
+          <p className={styles.tagline}>{branding?.footerTagline || DEFAULT_TAGLINE}</p>
         </div>
         {columns.map((column) => (
           <div key={column.id} className={styles.column}>
@@ -35,7 +37,9 @@ export function PublicFooter({ columns }) {
         ))}
       </div>
       <div className={styles.bottom}>
-        <p>© {new Date().getFullYear()} Timeline. All rights reserved.</p>
+        <p>
+          © {new Date().getFullYear()} {branding?.siteName || "Timeline"}. All rights reserved.
+        </p>
       </div>
     </footer>
   );

@@ -28,3 +28,12 @@
   font-weight: 600;
   letter-spacing: -0.01em;
 }
+
+// Matches .iconBadge's own footprint (rem(32) tall) so an uploaded logo
+// image drops into the same ~10 call sites without disrupting their layout
+// — width is left to scale naturally with the image's own aspect ratio.
+.logoImage {
+  height: rem(32);
+  width: auto;
+  display: block;
+}

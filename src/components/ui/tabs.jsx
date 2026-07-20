@@ -33,16 +33,40 @@ export const TabsList = forwardRef(({ className, children, ...props }, ref) => {
     const list = listRef.current;
     if (!list) return;
 
+    function getActive() {
+      return list.querySelector('[data-state="active"]');
+    }
+
     function updateIndicator() {
-      const active = list.querySelector('[data-state="active"]');
+      const active = getActive();
       setIndicator(active ? { left: active.offsetLeft, width: active.offsetWidth } : null);
     }
 
-    updateIndicator();
+    // .list scrolls horizontally on narrow viewports (see tabs.module.scss)
+    // — without this, selecting a tab that's only partially visible at the
+    // scrolled-in edge (a real case on mobile, where several of these tabs
+    // don't fit at once) left it selected but still half-cut-off instead of
+    // bringing it into view the way a native app's tab strip would.
+    // block: "nearest" keeps this from ever trying to scroll the page
+    // itself vertically — only .list's own horizontal scroll moves.
+    function scrollActiveIntoView(smooth) {
+      getActive()?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "center", block: "nearest" });
+    }
 
-    const observer = new MutationObserver(updateIndicator);
+    updateIndicator();
+    scrollActiveIntoView(false); // instant on mount, e.g. a URL hash landing straight on a later tab
+
+    function onActiveChange() {
+      updateIndicator();
+      scrollActiveIntoView(true);
+    }
+
+    const observer = new MutationObserver(onActiveChange);
     observer.observe(list, { attributes: true, attributeFilter: ["data-state"], subtree: true });
 
+    // Resize only ever needs to reposition the indicator pill, not re-scroll
+    // to center the active tab — that's specifically an active-tab-changed
+    // action, so it stays on the MutationObserver above only.
     const resizeObserver = new ResizeObserver(updateIndicator);
     resizeObserver.observe(list);
 

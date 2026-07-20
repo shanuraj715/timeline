@@ -1,5 +1,12 @@
 // Per-timeline RBAC. A user's role is scoped to a single Membership doc —
 // the same user can be "owner" of one timeline and "viewer" of another.
+//
+// A timeline's role can also be "guest" — a Public timeline being viewed by
+// someone with no Membership row at all (see backend's
+// resolveTimelineViewAccess). "guest" is deliberately never added to ROLES:
+// every check below is rank-based ("at least X"), so an unrecognized role
+// string falls through `!(role in RANK)` to false rather than needing its
+// own explicit denial — a guest can pass none of these by construction.
 
 export const ROLES = ["viewer", "editor", "admin", "owner"];
 
@@ -20,6 +27,7 @@ export const permissions = {
   deleteMedia: (role) => roleAtLeast(role, "editor"),
   restoreMedia: (role) => roleAtLeast(role, "editor"),
   changeTimelineTheme: (role) => roleAtLeast(role, "editor"),
+  manageTimelineStorage: (role) => roleAtLeast(role, "editor"),
 
   editTimelineDetails: (role) => roleAtLeast(role, "admin"),
   inviteMembers: (role) => roleAtLeast(role, "admin"),
@@ -29,6 +37,7 @@ export const permissions = {
 
   deleteTimeline: (role) => roleAtLeast(role, "owner"),
   transferOwnership: (role) => roleAtLeast(role, "owner"),
+  viewViewerAnalytics: (role) => roleAtLeast(role, "owner"),
 };
 
 export function canAssignRole(actorRole, targetRole) {

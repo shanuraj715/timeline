@@ -3,17 +3,14 @@ import {
   getCurrentUserFromBackend,
   getTimelineAndMembershipFromBackend,
   getTimelineThemeFromBackend,
+  getPublicNav,
 } from "@/lib/backendClient";
 import { resolveActiveTheme } from "@/lib/theme/resolveActiveTheme";
 import { nodeClipPath } from "@/lib/theme/nodeShapes";
 import { edgeThickness, edgeFill } from "@/lib/theme/edgeStyles";
-import { Logo } from "@/components/shared/logo";
-import { SettingsMenu } from "@/components/shared/settings-menu";
-import { UserMenu } from "@/components/shared/user-menu";
-import { CreditsBadge } from "@/components/shared/credits-badge";
+import { TimelinePageHeader } from "@/components/timeline/timeline-page-header";
 import { TimelineView } from "@/components/timeline/timeline-view";
 import { ParticleField } from "@/components/timeline/particle-field";
-import Link from "next/link";
 import styles from "./page.module.scss";
 
 export async function generateMetadata({ params }) {
@@ -25,14 +22,29 @@ export async function generateMetadata({ params }) {
 
 export default async function TimelinePage({ params }) {
   const { slug } = await params;
-  const user = await getCurrentUserFromBackend();
-  if (!user) redirect("/login");
 
-  const [{ timeline, membership }, themeState] = await Promise.all([
+  // No unconditional login redirect here — a Public timeline with guest
+  // viewing enabled (see routes/timelines.js's resolveTimelineViewAccess)
+  // is reachable by a fully anonymous visitor. `user` and the
+  // timeline/membership fetch below run in parallel and the backend makes
+  // the real access decision either way; this page just reacts to it.
+  const [user, { timeline, membership }, themeState, navItems] = await Promise.all([
+    getCurrentUserFromBackend(),
     getTimelineAndMembershipFromBackend(slug),
     getTimelineThemeFromBackend(slug),
+    getPublicNav(),
   ]);
-  if (!timeline || !membership) redirect("/dashboard");
+
+  if (!timeline || !membership) {
+    // Anonymous and denied: logging in might actually grant access (a
+    // Public timeline with guest viewing off, or any account being enough
+    // once it's Public) — send them to log in and come straight back.
+    // Already logged in and still denied (Private, or Shared without
+    // membership): there's nothing logging in again would change, same as
+    // today's behavior.
+    if (!user) redirect(`/login?next=${encodeURIComponent(`/timeline/${slug}`)}`);
+    redirect("/dashboard");
+  }
 
   const activeTheme = resolveActiveTheme(themeState.baseTheme, themeState.overrides, new Date());
 
@@ -46,6 +58,7 @@ export default async function TimelinePage({ params }) {
         "--theme-primary": activeTheme.colors.primary,
         "--theme-secondary": activeTheme.colors.secondary,
         "--theme-image": activeTheme.imageUrl ? `url(${activeTheme.imageUrl})` : "none",
+        "--theme-image-dark": activeTheme.imageUrlDark ? `url(${activeTheme.imageUrlDark})` : "none",
         "--theme-image-position": activeTheme.imagePosition || "center",
         "--theme-overlay-opacity": (activeTheme.overlayOpacity ?? 60) / 100,
         ...(activeTheme.colors.node && { "--theme-node-color": activeTheme.colors.node }),
@@ -87,22 +100,7 @@ export default async function TimelinePage({ params }) {
           interactionStrength={activeTheme.particleInteractionStrength ?? 1}
         />
       )}
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <div className={styles.left}>
-            <Link href="/dashboard" className={styles.logoLink}>
-              <Logo className={styles.logoLabel} />
-            </Link>
-            <span className={styles.separator}>/</span>
-            <span className={styles.timelineTitle}>{timeline.title}</span>
-          </div>
-          <div className={styles.right}>
-            <CreditsBadge />
-            <SettingsMenu slug={slug} role={membership.role} />
-            <UserMenu />
-          </div>
-        </div>
-      </header>
+      <TimelinePageHeader navItems={navItems} user={user} timeline={timeline} slug={slug} role={membership.role} />
       <main className={styles.main}>
         <TimelineView slug={slug} role={membership.role} themeState={themeState} />
       </main>

@@ -52,6 +52,33 @@
   &:hover .dropdown {
     display: flex;
   }
+
+  // Per-item tablet/desktop visibility (see timeline-admin's Navigation
+  // page) — .nav itself only ever renders at md+, so "tablet" here means
+  // [md, lg) and "desktop" means lg+. Written as a mobile-first cascade:
+  // the plain [data-tablet="false"] rule hides the item as soon as .nav
+  // appears at md, and the more specific compound selector (two attributes
+  // beats one, regardless of source order) re-shows it once lg is reached
+  // if desktop is still meant to be true. An item with both false is
+  // filtered out in JS instead (see public-header.jsx) — never reaches
+  // this stylesheet at all.
+  &[data-tablet="false"] {
+    @include respond-to(md) {
+      display: none;
+    }
+  }
+
+  &[data-desktop="false"] {
+    @include respond-to(lg) {
+      display: none;
+    }
+  }
+
+  &[data-tablet="false"][data-desktop="true"] {
+    @include respond-to(lg) {
+      display: block;
+    }
+  }
 }
 
 .navLink {
@@ -165,13 +192,32 @@
   }
 }
 
+// position: fixed + portaled to document.body (see public-header.jsx) —
+// spans the full viewport height below the header down to the bottom of
+// the screen, a proper full-height drawer rather than a dropdown-sized
+// panel. Being portaled out of .header's own stacking context is also what
+// lets z(panel) here actually win against the rest of the page — see the
+// comment at the portal call site for why a z-index alone couldn't fix
+// that while this stayed a child of .header.
 .mobilePanel {
+  position: fixed;
+  top: rem(64); // matches .inner's own height
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: z(panel);
+  overflow-y: auto;
   @include glass;
   border-top: 1px solid color-mix(in srgb, black 5%, transparent);
+  box-shadow: var(--shadow-lifted);
   padding: rem(16);
   display: flex;
   flex-direction: column;
   gap: rem(16);
+  opacity: 0;
+  transform: translateX(100%);
+  pointer-events: none;
+  transition: opacity duration(base) var(--ease-apple), transform duration(base) var(--ease-apple);
 
   :global([data-theme="dark"]) & {
     border-top-color: color-mix(in srgb, white 10%, transparent);
@@ -182,6 +228,12 @@
   }
 }
 
+.mobilePanelOpen {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
 .mobileCredits {
   display: flex;
 }
@@ -189,13 +241,28 @@
 .mobileNav {
   display: flex;
   flex-direction: column;
-  gap: rem(2);
+  gap: rem(6);
+}
+
+// One per top-level nav item (wraps its link + any dropdown children) — a
+// thin divider between them (skipped after the last one) gives each item
+// its own row instead of the links reading as one plain, cramped block of
+// text, which is what rem(2) of gap and no divider looked like before.
+.mobileNavItem {
+  &:not(:last-child) {
+    padding-bottom: rem(6);
+    border-bottom: 1px solid color-mix(in srgb, black 5%, transparent);
+
+    :global([data-theme="dark"]) & {
+      border-bottom-color: color-mix(in srgb, white 10%, transparent);
+    }
+  }
 }
 
 .mobileNavLink {
-  padding: rem(10) rem(8);
+  padding: rem(14) rem(12);
   border-radius: rem(8);
-  font-size: rem(15);
+  font-size: rem(16);
   font-weight: 500;
   color: var(--color-ink);
 
@@ -214,7 +281,7 @@
 
 .mobileNavChildLink {
   display: block;
-  padding: rem(8) rem(8) rem(8) rem(24);
+  padding: rem(11) rem(8) rem(11) rem(24);
   border-radius: rem(8);
   font-size: rem(14);
   color: var(--color-ink-muted);
@@ -246,7 +313,8 @@
   }
 
   .ctaLink,
-  .ctaLinkPrimary {
+  .ctaLinkPrimary,
+  .ctaLinkDanger {
     text-align: center;
     padding-block: rem(10);
   }
@@ -282,5 +350,22 @@
 
   &:hover {
     opacity: 0.9;
+  }
+}
+
+// Button, not a Link (see .ctaLink) — reset to match its text/padding exactly.
+.ctaLinkDanger {
+  padding: rem(8) rem(14);
+  border-radius: rem(8);
+  font-size: rem(14);
+  font-weight: 500;
+  color: var(--color-danger);
+  background: none;
+  border: none;
+  text-align: center;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-danger) 10%, transparent);
   }
 }

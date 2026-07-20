@@ -123,7 +123,17 @@
   border-radius: rem(12);
   border: 2px solid transparent;
   background: color-mix(in srgb, black 5%, transparent);
-  touch-action: none;
+  // Vertical scrolling stays a native browser gesture (useRubberBandSelect
+  // only treats touch as a tap/long-press once it's confirmed there was no
+  // real movement — it never needs touch-action disabled to do that).
+  // touch-action: none here would block scrolling starting from a tile
+  // entirely, which is exactly the "can't scroll, it starts selecting
+  // instead" bug this fixes. The other two properties stop iOS's own
+  // long-press callout (image save/copy menu) and text-selection highlight
+  // from competing with this app's own long-press-to-select gesture.
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
 
   :global([data-theme="dark"]) & {
     background: color-mix(in srgb, white 10%, transparent);

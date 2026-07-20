@@ -82,6 +82,16 @@ export async function getPublicPage(slug) {
   return res.ok ? data.page : null;
 }
 
+export async function getPublicBranding() {
+  const { res, data } = await publicFetch("/api/public/branding");
+  return res.ok ? data.branding : null;
+}
+
+export async function getPublicHomepage() {
+  const { res, data } = await publicFetch("/api/public/homepage");
+  return res.ok ? data.homepage : null;
+}
+
 export async function getPublicPricingPlans() {
   const { res, data } = await publicFetch("/api/public/pricing");
   return res.ok ? data.plans : [];

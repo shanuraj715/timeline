@@ -34,6 +34,16 @@
   display: flex;
   flex-direction: column;
   gap: rem(12);
+
+  &[data-align="center"] {
+    align-items: center;
+    text-align: center;
+  }
+
+  &[data-align="right"] {
+    align-items: flex-end;
+    text-align: right;
+  }
 }
 
 .tagline {

@@ -1,0 +1,347 @@
+@use "mixins" as *;
+
+// Moved from app/timeline/[slug]/page.module.scss verbatim — see that
+// file's own comment for why z-index is a no-op here (.header has no
+// `position` set, unlike the sticky headers elsewhere in the app).
+.header {
+  z-index: z(header);
+  @include glass;
+  border-color: color-mix(in srgb, black 5%, transparent);
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 10%, transparent);
+  }
+}
+
+.headerInner {
+  margin-inline: auto;
+  display: flex;
+  height: rem(64);
+  max-width: 80rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: rem(12);
+  padding-inline: rem(16);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    padding-inline: rem(32);
+  }
+}
+
+.left {
+  display: flex;
+  min-width: 0;
+  flex-shrink: 1;
+  align-items: center;
+  gap: rem(12);
+
+  @include respond-to(sm) {
+    gap: rem(16);
+  }
+}
+
+.logoLink {
+  flex-shrink: 0;
+}
+
+// Mirrors the original `[&>span:last-child]:hidden sm:[&>span:last-child]:inline`
+// arbitrary-variant selector: hides the Logo's text label below `sm`, so only
+// the icon mark shows next to the breadcrumb on narrow viewports.
+.logoLabel {
+  > span:last-child {
+    display: none;
+  }
+
+  @include respond-to(sm) {
+    > span:last-child {
+      display: inline;
+    }
+  }
+}
+
+.separator {
+  display: none;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  @include respond-to(sm) {
+    display: inline;
+  }
+}
+
+.timelineTitle {
+  @include truncate;
+  font-size: rem(14);
+  font-weight: 500;
+}
+
+// Site nav row — same rules as components/public/public-header.module.scss's
+// .nav/.navItem/.navLink/.dropdown/.dropdownLink (co-located per this
+// codebase's per-component styling convention rather than shared, but kept
+// in sync intentionally so "normal navbar" looks the same everywhere).
+.nav {
+  display: none;
+  min-width: 0;
+  flex-shrink: 1;
+  align-items: center;
+  gap: rem(4);
+  overflow-x: auto;
+
+  @include respond-to(md) {
+    display: flex;
+  }
+}
+
+.navItem {
+  position: relative;
+  flex-shrink: 0;
+
+  &:hover .dropdown {
+    display: flex;
+  }
+
+  &[data-tablet="false"] {
+    @include respond-to(md) {
+      display: none;
+    }
+  }
+
+  &[data-desktop="false"] {
+    @include respond-to(lg) {
+      display: none;
+    }
+  }
+
+  &[data-tablet="false"][data-desktop="true"] {
+    @include respond-to(lg) {
+      display: block;
+    }
+  }
+}
+
+.navLink {
+  display: block;
+  padding: rem(8) rem(12);
+  border-radius: rem(8);
+  font-size: rem(14);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  transition: color duration(fast), background-color duration(fast);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  &:hover {
+    color: var(--color-ink);
+    background: color-mix(in srgb, black 5%, transparent);
+
+    :global([data-theme="dark"]) & {
+      color: var(--color-ink-dark);
+      background: color-mix(in srgb, white 10%, transparent);
+    }
+  }
+}
+
+.dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  flex-direction: column;
+  min-width: rem(160);
+  padding: rem(6);
+  border-radius: rem(10);
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, black 8%, transparent);
+  box-shadow: var(--shadow-lifted);
+
+  :global([data-theme="dark"]) & {
+    background: var(--color-surface-dark);
+    border-color: color-mix(in srgb, white 12%, transparent);
+  }
+}
+
+.dropdownLink {
+  padding: rem(8) rem(10);
+  border-radius: rem(6);
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  &:hover {
+    color: var(--color-ink);
+    background: color-mix(in srgb, black 5%, transparent);
+
+    :global([data-theme="dark"]) & {
+      color: var(--color-ink-dark);
+      background: color-mix(in srgb, white 10%, transparent);
+    }
+  }
+}
+
+.right {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: rem(4);
+
+  @include respond-to(sm) {
+    gap: rem(8);
+  }
+}
+
+.loginLink {
+  padding: rem(8) rem(14);
+  border-radius: rem(8);
+  font-size: rem(14);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  &:hover {
+    color: var(--color-ink);
+
+    :global([data-theme="dark"]) & {
+      color: var(--color-ink-dark);
+    }
+  }
+}
+
+.menuToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: rem(36);
+  width: rem(36);
+  border-radius: rem(8);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  &:hover {
+    background: color-mix(in srgb, black 5%, transparent);
+    color: var(--color-ink);
+
+    :global([data-theme="dark"]) & {
+      background: color-mix(in srgb, white 10%, transparent);
+      color: var(--color-ink-dark);
+    }
+  }
+
+  @include respond-to(md) {
+    display: none;
+  }
+}
+
+// Same portaled full-height drawer pattern as public-header.module.scss's
+// .mobilePanel — see that file's comment for why the portal is required
+// (escaping .header's own stacking context) rather than a plain z-index bump.
+.mobilePanel {
+  position: fixed;
+  top: rem(64);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: z(panel);
+  overflow-y: auto;
+  @include glass;
+  border-top: 1px solid color-mix(in srgb, black 5%, transparent);
+  box-shadow: var(--shadow-lifted);
+  padding: rem(16);
+  display: flex;
+  flex-direction: column;
+  gap: rem(16);
+  opacity: 0;
+  transform: translateX(100%);
+  pointer-events: none;
+  transition: opacity duration(base) var(--ease-apple), transform duration(base) var(--ease-apple);
+
+  :global([data-theme="dark"]) & {
+    border-top-color: color-mix(in srgb, white 10%, transparent);
+  }
+
+  @include respond-to(md) {
+    display: none;
+  }
+}
+
+.mobilePanelOpen {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.mobileNav {
+  display: flex;
+  flex-direction: column;
+  gap: rem(6);
+}
+
+.mobileNavItem {
+  &:not(:last-child) {
+    padding-bottom: rem(6);
+    border-bottom: 1px solid color-mix(in srgb, black 5%, transparent);
+
+    :global([data-theme="dark"]) & {
+      border-bottom-color: color-mix(in srgb, white 10%, transparent);
+    }
+  }
+}
+
+.mobileNavLink {
+  padding: rem(14) rem(12);
+  border-radius: rem(8);
+  font-size: rem(16);
+  font-weight: 500;
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+
+  &:hover {
+    background: color-mix(in srgb, black 5%, transparent);
+
+    :global([data-theme="dark"]) & {
+      background: color-mix(in srgb, white 10%, transparent);
+    }
+  }
+}
+
+.mobileNavChildLink {
+  display: block;
+  padding: rem(11) rem(8) rem(11) rem(24);
+  border-radius: rem(8);
+  font-size: rem(14);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+
+  &:hover {
+    background: color-mix(in srgb, black 5%, transparent);
+    color: var(--color-ink);
+
+    :global([data-theme="dark"]) & {
+      color: var(--color-ink-dark);
+      background: color-mix(in srgb, white 10%, transparent);
+    }
+  }
+}

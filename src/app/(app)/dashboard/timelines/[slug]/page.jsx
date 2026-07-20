@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TimelineSettingsForm } from "@/components/dashboard/timeline-settings-form";
 import { MembersPanel } from "@/components/dashboard/members-panel";
+import { ViewersPanel } from "@/components/dashboard/viewers-panel";
 import { MediaLibraryPanel } from "@/components/dashboard/media-library-panel";
 import { TrashPanel } from "@/components/dashboard/trash-panel";
 import { ActivityPanel } from "@/components/dashboard/activity-panel";
@@ -32,6 +33,7 @@ export default function ManageTimelinePage({ params }) {
   const canUpload = permissions.uploadMedia(timeline.role);
   const canViewActivity = permissions.viewActivityLog(timeline.role);
   const canChangeTheme = permissions.changeTimelineTheme(timeline.role);
+  const canViewViewers = permissions.viewViewerAnalytics(timeline.role);
 
   return (
     <div className={styles.container}>
@@ -50,6 +52,7 @@ export default function ManageTimelinePage({ params }) {
           <TabsTrigger value="storage">Storage</TabsTrigger>
           <TabsTrigger value="trash">Trash</TabsTrigger>
           {canViewActivity && <TabsTrigger value="activity">Activity</TabsTrigger>}
+          {canViewViewers && <TabsTrigger value="viewers">Viewers</TabsTrigger>}
         </TabsList>
         <TabsContent value="general">
           <TimelineSettingsForm timeline={timeline} actorRole={timeline.role} />
@@ -72,6 +75,11 @@ export default function ManageTimelinePage({ params }) {
         {canViewActivity && (
           <TabsContent value="activity">
             <ActivityPanel slug={slug} />
+          </TabsContent>
+        )}
+        {canViewViewers && (
+          <TabsContent value="viewers">
+            <ViewersPanel slug={slug} />
           </TabsContent>
         )}
       </Tabs>

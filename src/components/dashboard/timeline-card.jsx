@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { ExternalLink, Images, Copy, Settings, Trash2, LogOut, Users } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useDeleteTimeline, useLeaveTimeline } from "@/hooks/useTimelines";
+import { roleAtLeast } from "@/lib/rbac/permissions";
 import { Badge } from "@/components/ui/badge";
 import {
   ContextMenu,
@@ -51,7 +52,12 @@ export function TimelineCard({ timeline }) {
   const leaveTimeline = useLeaveTimeline();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
-  const canManage = timeline.role === "owner" || timeline.role === "admin";
+  // "editor" and up (not just owner/admin) — an editor can already buy
+  // extra storage and unlock themes on the manage page itself (see
+  // permissions.manageTimelineStorage/changeTimelineTheme), so they need a
+  // way to reach it too, not just the read-only tabs those permission
+  // checks alone would otherwise leave undiscoverable.
+  const canManage = roleAtLeast(timeline.role, "editor");
   const canDelete = timeline.role === "owner";
   // Anyone who isn't the owner is here because someone else shared it with
   // them — "Remove Timeline" below is that account's own membership, not

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { Copy, Loader2, Trash2 } from "lucide-react";
 import { useUpdateTimeline, useDeleteTimeline } from "@/hooks/useTimelines";
+import { usePlatformSettings } from "@/hooks/useSettings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,10 +35,18 @@ export function TimelineSettingsForm({ timeline, actorRole }) {
     timeline.settings?.allowMemberUploads ?? true
   );
   const [defaultRole, setDefaultRole] = useState(timeline.settings?.defaultRole ?? "viewer");
+  const [visibility, setVisibility] = useState(timeline.visibility ?? "shared");
+  const [guestViewEnabled, setGuestViewEnabled] = useState(timeline.settings?.guestViewEnabled ?? false);
   const updateTimeline = useUpdateTimeline(timeline.slug);
   const deleteTimeline = useDeleteTimeline(timeline.slug);
+  const { data: platformSettings } = usePlatformSettings();
   const canEdit = actorRole === "owner" || actorRole === "admin";
   const canDelete = actorRole === "owner";
+  // Guest viewing only ever means anything for a Public timeline, and only
+  // when the admin's own site-wide switch (Settings → Guest viewing) is on
+  // — matches routes/timelines.js's resolveTimelineViewAccess exactly, so
+  // this toggle is never shown enabled without actually being able to work.
+  const guestViewAvailable = visibility === "public" && Boolean(platformSettings?.allowGuestViewing);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -45,7 +54,8 @@ export function TimelineSettingsForm({ timeline, actorRole }) {
       await updateTimeline.mutateAsync({
         title,
         description,
-        settings: { allowMemberUploads, defaultRole },
+        visibility,
+        settings: { allowMemberUploads, defaultRole, guestViewEnabled: guestViewAvailable && guestViewEnabled },
       });
       toast.success("Timeline updated");
     } catch (err) {
@@ -100,6 +110,41 @@ export function TimelineSettingsForm({ timeline, actorRole }) {
                 onChange={(e) => setDescription(e.target.value)}
               />
             </div>
+            <div className={styles.field}>
+              <Label htmlFor="visibility">Visibility</Label>
+              <Select value={visibility} onValueChange={setVisibility} disabled={!canEdit}>
+                <SelectTrigger id="visibility">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="private">Private — only you</SelectItem>
+                  <SelectItem value="shared">Shared — only invited members</SelectItem>
+                  <SelectItem value="public">Public — anyone with the link</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className={styles.fieldDesc}>
+                {visibility === "private" && "Only you can open this timeline — invited members lose access while it's Private."}
+                {visibility === "shared" && "Only people you've invited (below) can open this timeline."}
+                {visibility === "public" && "Anyone with the link can view this timeline read-only, without needing an invite."}
+              </p>
+            </div>
+            {visibility === "public" && (
+              <label className={styles.toggleRow}>
+                <div>
+                  <p className={styles.toggleTitle}>Allow viewing without logging in</p>
+                  <p className={styles.toggleDesc}>
+                    {platformSettings?.allowGuestViewing
+                      ? "Off by default — while off, visitors with the link still need an account (any account) to view it."
+                      : "Disabled site-wide by the site admin — visitors always need to log in, even with this on."}
+                  </p>
+                </div>
+                <Switch
+                  checked={guestViewEnabled}
+                  onCheckedChange={setGuestViewEnabled}
+                  disabled={!canEdit || !platformSettings?.allowGuestViewing}
+                />
+              </label>
+            )}
             <div className={styles.fieldRow}>
               <div className={styles.field}>
                 <Label htmlFor="default-role">Default role for new invitees</Label>

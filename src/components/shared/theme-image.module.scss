@@ -1,0 +1,29 @@
+// `display: contents` drops the wrapper out of the box model entirely — its
+// two <img> children lay out exactly as if they were direct children of
+// whatever parent rendered <ThemeImage>, so this is safe to use anywhere a
+// single <img> would otherwise go (a flex item, a grid cell, ...).
+//
+// .light/.dark are nested under .pair (not left as bare top-level classes)
+// so their compiled selectors carry two classes' worth of specificity —
+// deterministically beating a single-class `imgClassName` like
+// `.heroImage`/`.featureImage` regardless of which CSS module Next happens
+// to emit later in the bundle. A bare `.dark { display: none }` racing an
+// unrelated module's `.featureImage { display: ... }` at equal specificity
+// would make "hidden by default" a coin flip; this makes it not one.
+.pair {
+  display: contents;
+
+  .light {
+    :global([data-theme="dark"]) & {
+      display: none;
+    }
+  }
+
+  .dark {
+    display: none;
+
+    :global([data-theme="dark"]) & {
+      display: inline;
+    }
+  }
+}

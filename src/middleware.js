@@ -8,7 +8,14 @@ import { ACCESS_COOKIE } from "@/lib/auth/cookies";
 // superadmin flag are re-verified for real in every route handler / server
 // component (see lib/auth/guards.js). This is just fast, cheap UX routing.
 
-const PROTECTED_PREFIXES = ["/dashboard", "/timeline", "/invite", "/complete-profile"];
+// "/timeline" is deliberately NOT here — a timeline can be Public (with or
+// without guest/anonymous viewing enabled, see routes/timelines.js's
+// resolveTimelineViewAccess), so whether a given /timeline/:slug request
+// needs a login is a per-timeline, DB-backed decision this Edge-runtime
+// middleware has no way to make (it never touches the database). That
+// decision, and the redirect, happens in app/timeline/[slug]/page.jsx
+// itself, which calls the real backend.
+const PROTECTED_PREFIXES = ["/dashboard", "/invite", "/complete-profile"];
 const AUTH_ROUTES = ["/login", "/register"];
 
 // 'unsafe-eval' is dev-only — Next's dev-mode React Refresh / eval-based
@@ -55,8 +62,11 @@ export async function middleware(request) {
   const claims = token ? await verifyAccessToken(token) : null;
   const isAuthed = Boolean(claims);
 
-  const isProtected =
-    pathname === "/" || PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  // "/" is deliberately NOT protected and NOT an auth-route redirect target
+  // — it's the public marketing homepage (see app/(public)/page.jsx), shown
+  // to every visitor regardless of login state. Only /login and /register
+  // bounce an already-authed visitor onward, to /dashboard.
+  const isProtected = PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   const isAuthRoute = AUTH_ROUTES.includes(pathname);
 
   if (isProtected && !isAuthed) {
@@ -66,7 +76,7 @@ export async function middleware(request) {
     return NextResponse.redirect(url);
   }
 
-  if (isAuthed && (isAuthRoute || pathname === "/")) {
+  if (isAuthed && isAuthRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";

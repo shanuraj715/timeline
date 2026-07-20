@@ -2,6 +2,7 @@ import { Inter } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { Providers } from "./providers";
+import { getPublicBranding } from "@/lib/backendClient";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -47,14 +48,19 @@ const THEME_INIT_SCRIPT = `
 })();
 `;
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  // Fetched once here (not per-page) so every one of Logo's ~10 call sites
+  // across the app gets it via BrandingProvider/useBranding() instead of
+  // each needing its own fetch — see components/providers/branding-provider.jsx.
+  const branding = await getPublicBranding();
+
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body>
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
         </Script>
-        <Providers>{children}</Providers>
+        <Providers branding={branding}>{children}</Providers>
       </body>
     </html>
   );

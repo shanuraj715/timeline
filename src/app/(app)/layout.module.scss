@@ -11,42 +11,6 @@
   }
 }
 
-.header {
-  position: sticky;
-  top: 0;
-  z-index: z(header);
-  @include glass;
-  border-color: color-mix(in srgb, black 5%, transparent);
-
-  :global([data-theme="dark"]) & {
-    border-color: color-mix(in srgb, white 10%, transparent);
-  }
-}
-
-.headerInner {
-  margin-inline: auto;
-  display: flex;
-  height: rem(64);
-  max-width: 80rem;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline: rem(16);
-
-  @include respond-to(sm) {
-    padding-inline: rem(24);
-  }
-
-  @include respond-to(lg) {
-    padding-inline: rem(32);
-  }
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: rem(8);
-}
-
 .main {
   flex: 1;
 }

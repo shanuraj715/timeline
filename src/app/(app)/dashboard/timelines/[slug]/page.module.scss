@@ -83,4 +83,10 @@
 
 .tabs {
   margin-top: rem(24);
+  // Some tabs (Members with one row, General once its form is collapsed,
+  // etc.) render barely any content — without a floor, the page shrinks to
+  // fit that little content and the site footer ends up crammed right
+  // underneath the tab bar with almost no breathing room. This keeps the
+  // tab region a reasonable height regardless of which tab is showing.
+  min-height: 28rem;
 }

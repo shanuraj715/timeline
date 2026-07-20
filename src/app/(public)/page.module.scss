@@ -1,0 +1,503 @@
+@use "mixins" as *;
+
+.page {
+  position: relative;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  gap: rem(96);
+  padding-bottom: rem(96);
+}
+
+// ---- Ambient background blobs ----
+// Theme-invariant accent hue (--color-accent has no -dark counterpart in
+// globals.css), so only opacity shifts between light/dark — the blobs
+// themselves stay the same color, just need to read against a darker canvas.
+
+.blobs {
+  position: fixed;
+  inset: 0;
+  z-index: z(base);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@keyframes drift-a {
+  0%,
+  100% {
+    transform: translate(-10%, -15%) scale(1);
+  }
+  50% {
+    transform: translate(5%, 5%) scale(1.15);
+  }
+}
+
+@keyframes drift-b {
+  0%,
+  100% {
+    transform: translate(10%, 10%) scale(1);
+  }
+  50% {
+    transform: translate(-8%, -6%) scale(1.1);
+  }
+}
+
+@keyframes drift-c {
+  0%,
+  100% {
+    transform: translate(0%, 0%) scale(1);
+  }
+  50% {
+    transform: translate(-6%, 10%) scale(1.2);
+  }
+}
+
+.blobOne,
+.blobTwo,
+.blobThree {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  will-change: transform;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+  }
+}
+
+.blobOne {
+  top: -10%;
+  left: -5%;
+  height: 46vmax;
+  width: 46vmax;
+  background: color-mix(in srgb, var(--color-accent) 55%, white);
+  opacity: 0.35;
+  animation: drift-a 28s var(--ease-apple) infinite;
+
+  :global([data-theme="dark"]) & {
+    opacity: 0.28;
+  }
+}
+
+.blobTwo {
+  top: 20%;
+  right: -10%;
+  height: 40vmax;
+  width: 40vmax;
+  background: var(--color-accent);
+  opacity: 0.22;
+  animation: drift-b 34s var(--ease-apple) infinite;
+
+  :global([data-theme="dark"]) & {
+    opacity: 0.3;
+  }
+}
+
+.blobThree {
+  bottom: -15%;
+  left: 20%;
+  height: 42vmax;
+  width: 42vmax;
+  background: color-mix(in srgb, var(--color-accent) 65%, black 20%);
+  opacity: 0.18;
+  animation: drift-c 24s var(--ease-apple) infinite;
+
+  :global([data-theme="dark"]) & {
+    opacity: 0.25;
+  }
+}
+
+// ---- Hero ----
+
+.hero {
+  position: relative;
+  z-index: z(base);
+  margin-inline: auto;
+  max-width: 52rem;
+  padding: rem(96) rem(16) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    padding-top: rem(120);
+    padding-inline: rem(32);
+  }
+}
+
+// Applied alongside .hero only when an admin has set a hero image — wider,
+// and switches to a two-column layout (text left, image right) at lg. Kept
+// as a separate modifier rather than always-on so the original centered,
+// text-only hero (no image set) is unaffected.
+.heroSplit {
+  max-width: 72rem;
+
+  @include respond-to(lg) {
+    flex-direction: row;
+    align-items: center;
+    gap: rem(56);
+
+    .heroText {
+      align-items: flex-start;
+      text-align: left;
+      max-width: none;
+      flex: 1;
+    }
+
+    .heroImageWrap {
+      flex: 1;
+    }
+  }
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: rem(20);
+  max-width: 34rem;
+}
+
+.heroImageWrap {
+  margin-top: rem(40);
+  width: 100%;
+  max-width: 28rem;
+
+  @include respond-to(lg) {
+    margin-top: 0;
+  }
+}
+
+.heroImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.eyebrow {
+  @include glass-surface(var(--color-surface), 12px, 1.6, 55%, 40%, black);
+  display: inline-flex;
+  align-items: center;
+  border-radius: rem(999);
+  padding: rem(6) rem(16);
+  font-size: rem(13);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-accent);
+
+  :global([data-theme="dark"]) & {
+    @include glass-surface(var(--color-surface-dark), 12px, 1.6, 45%, 12%, white);
+  }
+}
+
+.heading {
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.subheading {
+  max-width: 38rem;
+  font-size: rem(18);
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: rem(12);
+  margin-top: rem(8);
+}
+
+.ctaPrimary {
+  display: inline-flex;
+  align-items: center;
+  border-radius: rem(999);
+  padding: rem(14) rem(28);
+  font-size: rem(15);
+  font-weight: 600;
+  color: white;
+  background: var(--color-accent);
+  box-shadow: var(--shadow-lifted);
+  transition: transform duration(fast) var(--ease-apple), opacity duration(fast);
+
+  &:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+  }
+}
+
+.ctaSecondary {
+  @include glass-surface(var(--color-surface), 16px, 1.6, 60%, 40%, black);
+  display: inline-flex;
+  align-items: center;
+  border-radius: rem(999);
+  padding: rem(14) rem(28);
+  font-size: rem(15);
+  font-weight: 600;
+  color: var(--color-ink);
+  transition: transform duration(fast) var(--ease-apple);
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  :global([data-theme="dark"]) & {
+    @include glass-surface(var(--color-surface-dark), 16px, 1.6, 50%, 12%, white);
+    color: var(--color-ink-dark);
+  }
+}
+
+// ---- Features ----
+
+.features {
+  position: relative;
+  z-index: z(base);
+  margin-inline: auto;
+  max-width: 80rem;
+  width: 100%;
+  padding-inline: rem(16);
+  // Flexbox + wrap instead of CSS Grid on purpose: a grid's last row, when
+  // it doesn't fill every column, still stretches its items across the
+  // full row starting from the left — exactly what produced the earlier
+  // "unbalanced last row" look. A wrapped flex row centers naturally
+  // instead, including a partial last line.
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: rem(20);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    padding-inline: rem(32);
+  }
+}
+
+.featureCard {
+  @include glass-surface(var(--color-surface), 20px, 1.6, 68%, 40%, black);
+  // Grows to share the row like a grid column would, but caps out instead
+  // of stretching edge-to-edge when only one or two cards land on the last
+  // line — same effect the old grid's minmax(240px, 1fr) was going for,
+  // just without dragging a partial row leftward.
+  flex: 1 1 rem(240);
+  max-width: rem(320);
+  border-radius: var(--radius-card);
+  padding: rem(24);
+  display: flex;
+  flex-direction: column;
+  gap: rem(12);
+  transition: transform duration(base) var(--ease-apple), box-shadow duration(base) var(--ease-apple);
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lifted);
+  }
+
+  :global([data-theme="dark"]) & {
+    @include glass-surface(var(--color-surface-dark), 20px, 1.6, 55%, 8%, white);
+  }
+}
+
+.featureIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: rem(44);
+  width: rem(44);
+  border-radius: rem(14);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+}
+
+// Replaces .featureIcon on a card whose admin set an explicit image —
+// see page.jsx, which renders one or the other, never both. `contain` (not
+// `cover`) is deliberate: these are icon-style illustrations with their own
+// varying aspect ratios and transparent backgrounds, not photos meant to
+// bleed edge-to-edge — cropping would cut the artwork off, and stretching
+// to fill would distort it. Letterboxing within the box is the correct
+// trade-off here.
+.featureImage {
+  width: 100%;
+  height: rem(140);
+  border-radius: rem(14);
+  object-fit: contain;
+}
+
+.featureTitle {
+  font-size: rem(17);
+  font-weight: 600;
+  color: var(--color-ink);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.featureDescription {
+  font-size: rem(14);
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+// ---- Stats ----
+
+// Split into an outer gutter (.stats, matching the same rem(16)/24/32
+// viewport-edge inset every other section uses) and the visible glass card
+// (.statsInner) — .stats used to carry both the outer padding AND the
+// card's own background/border in one element, so on mobile the card's
+// visible edge sat flush against the screen edge instead of being inset
+// like the hero/features/closing-CTA sections around it. Same fix
+// .closingCta/.closingCtaInner already use for the same reason.
+.stats {
+  position: relative;
+  z-index: z(base);
+  margin-inline: auto;
+  max-width: 64rem;
+  width: 100%;
+  padding-inline: rem(16);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    padding-inline: rem(32);
+  }
+}
+
+.statsInner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(rem(140), 1fr));
+  gap: rem(4);
+  border-radius: var(--radius-card);
+  padding-inline: rem(16);
+
+  @include glass-surface(var(--color-surface), 20px, 1.6, 60%, 40%, black);
+
+  :global([data-theme="dark"]) & {
+    @include glass-surface(var(--color-surface-dark), 20px, 1.6, 45%, 12%, white);
+  }
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: rem(4);
+  padding-block: rem(28);
+  text-align: center;
+}
+
+.statValue {
+  font-size: rem(32);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+}
+
+.statLabel {
+  font-size: rem(13);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+// ---- Closing CTA ----
+// Solid accent-derived gradient wash (same 165deg diagonal + color-mix-with
+// -black recipe as Theme's overlay formula), for contrast against the
+// lighter glass sections above.
+
+.closingCta {
+  position: relative;
+  z-index: z(base);
+  margin-inline: auto;
+  max-width: 80rem;
+  width: 100%;
+  padding-inline: rem(16);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    padding-inline: rem(32);
+  }
+}
+
+.closingCtaInner {
+  border-radius: var(--radius-card);
+  padding: rem(56) rem(24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: rem(12);
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--color-accent) 85%, black 10%) 0%,
+    color-mix(in srgb, var(--color-accent) 55%, black 40%) 100%
+  );
+  box-shadow: var(--shadow-lifted);
+}
+
+.closingCtaHeading {
+  font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: white;
+}
+
+.closingCtaSubheading {
+  max-width: 34rem;
+  font-size: rem(15);
+  line-height: 1.6;
+  color: color-mix(in srgb, white 85%, transparent);
+}
+
+.closingCtaButton {
+  margin-top: rem(8);
+  display: inline-flex;
+  align-items: center;
+  border-radius: rem(999);
+  padding: rem(14) rem(28);
+  font-size: rem(15);
+  font-weight: 600;
+  color: var(--color-accent);
+  background: white;
+  transition: transform duration(fast) var(--ease-apple);
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+}
