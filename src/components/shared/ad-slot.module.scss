@@ -1,0 +1,12 @@
+@use "mixins" as *;
+
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ins {
+  max-width: 100%;
+}

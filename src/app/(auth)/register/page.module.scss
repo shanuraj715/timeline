@@ -7,6 +7,25 @@
   max-width: 27rem;
 }
 
+// Fixed to the viewport, same treatment as app/timeline/[slug]'s rails —
+// which of these actually render (and at what size) is entirely admin-
+// configured per device tier, see ad-slot.jsx.
+.adRailLeft {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  z-index: z(fixed);
+  translate: 0 -50%;
+}
+
+.adRailRight {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  z-index: z(fixed);
+  translate: 0 -50%;
+}
+
 .headerBlock {
   margin-bottom: rem(32);
   display: flex;
@@ -149,6 +168,14 @@
 
 .spinIcon {
   @include spin;
+}
+
+// Renders nothing (see ad-slot.jsx) when off, so it never leaves a stray
+// gap between the card and .footerText.
+.adSlot {
+  margin-top: rem(24);
+  display: flex;
+  justify-content: center;
 }
 
 .footerText {

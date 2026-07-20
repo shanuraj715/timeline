@@ -11,6 +11,41 @@
   }
 }
 
+// Renders nothing (see ad-slot.jsx) when off, so it never leaves a stray
+// gap between the header and .main when there's no ad to show.
+.adSlot {
+  padding: rem(12) rem(16);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    padding-inline: rem(32);
+  }
+}
+
 .main {
   flex: 1;
+}
+
+// Fixed to the viewport (not .page's own scroll position) so these stay
+// docked in place as the dashboard content scrolls underneath — same
+// treatment as app/timeline/[slug]/page.module.scss's rails. Which of these
+// actually render (and at what size) is entirely admin-configured per
+// device tier — see ad-slot.jsx; no CSS breakpoint hiding here on purpose.
+.adRailLeft {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  z-index: z(fixed);
+  translate: 0 -50%;
+}
+
+.adRailRight {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  z-index: z(fixed);
+  translate: 0 -50%;
 }

@@ -92,3 +92,34 @@
   flex: 1;
   overflow: hidden;
 }
+
+// Fixed to the viewport (not .page's own scroll/flow — there isn't one,
+// .page is a fixed-height canvas) so these dock in place regardless of
+// day-node scroll position underneath. Which of these three actually
+// render at all (and at what size) is entirely admin-configured per
+// device tier — see ad-slot.jsx; there's deliberately no CSS breakpoint
+// hiding a rail on mobile here, that's the admin panel's job, not this
+// stylesheet's.
+.adBottom {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: z(fixed);
+  translate: -50% 0;
+}
+
+.adRailLeft {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  z-index: z(fixed);
+  translate: 0 -50%;
+}
+
+.adRailRight {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  z-index: z(fixed);
+  translate: 0 -50%;
+}

@@ -1,0 +1,37 @@
+@use "mixins" as *;
+
+.link {
+  position: fixed;
+  top: rem(16);
+  left: rem(16);
+  z-index: z(fixed);
+  display: inline-flex;
+  align-items: center;
+  gap: rem(6);
+  border-radius: rem(999);
+  padding: rem(10) rem(16);
+  font-size: rem(14);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  @include glass-surface(var(--color-surface), 16px, 1.6, 60%, 40%, black);
+  transition: color duration(fast), transform duration(fast) var(--ease-apple);
+
+  &:hover {
+    color: var(--color-ink);
+    transform: translateY(-1px);
+  }
+
+  :global([data-theme="dark"]) & {
+    @include glass-surface(var(--color-surface-dark), 16px, 1.6, 50%, 12%, white);
+    color: var(--color-ink-muted-dark);
+
+    &:hover {
+      color: var(--color-ink-dark);
+    }
+  }
+
+  @include respond-to(sm) {
+    top: rem(28);
+    left: rem(28);
+  }
+}

@@ -13,4 +13,12 @@
 
 .main {
   flex: 1;
+  // Without this, a flex item defaults to refusing to shrink below its
+  // content's intrinsic min-width — any page rendered here with a wide
+  // element deep inside it (e.g. why-mytimelyne's comparison table) would
+  // force this whole flex item, and the viewport with it, wider than the
+  // screen instead of letting that element's own overflow handling contain
+  // it. See (public)/why-mytimelyne/page.module.scss's .comparison for the
+  // same fix applied at the point that actually needed it.
+  min-width: 0;
 }

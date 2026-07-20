@@ -1,0 +1,202 @@
+@use "mixins" as *;
+
+// Absolute (not fixed) — spans .page's own full scrollable height and
+// scrolls along with the content, unlike the ambient .blobs layer in
+// page.module.scss, which stays pinned to the viewport. Sits at the same
+// z(base) as .blobs and every section below it; DOM order (this renders
+// right after .blobs, before .hero) is what puts it above the blobs and
+// below the real content, no extra z-index bookkeeping needed.
+.wrap {
+  position: absolute;
+  inset: 0;
+  z-index: z(base);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+// Taller than .wrap (see TRACK_SCALE in the component) and shifted upward
+// by less than that overflow as the page scrolls — the slack between the
+// two is what makes the layer visibly lag behind the page's own scroll
+// speed (real parallax) while still covering .wrap edge-to-edge at both
+// scroll extremes, instead of moving in lockstep with everything else.
+.track {
+  position: absolute;
+  inset: 0;
+  height: 140%;
+  width: 100%;
+  will-change: transform;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+
+.guide {
+  stroke: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+
+  :global([data-theme="dark"]) & {
+    stroke: color-mix(in srgb, white 14%, transparent);
+  }
+}
+
+// Static duplicate of the same path, blurred, sitting behind everything —
+// this is the thread's glow. Kept as its own never-animated element rather
+// than a `filter: drop-shadow` on .drawn: a drop-shadow has to re-rasterize
+// over the element's whole (page-tall) bounding box every time that
+// element's geometry changes, and .drawn's pathLength changes on every
+// scroll/spring tick — that recompute, repeated continuously while
+// scrolling, was the single biggest cost on this page. A path that never
+// changes gets rasterized once and reused every frame after.
+.guideGlow {
+  stroke: var(--color-accent);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.35;
+  filter: blur(6px);
+}
+
+.drawn {
+  stroke: url("#scrollArtStroke");
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+// Small dashes continuously "traveling" the full length of the thread —
+// unlike .drawn (tied to scroll progress via pathLength), this loops on its
+// own clock the whole time, so the piece is visibly animating even while
+// the page isn't scrolling at all. Stepped (not smooth/linear) timing on
+// purpose — stroke-dashoffset is a paint-triggering property (unlike
+// transform/opacity, it can't be composited), so this trades a handful of
+// visually-indistinguishable in-between frames for a large cut in how often
+// that (page-tall) path actually gets repainted.
+.flow {
+  stroke: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.6 5;
+  animation: flow-dash 3.2s steps(24) infinite;
+}
+
+@keyframes flow-dash {
+  to {
+    // Any multiple of the dash pattern's own repeat length (0.6 + 5 = 5.6)
+    // loops seamlessly — 10 repeats keeps a single cycle long/subtle.
+    stroke-dashoffset: -56;
+  }
+}
+
+.sparkle {
+  fill: var(--color-accent);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkle-twinkle 3s ease-in-out infinite;
+}
+
+@keyframes sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+
+.node {
+  position: absolute;
+  // The `translate` property composes independently of `transform` (which
+  // framer-motion writes its own scroll-driven `y` into via the style prop)
+  // — using it for waypoint-centering means the two never fight over the
+  // same CSS property.
+  translate: -50% -50%;
+  will-change: transform;
+  // Isolates this node's layout from the rest of the page (and vice versa)
+  // — six of these sit inside one page-tall track, so without this, each
+  // one animating is a standing invitation for the browser to recheck more
+  // of the page than just this ~44px badge. Deliberately *not*
+  // `contain: paint` — .nodeGlow below overflows .node's own box on
+  // purpose (its halo), and paint containment would clip that off.
+  contain: layout style;
+}
+
+// Both of these ambient loops default to paused and only run while their
+// node is actually on-screen (see the .node[data-animate] toggle below,
+// driven by ScrollNode's useInView) — at most 1-2 of the 6 nodes are ever
+// visible at once on a page this tall, so the other 4-5 no longer spend
+// GPU time animating a blurred/backdrop-filtered element nobody can see.
+.nodeGlow {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  filter: blur(12px);
+  opacity: 0.5;
+  animation: node-pulse 4.5s ease-in-out infinite;
+  animation-play-state: paused;
+
+  .node[data-animate="true"] & {
+    animation-play-state: running;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 0.3;
+  }
+}
+
+.nodeInner {
+  position: relative;
+  display: flex;
+  height: rem(44);
+  width: rem(44);
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  @include glass(16px, 1.7, 72%, 55%);
+  box-shadow: var(--shadow-lifted);
+  animation: node-float 7.5s ease-in-out infinite;
+  animation-play-state: paused;
+
+  .node[data-animate="true"] & {
+    animation-play-state: running;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.nodeIcon {
+  position: relative;
+  color: var(--color-accent);
+}
+
+@keyframes node-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes node-pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.18);
+  }
+}

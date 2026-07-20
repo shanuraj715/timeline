@@ -10,8 +10,11 @@ import { getRecaptchaToken } from "@/lib/recaptcha";
 import { COUNTRIES } from "@/lib/countries";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/shared/logo";
+import { BackToHomeLink } from "@/components/shared/back-to-home-link";
 import { GoogleSignInButton } from "@/components/shared/google-signin-button";
 import { useGoogleSignInEnabled } from "@/lib/googleAuth";
+import { AdSlot } from "@/components/shared/ad-slot";
+import { AdblockGate } from "@/components/shared/adblock-gate";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -102,12 +105,20 @@ export default function RegisterPage() {
   }
 
   return (
+    <AdblockGate>
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: EASE }}
       className={styles.wrapper}
     >
+      <BackToHomeLink />
+
+      {/* AD: register_rail_left/right — docked to the viewport edges, desktop-only
+          by default (see components/shared/ad-slot.jsx). */}
+      <AdSlot placement="register_rail_left" className={styles.adRailLeft} />
+      <AdSlot placement="register_rail_right" className={styles.adRailRight} />
+
       <div className={styles.headerBlock}>
         <Logo />
         <p className={styles.tagline}>
@@ -308,6 +319,9 @@ export default function RegisterPage() {
         </AnimatePresence>
       </Card>
 
+      {/* AD: register_bottom — see components/shared/ad-slot.jsx for the full placement map */}
+      <AdSlot placement="register_bottom" className={styles.adSlot} />
+
       <p className={styles.footerText}>
         Already have an account?{" "}
         <Link href="/login" className={styles.footerLink}>
@@ -315,5 +329,6 @@ export default function RegisterPage() {
         </Link>
       </p>
     </motion.div>
+    </AdblockGate>
   );
 }

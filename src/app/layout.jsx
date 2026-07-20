@@ -2,7 +2,7 @@ import { Inter } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { Providers } from "./providers";
-import { getPublicBranding } from "@/lib/backendClient";
+import { getPublicBranding, getPublicAds } from "@/lib/backendClient";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -52,7 +52,9 @@ export default async function RootLayout({ children }) {
   // Fetched once here (not per-page) so every one of Logo's ~10 call sites
   // across the app gets it via BrandingProvider/useBranding() instead of
   // each needing its own fetch — see components/providers/branding-provider.jsx.
-  const branding = await getPublicBranding();
+  // `ads` is fetched the same way for every <AdSlot>/<AdblockGate> — see
+  // components/providers/ads-provider.jsx.
+  const [branding, ads] = await Promise.all([getPublicBranding(), getPublicAds()]);
 
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
@@ -60,7 +62,9 @@ export default async function RootLayout({ children }) {
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
         </Script>
-        <Providers branding={branding}>{children}</Providers>
+        <Providers branding={branding} ads={ads}>
+          {children}
+        </Providers>
       </body>
     </html>
   );

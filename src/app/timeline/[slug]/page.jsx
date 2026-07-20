@@ -11,6 +11,8 @@ import { edgeThickness, edgeFill } from "@/lib/theme/edgeStyles";
 import { TimelinePageHeader } from "@/components/timeline/timeline-page-header";
 import { TimelineView } from "@/components/timeline/timeline-view";
 import { ParticleField } from "@/components/timeline/particle-field";
+import { AdSlot } from "@/components/shared/ad-slot";
+import { AdblockGate } from "@/components/shared/adblock-gate";
 import styles from "./page.module.scss";
 
 export async function generateMetadata({ params }) {
@@ -85,25 +87,35 @@ export default async function TimelinePage({ params }) {
     : undefined;
 
   return (
-    <div className={styles.page} style={themeStyle}>
-      {activeTheme && (
-        <div className={styles.themeWash} data-overlay-style={activeTheme.overlayStyle || "gradient"} aria-hidden="true" />
-      )}
-      {activeTheme?.particleEffect && activeTheme.particleEffect !== "none" && (
-        <ParticleField
-          effect={activeTheme.particleEffect}
-          count={activeTheme.particleCount}
-          speed={activeTheme.particleSpeed ?? 1}
-          minSize={activeTheme.particleMinSize ?? 14}
-          maxSize={activeTheme.particleMaxSize ?? 34}
-          interactive={activeTheme.particleInteractive ?? false}
-          interactionStrength={activeTheme.particleInteractionStrength ?? 1}
-        />
-      )}
-      <TimelinePageHeader navItems={navItems} user={user} timeline={timeline} slug={slug} role={membership.role} />
-      <main className={styles.main}>
-        <TimelineView slug={slug} role={membership.role} themeState={themeState} />
-      </main>
-    </div>
+    <AdblockGate>
+      <div className={styles.page} style={themeStyle}>
+        {activeTheme && (
+          <div className={styles.themeWash} data-overlay-style={activeTheme.overlayStyle || "gradient"} aria-hidden="true" />
+        )}
+        {activeTheme?.particleEffect && activeTheme.particleEffect !== "none" && (
+          <ParticleField
+            effect={activeTheme.particleEffect}
+            count={activeTheme.particleCount}
+            speed={activeTheme.particleSpeed ?? 1}
+            minSize={activeTheme.particleMinSize ?? 14}
+            maxSize={activeTheme.particleMaxSize ?? 34}
+            interactive={activeTheme.particleInteractive ?? false}
+            interactionStrength={activeTheme.particleInteractionStrength ?? 1}
+          />
+        )}
+        <TimelinePageHeader navItems={navItems} user={user} timeline={timeline} slug={slug} role={membership.role} />
+        <main className={styles.main}>
+          <TimelineView slug={slug} role={membership.role} themeState={themeState} />
+        </main>
+
+        {/* AD: timeline_page_left — docked to the left edge, desktop-only
+            by default (see components/shared/ad-slot.jsx). */}
+        <AdSlot placement="timeline_page_left" className={styles.adRailLeft} />
+        {/* AD: timeline_page_right — same, right edge. */}
+        <AdSlot placement="timeline_page_right" className={styles.adRailRight} />
+        {/* AD: timeline_page_bottom — docked banner, all devices. */}
+        <AdSlot placement="timeline_page_bottom" className={styles.adBottom} />
+      </div>
+    </AdblockGate>
   );
 }

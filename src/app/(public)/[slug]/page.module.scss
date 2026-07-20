@@ -21,6 +21,32 @@
   }
 }
 
+// Renders nothing (see ad-slot.jsx) when off, matching .content's own line
+// length rather than the wider .article container.
+.adSlot {
+  max-width: 44rem;
+  margin-top: rem(32);
+}
+
+// Fixed to the viewport, same treatment as app/timeline/[slug]'s rails —
+// which of these actually render (and at what size) is entirely admin-
+// configured per device tier, see ad-slot.jsx.
+.adRailLeft {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  z-index: z(fixed);
+  translate: 0 -50%;
+}
+
+.adRailRight {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  z-index: z(fixed);
+  translate: 0 -50%;
+}
+
 .title {
   max-width: 44rem;
   margin-bottom: rem(16);

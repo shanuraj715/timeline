@@ -3,6 +3,15 @@
 .list {
   position: relative;
   display: inline-flex;
+  // Belongs here rather than on each page's own container: this pill is
+  // always meant to shrink to its own content and sit centered in its
+  // parent, so it must never stretch to the parent's cross-axis width —
+  // regardless of what flex layout that parent happens to use (a
+  // `flex-direction: column` parent with the default `align-items: stretch`
+  // would otherwise force it full width). `align-self` only has any effect
+  // inside a flex/grid parent, so this is a no-op wherever Tabs sits in a
+  // plain block container (e.g. the manage-timeline page).
+  align-self: center;
   // Pages with enough tabs (the manage-timeline page has 7) overflow a
   // narrow mobile viewport's width — inline-flex alone just grows the pill
   // wider than the screen with nothing to contain it, which doesn't clip:
@@ -95,4 +104,15 @@
 .content {
   margin-top: 16px;
   outline: none;
+
+  // Only matters for a caller using `forceMount` (e.g. to keep every pane's
+  // content in the DOM for something that needs to scan it up front, like
+  // why-mytimelyne's accordion enhancer) — Radix's default (unmounted)
+  // behavior never renders this pane at all when inactive, so this rule is
+  // a no-op there. With forceMount, Radix keeps both mounted and stamps
+  // this data-state itself; without also hiding it here, every pane would
+  // stay visible at once and switching tabs would look like nothing happened.
+  &[data-state="inactive"] {
+    display: none;
+  }
 }

@@ -25,8 +25,12 @@ const isDev = process.env.NODE_ENV !== "production";
 // Razorpay's Checkout widget (the pricing page's buy-credits flow) needs its
 // script allowed, its own iframe (for 3DS/other redirect flows), and XHR
 // access to its API. Google reCAPTCHA v3 (login/register, only active when
-// a site key is configured) needs its script + badge iframe. Everything
-// else stays 'self'-only.
+// a site key is configured) needs its script + badge iframe. Google AdSense
+// (see components/shared/ad-slot.jsx / adsense-loader.jsx — only active
+// once an admin sets a publisherId) needs its loader script,
+// beacon/impression XHR calls, its ad-rendering iframes, and any image
+// creative served directly rather than through an iframe. Everything else
+// stays 'self'-only.
 //
 // `'nonce-${nonce}'` replaces what used to be 'unsafe-inline' — a fresh
 // nonce is generated per request below and threaded through both the
@@ -42,13 +46,13 @@ const isDev = process.env.NODE_ENV !== "production";
 function buildCsp(nonce) {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' https://checkout.razorpay.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' https://checkout.razorpay.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data: https://*.razorpay.com",
+    "img-src 'self' blob: data: https://*.razorpay.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://www.google.com",
     "media-src 'self' blob:",
     "font-src 'self'",
-    "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com",
-    "frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.google.com/recaptcha/",
+    "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net",
+    "frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.google.com/recaptcha/ https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

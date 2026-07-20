@@ -9,6 +9,28 @@
   padding-bottom: rem(96);
 }
 
+// A direct child of .page, same as .hero/.features/.stats — inherits the
+// same rem(96) rhythm from .page's own gap, this just keeps the ad box
+// itself centered and inset the same amount those sections are. Renders
+// nothing (see ad-slot.jsx) when the placement/device is off, so it never
+// leaves a stray gap behind when there's no ad to show.
+.adSlot {
+  position: relative;
+  z-index: z(base);
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: rem(16);
+
+  @include respond-to(sm) {
+    padding-inline: rem(24);
+  }
+
+  @include respond-to(lg) {
+    padding-inline: rem(32);
+  }
+}
+
 // ---- Ambient background blobs ----
 // Theme-invariant accent hue (--color-accent has no -dark counterpart in
 // globals.css), so only opacity shifts between light/dark — the blobs

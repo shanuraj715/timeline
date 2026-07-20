@@ -9,8 +9,11 @@ import { Eye, EyeOff, Loader2, Mail, Lock } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { getRecaptchaToken } from "@/lib/recaptcha";
 import { Logo } from "@/components/shared/logo";
+import { BackToHomeLink } from "@/components/shared/back-to-home-link";
 import { GoogleSignInButton } from "@/components/shared/google-signin-button";
 import { useGoogleSignInEnabled } from "@/lib/googleAuth";
+import { AdSlot } from "@/components/shared/ad-slot";
+import { AdblockGate } from "@/components/shared/adblock-gate";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,9 +41,11 @@ function safeNextPath(value) {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={null}>
-      <LoginForm />
-    </Suspense>
+    <AdblockGate>
+      <Suspense fallback={null}>
+        <LoginForm />
+      </Suspense>
+    </AdblockGate>
   );
 }
 
@@ -96,6 +101,13 @@ function LoginForm() {
       transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
       className={styles.wrapper}
     >
+      <BackToHomeLink />
+
+      {/* AD: login_rail_left/right — docked to the viewport edges, desktop-only
+          by default (see components/shared/ad-slot.jsx). */}
+      <AdSlot placement="login_rail_left" className={styles.adRailLeft} />
+      <AdSlot placement="login_rail_right" className={styles.adRailRight} />
+
       <div className={styles.headerBlock}>
         <Logo />
         <p className={styles.tagline}>
@@ -174,6 +186,9 @@ function LoginForm() {
           </Button>
         </form>
       </Card>
+
+      {/* AD: login_bottom — see components/shared/ad-slot.jsx for the full placement map */}
+      <AdSlot placement="login_bottom" className={styles.adSlot} />
 
       <p className={styles.footerText}>
         New here?{" "}

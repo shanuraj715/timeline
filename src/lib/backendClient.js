@@ -87,9 +87,29 @@ export async function getPublicBranding() {
   return res.ok ? data.branding : null;
 }
 
+// Safe fallback shape — every AdSlot/AdblockGate call site treats a missing
+// publisherId / empty placements list as "ads are off", so a backend outage
+// here just means no ads render rather than a thrown error taking the page
+// down with it.
+const EMPTY_ADS = {
+  settings: { adsEnabled: false, publisherId: "", adBlockDetectionEnabled: false, adBlockMessage: "" },
+  placements: [],
+};
+
+export async function getPublicAds() {
+  const { res, data } = await publicFetch("/api/public/ads");
+  if (!res.ok || !data?.settings) return EMPTY_ADS;
+  return { settings: data.settings, placements: data.placements || [] };
+}
+
 export async function getPublicHomepage() {
   const { res, data } = await publicFetch("/api/public/homepage");
   return res.ok ? data.homepage : null;
+}
+
+export async function getPublicWhyChooseUs() {
+  const { res, data } = await publicFetch("/api/public/why-choose-us");
+  return res.ok ? data.whyChooseUs : null;
 }
 
 export async function getPublicPricingPlans() {
