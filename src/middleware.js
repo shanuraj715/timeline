@@ -35,8 +35,16 @@ const isDev = process.env.NODE_ENV !== "production";
 // (see components/shared/ad-slot.jsx / adsense-loader.jsx — only active
 // once an admin sets a publisherId) needs its loader script,
 // beacon/impression XHR calls, its ad-rendering iframes, and any image
-// creative served directly rather than through an iframe. Everything else
-// stays 'self'-only.
+// creative served directly rather than through an iframe. Google Analytics
+// (see app/layout.jsx — only active once an admin sets a Measurement ID)
+// needs its gtag.js loader script plus fetch/beacon access to send hits.
+// Everything else stays 'self'-only.
+//
+// These optional integrations' domains are allowlisted unconditionally,
+// regardless of whether each is actually configured/enabled right now —
+// this header is built with no DB access at all (Edge runtime), so it can't
+// cheaply vary per-request on that; the integrations themselves already
+// gate whether their script tag ever renders.
 //
 // `'nonce-${nonce}'` replaces what used to be 'unsafe-inline' — a fresh
 // nonce is generated per request below and threaded through both the
@@ -52,12 +60,12 @@ const isDev = process.env.NODE_ENV !== "production";
 function buildCsp(nonce) {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' https://checkout.razorpay.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' https://checkout.razorpay.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://pagead2.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://www.googletagmanager.com${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data: https://*.razorpay.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://www.google.com",
     "media-src 'self' blob:",
     "font-src 'self'",
-    "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net",
+    "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com",
     "frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.google.com/recaptcha/ https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com",
     "object-src 'none'",
     "base-uri 'self'",

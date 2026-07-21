@@ -102,6 +102,16 @@ export async function getPublicAds() {
   return { settings: data.settings, placements: data.placements || [] };
 }
 
+// Safe fallback — a backend outage here just means GA doesn't load, not a
+// broken page (same treatment as getPublicAds' EMPTY_ADS above).
+const EMPTY_ANALYTICS = { enabled: false, measurementId: null };
+
+export async function getPublicAnalytics() {
+  const { res, data } = await publicFetch("/api/public/analytics-settings");
+  if (!res.ok || !data?.enabled) return EMPTY_ANALYTICS;
+  return { enabled: true, measurementId: data.measurementId };
+}
+
 export async function getPublicHomepage() {
   const { res, data } = await publicFetch("/api/public/homepage");
   return res.ok ? data.homepage : null;
