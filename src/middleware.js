@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { verifyAccessToken } from "@/lib/auth/jwt";
 import { ACCESS_COOKIE } from "@/lib/auth/cookies";
+import packageJson from "../package.json";
+
+// Single source of truth: package.json's own "version" field, same policy
+// as the backend's X-API-Version — bumped (patch, unless told otherwise) as
+// part of a normal deploy's PR, left alone for a silent deploy.
+const APP_VERSION = packageJson.version;
 
 // Runs on the Edge runtime: verifies the access token's signature/expiry
 // only, and redirects at the page level. It is NOT the authorization
@@ -77,14 +83,18 @@ export async function middleware(request) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     if (pathname !== "/") url.searchParams.set("next", pathname);
-    return NextResponse.redirect(url);
+    const redirectResponse = NextResponse.redirect(url);
+    redirectResponse.headers.set("X-App-Version", APP_VERSION);
+    return redirectResponse;
   }
 
   if (isAuthed && isAuthRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";
-    return NextResponse.redirect(url);
+    const redirectResponse = NextResponse.redirect(url);
+    redirectResponse.headers.set("X-App-Version", APP_VERSION);
+    return redirectResponse;
   }
 
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
@@ -96,6 +106,7 @@ export async function middleware(request) {
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
+  response.headers.set("X-App-Version", APP_VERSION);
   return response;
 }
 
