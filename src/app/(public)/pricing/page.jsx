@@ -8,7 +8,13 @@ import {
 import { PricingClient } from "@/components/public/pricing-client";
 import styles from "./page.module.scss";
 
-export const metadata = { title: "Pricing" };
+export const metadata = {
+  title: "Pricing",
+  // The root layout sets site-wide noindex — this route is a deliberate
+  // exception, same as / and /why-mytimelyne, so it has to override that
+  // explicitly rather than inherit it.
+  robots: { index: true, follow: true },
+};
 
 export default async function PricingPage() {
   const [plans, gateways, flags, user, currency] = await Promise.all([

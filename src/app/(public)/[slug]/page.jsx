@@ -13,6 +13,10 @@ export async function generateMetadata({ params }) {
   return {
     title: page.seoTitle || page.title,
     description: page.seoDescription || undefined,
+    // The root layout sets site-wide noindex — this route is a deliberate
+    // exception, same as / and /why-mytimelyne, so it has to override that
+    // explicitly rather than inherit it.
+    robots: { index: true, follow: true },
   };
 }
 

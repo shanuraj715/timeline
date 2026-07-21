@@ -1,8 +1,15 @@
 import { Inter } from "next/font/google";
+import { headers } from "next/headers";
 import Script from "next/script";
 import "./globals.css";
 import { Providers } from "./providers";
-import { getPublicBranding, getPublicAds } from "@/lib/backendClient";
+import { getPublicBranding, getPublicAds, getPublicAnalytics } from "@/lib/backendClient";
+
+// Re-checked here, right before interpolating into an inline <script> —
+// the public backend route already only ever emits a validated ID (see
+// routes/analyticsSettings.js), but a value this close to raw JS gets a
+// defense-in-depth check rather than trusting it transitively.
+const GA_ID_PATTERN = /^G-[A-Z0-9]+$/;
 
 const inter = Inter({
   subsets: ["latin"],
@@ -54,7 +61,12 @@ export default async function RootLayout({ children }) {
   // each needing its own fetch — see components/providers/branding-provider.jsx.
   // `ads` is fetched the same way for every <AdSlot>/<AdblockGate> — see
   // components/providers/ads-provider.jsx.
-  const [branding, ads] = await Promise.all([getPublicBranding(), getPublicAds()]);
+  const [branding, ads, analytics] = await Promise.all([getPublicBranding(), getPublicAds(), getPublicAnalytics()]);
+  // Next's own auto-nonce-detection (see middleware.js's CSP comment) only
+  // covers Next's own framework-injected scripts, not hand-authored ones —
+  // this has to be read and passed explicitly.
+  const nonce = (await headers()).get("x-nonce");
+  const gaEnabled = analytics.enabled && GA_ID_PATTERN.test(analytics.measurementId || "");
 
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
@@ -62,6 +74,19 @@ export default async function RootLayout({ children }) {
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
         </Script>
+        {gaEnabled && (
+          <>
+            <Script
+              id="ga-loader"
+              src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(analytics.measurementId)}`}
+              strategy="afterInteractive"
+              nonce={nonce}
+            />
+            <Script id="ga-init" strategy="afterInteractive" nonce={nonce}>
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${analytics.measurementId}');`}
+            </Script>
+          </>
+        )}
         <Providers branding={branding} ads={ads}>
           {children}
         </Providers>
