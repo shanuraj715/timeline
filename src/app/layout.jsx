@@ -19,8 +19,8 @@ const inter = Inter({
 
 export const metadata = {
   title: {
-    default: "Timeline",
-    template: "%s · Timeline",
+    default: "MyTimelyne",
+    template: "%s · MyTimelyne",
   },
   description:
     "A private, timeless home for your family's photos and videos — preserved in chronological order.",
