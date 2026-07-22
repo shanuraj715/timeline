@@ -1,0 +1,136 @@
+@use "mixins" as *;
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: rem(44);
+  width: 100%;
+  border-radius: rem(12);
+  padding: 0 14px;
+  font-size: rem(14);
+  color: var(--color-ink);
+  text-align: left;
+  transition:
+    border-color duration(fast) var(--ease-apple),
+    box-shadow duration(fast) var(--ease-apple);
+  @include glass(20px, 1.4, 60%, 40%);
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--color-ink) 25%, transparent);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 20%, transparent);
+  }
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.triggerIcon {
+  flex-shrink: 0;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.content {
+  z-index: z(popover);
+  width: rem(272);
+  border-radius: rem(18);
+  padding: 14px;
+  color: var(--color-ink);
+  box-shadow: var(--shadow-lifted);
+  outline: none;
+  @include glass(36px, 1.8, 90%, 82%);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.timeRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+
+  :global([data-theme="dark"]) & {
+    border-top-color: color-mix(in srgb, white 12%, transparent);
+  }
+}
+
+.stepper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.stepperButton {
+  display: flex;
+  height: 18px;
+  width: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--color-ink-muted);
+  transition:
+    background-color duration(fast) var(--ease-apple),
+    color duration(fast) var(--ease-apple);
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    color: var(--color-ink);
+  }
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+
+    &:hover {
+      background: color-mix(in srgb, white 12%, transparent);
+      color: var(--color-ink-dark);
+    }
+  }
+}
+
+.stepperValue {
+  min-width: 28px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: rem(15);
+  font-weight: 600;
+}
+
+.timeSeparator {
+  font-weight: 600;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.nowButton {
+  margin-left: 10px;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: rem(12);
+  font-weight: 500;
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  transition: background-color duration(fast) var(--ease-apple);
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-accent) 24%, transparent);
+  }
+}

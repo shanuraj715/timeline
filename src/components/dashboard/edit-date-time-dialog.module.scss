@@ -1,0 +1,12 @@
+@use "mixins" as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: rem(6);
+  margin-bottom: rem(16);
+}
+
+.spinIcon {
+  @include spin;
+}

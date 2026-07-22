@@ -1,6 +1,6 @@
 "use client";
 
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/apiClient";
 
 /**
@@ -31,5 +31,14 @@ export function useDays(slug) {
         : undefined,
     maxPages: 8,
     enabled: Boolean(slug),
+  });
+}
+
+export function useUpdateDayCaption(slug) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ dayKey, caption }) =>
+      apiFetch(`/api/timelines/${slug}/days/${dayKey}`, { method: "PATCH", body: JSON.stringify({ caption }) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["days", slug] }),
   });
 }

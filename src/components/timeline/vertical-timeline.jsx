@@ -5,6 +5,8 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { differenceInCalendarDays, format } from "date-fns";
 import { useDays } from "@/hooks/useDays";
 import { StackedCard } from "@/components/timeline/stacked-card";
+import { DayCaption } from "@/components/timeline/day-caption";
+import { permissions } from "@/lib/rbac/permissions";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Loader2 } from "lucide-react";
 import styles from "@/components/timeline/vertical-timeline.module.scss";
@@ -23,8 +25,9 @@ function rowHeightForGap(daysSincePrevious) {
   return ROW_HEIGHT + Math.min(gapDays * PIXELS_PER_DAY_GAP, MAX_GAP_BONUS);
 }
 
-export function VerticalTimeline({ slug, onOpenDay }) {
+export function VerticalTimeline({ slug, role, onOpenDay }) {
   const scrollRef = useRef(null);
+  const canEditCaption = permissions.editMediaMetadata(role);
 
   const {
     data,
@@ -130,7 +133,10 @@ export function VerticalTimeline({ slug, onOpenDay }) {
                     favorite={day.favoriteCount > 0}
                     onClick={() => onOpenDay(day.dayKey)}
                   />
-                  <span className={styles.dateLabel}>{format(new Date(day.date), "MMM d, yyyy")}</span>
+                  <div className={styles.labelStack}>
+                    <span className={styles.dateLabel}>{format(new Date(day.date), "MMM d, yyyy")}</span>
+                    <DayCaption slug={slug} day={day} canEdit={canEditCaption} />
+                  </div>
                 </div>
               </div>
             );

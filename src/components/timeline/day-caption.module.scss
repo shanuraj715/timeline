@@ -1,0 +1,56 @@
+@use "mixins" as *;
+
+.input {
+  max-width: 220px;
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--color-ink-muted);
+  transition: background-color duration(fast) var(--ease-apple);
+
+  &::placeholder {
+    color: var(--color-ink-muted);
+    opacity: 0.6;
+  }
+
+  &:hover,
+  &:focus {
+    background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 40%, transparent);
+  }
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+
+    &::placeholder {
+      color: var(--color-ink-muted-dark);
+    }
+
+    &:hover,
+    &:focus {
+      background: color-mix(in srgb, white 10%, transparent);
+    }
+  }
+}
+
+.readOnly {
+  max-width: 220px;
+  padding: 2px 4px;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--color-ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}

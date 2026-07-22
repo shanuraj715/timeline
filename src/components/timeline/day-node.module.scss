@@ -83,11 +83,19 @@
   top: 50%;
 }
 
+.labelStack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-block: 6px;
+  max-width: rem(140);
+}
+
 // A small pill behind the date so it stays legible over any photo or theme
 // background. --theme-chip-bg/--theme-chip-text (set when a theme
 // customizes them) override the defaults in both light and dark mode.
 .dateLabel {
-  margin-block: 6px;
   white-space: nowrap;
   border-radius: var(--radius-pill);
   padding: 3px rem(10);

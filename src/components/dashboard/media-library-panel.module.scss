@@ -1,5 +1,23 @@
 @use "mixins" as *;
 
+.menuInfo {
+  display: flex;
+  flex-direction: column;
+  gap: rem(4);
+}
+
+.menuInfoRow {
+  display: flex;
+  align-items: center;
+  gap: rem(6);
+  font-size: rem(12);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
 .wrapper {
   display: flex;
   flex-direction: column;

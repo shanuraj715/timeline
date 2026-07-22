@@ -72,18 +72,26 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
   const [locationName, setLocationName] = useState(media.location?.name || "");
   const [tagsInput, setTagsInput] = useState((media.tags || []).join(", "));
   const [peopleInput, setPeopleInput] = useState((media.people || []).join(", "));
+  const [captureDate, setCaptureDate] = useState(new Date(media.captureDate));
 
-  // Intentionally re-syncs only when navigating to a *different* item
-  // (media.id changes) — not on every field. Including the other media.*
-  // fields here would also re-fire this effect after our own optimistic
-  // save/refetch of the current item, clobbering whatever the user is
-  // mid-typing with the server's echoed-back value.
-  useEffect(() => {
+  function resetForm() {
     setTitle(media.title || "");
     setDescription(media.description || "");
     setLocationName(media.location?.name || "");
     setTagsInput((media.tags || []).join(", "));
     setPeopleInput((media.people || []).join(", "));
+    setCaptureDate(new Date(media.captureDate));
+  }
+
+  // Intentionally re-syncs only when navigating to a *different* item
+  // (media.id changes) — not on every field. Including the other media.*
+  // fields here would also re-fire this effect after our own save/refetch
+  // of the current item, clobbering whatever the user is mid-editing with
+  // the server's echoed-back value (which, now that Save is explicit
+  // rather than autosave-on-blur, could be several fields into an
+  // in-progress edit).
+  useEffect(() => {
+    resetForm();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [media.id]);
 
@@ -103,13 +111,29 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
     }
   }
 
+  // Favorite is a quick one-tap action, not part of the edit form below —
+  // it stays immediate rather than waiting on the Save button.
   async function toggleFavorite() {
     await save({ favorite: !media.favorite });
   }
 
-  async function handleCaptureDateChange(next) {
-    if (next.getTime() === new Date(media.captureDate).getTime()) return;
-    await save({ captureDate: next.toISOString() });
+  const isDirty =
+    title !== (media.title || "") ||
+    description !== (media.description || "") ||
+    locationName !== (media.location?.name || "") ||
+    tagsInput !== (media.tags || []).join(", ") ||
+    peopleInput !== (media.people || []).join(", ") ||
+    captureDate.getTime() !== new Date(media.captureDate).getTime();
+
+  async function handleSave() {
+    await save({
+      title,
+      description,
+      location: { ...media.location, name: locationName },
+      tags: parseList(tagsInput),
+      people: parseList(peopleInput),
+      captureDate: captureDate.toISOString(),
+    });
   }
 
   async function handleShare() {
@@ -166,7 +190,7 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
                 </span>
               )}
             </Label>
-            <MediaDateTimePicker value={new Date(media.captureDate)} onChange={handleCaptureDateChange} />
+            <MediaDateTimePicker value={captureDate} onChange={setCaptureDate} />
             <p className={styles.fieldHint}>
               This is what places it on the timeline — correct it if the wrong date is showing.
             </p>
@@ -219,7 +243,6 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                onBlur={() => title !== media.title && save({ title })}
                 className={styles.input}
                 placeholder="Add a title"
               />
@@ -229,7 +252,6 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
               <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                onBlur={() => description !== media.description && save({ description })}
                 className={styles.input}
                 placeholder="Add a description"
               />
@@ -241,10 +263,6 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
               <Input
                 value={locationName}
                 onChange={(e) => setLocationName(e.target.value)}
-                onBlur={() =>
-                  locationName !== (media.location?.name || "") &&
-                  save({ location: { ...media.location, name: locationName } })
-                }
                 className={styles.input}
                 placeholder="Add a place"
               />
@@ -266,7 +284,6 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
               <Input
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
-                onBlur={() => save({ tags: parseList(tagsInput) })}
                 className={styles.input}
                 placeholder="beach, birthday, family"
               />
@@ -278,10 +295,24 @@ export function MetadataPanel({ media, role, onClose, onDeleted }) {
               <Input
                 value={peopleInput}
                 onChange={(e) => setPeopleInput(e.target.value)}
-                onBlur={() => save({ people: parseList(peopleInput) })}
                 className={styles.input}
                 placeholder="Mom, Dad"
               />
+            </div>
+
+            <div className={styles.editActions}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={resetForm}
+                disabled={!isDirty || updateMedia.isPending}
+              >
+                Cancel
+              </Button>
+              <Button type="button" onClick={handleSave} disabled={!isDirty || updateMedia.isPending}>
+                {updateMedia.isPending && <Loader2 size={16} className={styles.spinIcon} />}
+                Save
+              </Button>
             </div>
           </>
         ) : (

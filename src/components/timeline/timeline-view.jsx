@@ -51,9 +51,9 @@ export function TimelineView({ slug, role, themeState }) {
         {isEmpty ? (
           <EmptyState canUpload={canUpload} />
         ) : isMobile ? (
-          <VerticalTimeline slug={slug} onOpenDay={openDay} />
+          <VerticalTimeline slug={slug} role={role} onOpenDay={openDay} />
         ) : (
-          <HorizontalTimeline slug={slug} onOpenDay={openDay} />
+          <HorizontalTimeline slug={slug} role={role} onOpenDay={openDay} />
         )}
       </div>
 

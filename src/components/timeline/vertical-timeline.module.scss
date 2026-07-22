@@ -118,6 +118,14 @@ $rail-offset: 28px;
   margin-left: $rail-offset + 20px;
 }
 
+.labelStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
 .dateLabel {
   white-space: nowrap;
   border-radius: var(--radius-pill);

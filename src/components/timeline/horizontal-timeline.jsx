@@ -26,7 +26,7 @@ function nodeWidthForGap(daysSincePrevious) {
   return NODE_WIDTH + Math.min(gapDays * PIXELS_PER_DAY_GAP, MAX_GAP_BONUS);
 }
 
-export function HorizontalTimeline({ slug, onOpenDay }) {
+export function HorizontalTimeline({ slug, role, onOpenDay }) {
   // This scroll container must stay mounted across the loading/loaded
   // transition — refs aren't reactive, so a hook whose effect captures
   // ref.current on mount would silently attach to nothing if this div were
@@ -125,6 +125,8 @@ export function HorizontalTimeline({ slug, onOpenDay }) {
           {virtualItems.map((virtualItem) => (
             <DayNode
               key={virtualItem.key}
+              slug={slug}
+              role={role}
               day={days[virtualItem.index]}
               index={virtualItem.index}
               onOpen={onOpenDay}

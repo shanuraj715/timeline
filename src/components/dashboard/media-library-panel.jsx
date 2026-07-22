@@ -2,18 +2,42 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { AlertCircle, Clock, Heart, PencilLine, Square, SquareCheck, Trash2, Upload as UploadIcon } from "lucide-react";
-import { useMediaLibrary } from "@/hooks/useMediaLibrary";
+import { format } from "date-fns";
+import {
+  AlertCircle,
+  CalendarClock,
+  Clock,
+  HardDrive,
+  Heart,
+  MessageSquareText,
+  PencilLine,
+  Square,
+  SquareCheck,
+  Trash2,
+  Upload as UploadIcon,
+} from "lucide-react";
+import { useMediaLibrary, useRestoreMedia } from "@/hooks/useMediaLibrary";
 import { useUpdateMedia, useDeleteMedia } from "@/hooks/useDayMedia";
 import { useUpload } from "@/components/providers/upload-provider";
 import { runBulkAction, bulkFailureMessage } from "@/lib/bulkAction";
 import { useRubberBandSelect } from "@/hooks/useRubberBandSelect";
+import { formatBytes } from "@/lib/format";
 import { MediaPreviewLightbox } from "@/components/dashboard/media-preview-lightbox";
 import { BulkEditMetadataDialog } from "@/components/dashboard/bulk-edit-metadata-dialog";
+import { EditCaptionDialog } from "@/components/dashboard/edit-caption-dialog";
+import { EditDateTimeDialog } from "@/components/dashboard/edit-date-time-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/pagination";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
 import styles from "@/components/dashboard/media-library-panel.module.scss";
 
@@ -27,9 +51,56 @@ export function MediaLibraryPanel({ slug, canUpload }) {
   const [selected, setSelected] = useState(new Set());
   const [previewIndex, setPreviewIndex] = useState(null);
   const [editMetadataOpen, setEditMetadataOpen] = useState(false);
+  const [captionItem, setCaptionItem] = useState(null);
+  const [dateTimeItem, setDateTimeItem] = useState(null);
   const updateMedia = useUpdateMedia();
   const deleteMedia = useDeleteMedia();
+  const restoreMedia = useRestoreMedia(slug);
   const { enqueue } = useUpload(slug);
+
+  async function handleSaveCaption(caption) {
+    try {
+      await updateMedia.mutateAsync({ id: captionItem.id, caption });
+      toast.success("Caption saved");
+      setCaptionItem(null);
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  async function handleSaveDateTime(date) {
+    try {
+      await updateMedia.mutateAsync({ id: dateTimeItem.id, captureDate: date.toISOString() });
+      toast.success("Date & time saved");
+      setDateTimeItem(null);
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  // No confirmation prompt — trash is already a 30-day-recoverable holding
+  // area (see the Trash tab), so the extra "are you sure?" step here would
+  // just be friction. The undo action on the toast is the actual safety net.
+  async function handleMoveToTrash(item) {
+    try {
+      await deleteMedia.mutateAsync(item.id);
+      toast("Moved to trash", {
+        action: {
+          label: "Undo",
+          onClick: async () => {
+            try {
+              await restoreMedia.mutateAsync(item.id);
+              toast.success("Restored");
+            } catch (err) {
+              toast.error(err.message);
+            }
+          },
+        },
+      });
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
 
   function openPreview(id) {
     const idx = (media ?? []).findIndex((item) => item.id === id);
@@ -194,44 +265,80 @@ export function MediaLibraryPanel({ slug, canUpload }) {
 
         {media?.length > 0 && (
           <div className={styles.grid}>
-            {media.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                data-drag-select-id={item.id}
-                disabled={!canUpload}
-                aria-pressed={canUpload ? selected.has(item.id) : undefined}
-                onClick={canUpload ? handleTileClick(item.id) : undefined}
-                className={cn(
-                  styles.tile,
-                  selected.has(item.id) && styles.tileSelected,
-                  !canUpload && styles.tileDisabled
-                )}
-              >
-                {item.thumbnailUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.thumbnailUrl} alt="" className={styles.thumbnail} draggable={false} />
-                )}
-                {item.processingStatus !== "ready" && (
-                  <div className={styles.processingOverlay}>
-                    {item.processingStatus === "failed" ? (
-                      <AlertCircle size={20} className={styles.errorIcon} />
-                    ) : (
-                      <Clock size={20} className={styles.pendingIcon} />
-                    )}
-                  </div>
-                )}
-                {item.favorite && <Heart size={14} className={styles.favoriteIcon} />}
-                {item.processingStatus !== "ready" && (
-                  <Badge
-                    variant={item.processingStatus === "failed" ? "destructive" : "secondary"}
-                    className={styles.statusBadge}
-                  >
-                    {item.processingStatus}
-                  </Badge>
-                )}
-              </button>
-            ))}
+            {media.map((item) => {
+              const tileButton = (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-drag-select-id={item.id}
+                  disabled={!canUpload}
+                  aria-pressed={canUpload ? selected.has(item.id) : undefined}
+                  onClick={canUpload ? handleTileClick(item.id) : undefined}
+                  className={cn(
+                    styles.tile,
+                    selected.has(item.id) && styles.tileSelected,
+                    !canUpload && styles.tileDisabled
+                  )}
+                >
+                  {item.thumbnailUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.thumbnailUrl} alt="" className={styles.thumbnail} draggable={false} />
+                  )}
+                  {item.processingStatus !== "ready" && (
+                    <div className={styles.processingOverlay}>
+                      {item.processingStatus === "failed" ? (
+                        <AlertCircle size={20} className={styles.errorIcon} />
+                      ) : (
+                        <Clock size={20} className={styles.pendingIcon} />
+                      )}
+                    </div>
+                  )}
+                  {item.favorite && <Heart size={14} className={styles.favoriteIcon} />}
+                  {item.processingStatus !== "ready" && (
+                    <Badge
+                      variant={item.processingStatus === "failed" ? "destructive" : "secondary"}
+                      className={styles.statusBadge}
+                    >
+                      {item.processingStatus}
+                    </Badge>
+                  )}
+                </button>
+              );
+
+              // Viewers get the plain (disabled) tile — every context-menu
+              // action needs editMediaMetadata/deleteMedia, the same tier as
+              // canUpload, so there's nothing for a viewer's right-click to do.
+              if (!canUpload) return tileButton;
+
+              return (
+                <ContextMenu key={item.id}>
+                  <ContextMenuTrigger asChild>{tileButton}</ContextMenuTrigger>
+                  <ContextMenuContent>
+                    <ContextMenuLabel className={styles.menuInfo}>
+                      <span className={styles.menuInfoRow}>
+                        <UploadIcon size={13} />
+                        {format(new Date(item.uploadDate || item.createdAt), "MMM d, yyyy 'at' h:mm a")}
+                      </span>
+                      <span className={styles.menuInfoRow}>
+                        <HardDrive size={13} />
+                        {formatBytes(item.size)}
+                      </span>
+                    </ContextMenuLabel>
+                    <ContextMenuSeparator />
+                    <ContextMenuItem onSelect={() => setCaptionItem(item)}>
+                      <MessageSquareText size={14} /> Edit caption
+                    </ContextMenuItem>
+                    <ContextMenuItem onSelect={() => setDateTimeItem(item)}>
+                      <CalendarClock size={14} /> Modify date/time
+                    </ContextMenuItem>
+                    <ContextMenuSeparator />
+                    <ContextMenuItem destructive onSelect={() => handleMoveToTrash(item)}>
+                      <Trash2 size={14} /> Move to trash
+                    </ContextMenuItem>
+                  </ContextMenuContent>
+                </ContextMenu>
+              );
+            })}
 
             {selectionRect && (
               <div
@@ -264,6 +371,22 @@ export function MediaLibraryPanel({ slug, canUpload }) {
         onOpenChange={setEditMetadataOpen}
         count={selected.size}
         onApply={bulkEditMetadata}
+        isSubmitting={updateMedia.isPending}
+      />
+
+      <EditCaptionDialog
+        open={Boolean(captionItem)}
+        onOpenChange={(open) => !open && setCaptionItem(null)}
+        media={captionItem}
+        onSave={handleSaveCaption}
+        isSubmitting={updateMedia.isPending}
+      />
+
+      <EditDateTimeDialog
+        open={Boolean(dateTimeItem)}
+        onOpenChange={(open) => !open && setDateTimeItem(null)}
+        media={dateTimeItem}
+        onSave={handleSaveDateTime}
         isSubmitting={updateMedia.isPending}
       />
     </div>

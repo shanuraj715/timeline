@@ -12,6 +12,8 @@ import { ChevronLeft, ChevronRight, Info, Loader2, Pause, Play, Volume2, VolumeX
 import { format } from "date-fns";
 import { useDayMedia } from "@/hooks/useDayMedia";
 import { MetadataPanel } from "@/components/viewer/metadata-panel";
+import { MediaCaptionBar } from "@/components/viewer/media-caption-bar";
+import { permissions } from "@/lib/rbac/permissions";
 import { resolveActiveTheme } from "@/lib/theme/resolveActiveTheme";
 import styles from "@/components/viewer/media-viewer.module.scss";
 import "@/components/viewer/media-viewer.global.scss";
@@ -233,6 +235,14 @@ export function MediaViewer({ slug, days, initialDayKey, initialMediaId, role, t
         )}
 
       <VideoControls current={current} />
+
+      {current && (
+        <MediaCaptionBar
+          media={current}
+          canEdit={permissions.editMediaMetadata(role)}
+          hasVideoControls={current.type === "video"}
+        />
+      )}
 
       {panelOpen &&
         current &&

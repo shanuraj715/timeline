@@ -2,6 +2,8 @@
 
 import { format } from "date-fns";
 import { StackedCard } from "@/components/timeline/stacked-card";
+import { DayCaption } from "@/components/timeline/day-caption";
+import { permissions } from "@/lib/rbac/permissions";
 import { cn } from "@/lib/utils";
 import styles from "@/components/timeline/day-node.module.scss";
 
@@ -15,14 +17,18 @@ const STEM_HEIGHT = 22;
  * the alternation so it stays stable as the user scrolls in either
  * direction and pages load in.
  */
-export function DayNode({ day, index, onOpen, style }) {
+export function DayNode({ slug, role, day, index, onOpen, style }) {
   const date = new Date(day.date);
   const isAbove = index % 2 === 0;
+  const canEditCaption = permissions.editMediaMetadata(role);
 
   const dateLabel = (
-    <span className={styles.dateLabel}>
-      {format(date, "MMM d, yyyy")}
-    </span>
+    <div className={styles.labelStack}>
+      <span className={styles.dateLabel}>
+        {format(date, "MMM d, yyyy")}
+      </span>
+      <DayCaption slug={slug} day={day} canEdit={canEditCaption} />
+    </div>
   );
   const stem = <div aria-hidden className={styles.stem} style={{ height: STEM_HEIGHT }} />;
   const card = (

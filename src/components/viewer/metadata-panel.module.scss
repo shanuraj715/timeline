@@ -78,6 +78,14 @@
   gap: 8px;
 }
 
+.editActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
 .actionButton {
   color: color-mix(in srgb, white 80%, transparent);
 

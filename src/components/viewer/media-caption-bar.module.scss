@@ -1,0 +1,64 @@
+@use "mixins" as *;
+
+.bar {
+  position: fixed;
+  left: rem(16);
+  right: rem(16);
+  bottom: rem(126);
+  z-index: z(lightbox) + 1;
+  display: flex;
+  justify-content: center;
+  max-width: rem(560);
+  margin-inline: auto;
+  padding: rem(8) rem(20);
+  border-radius: var(--radius-pill);
+  @include glass-dark($blur: 20px, $saturate: 1.8, $opacity: 70%, $border-opacity: 22%);
+
+  @media (max-width: bp("sm")) {
+    left: rem(8);
+    right: rem(8);
+  }
+}
+
+// Docked above .videoControls (media-viewer.module.scss) instead of
+// overlapping it — that bar sits at bottom: rem(126), roughly 50px tall
+// plus a 12px gap.
+.barAboveControls {
+  bottom: rem(188);
+}
+
+.text {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: rem(13);
+  color: color-mix(in srgb, white 88%, transparent);
+
+  &:not(:disabled):hover {
+    color: white;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.placeholder {
+  color: color-mix(in srgb, white 45%, transparent);
+  font-style: italic;
+}
+
+.input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  text-align: center;
+  font-size: rem(13);
+  color: white;
+
+  &::placeholder {
+    color: color-mix(in srgb, white 45%, transparent);
+  }
+}
