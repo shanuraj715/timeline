@@ -69,7 +69,7 @@ export default async function HomePage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Timeline",
+    name: "MyTimelyne",
     description: DEFAULT_DESCRIPTION,
   };
 
