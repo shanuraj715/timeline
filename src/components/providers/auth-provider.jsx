@@ -5,9 +5,15 @@ import { apiFetch } from "@/lib/apiClient";
 
 const AuthContext = createContext(null);
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+// `initialUser` is what the root layout already resolved server-side (see
+// app/layout.jsx) — seeding state with it means the header's UserMenu knows
+// the signed-in user on first paint instead of rendering signed-out for a
+// moment until refreshUser()'s own client-side round trip resolves. Still
+// re-validated via refreshUser() below on mount either way, since a cookie
+// can expire between the server render and this component mounting.
+export function AuthProvider({ initialUser = null, children }) {
+  const [user, setUser] = useState(initialUser);
+  const [loading, setLoading] = useState(!initialUser);
 
   const refreshUser = useCallback(async () => {
     try {
@@ -68,6 +74,41 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  // Used by the dashboard's "Manage profile" page — unlike completeProfile
+  // above (onboarding, always sends dob+gender+phone+country together),
+  // this forwards only whatever keys the caller actually passed, so editing
+  // just one field doesn't require resending every other one. Matches the
+  // backend's updateProfileSchema, which treats every field as optional.
+  const updateProfile = useCallback(async (fields) => {
+    const data = await apiFetch("/api/auth/profile", {
+      method: "PATCH",
+      body: JSON.stringify(fields),
+    });
+    setUser(data.user);
+    return data.user;
+  }, []);
+
+  const uploadAvatar = useCallback(async (file) => {
+    const formData = new FormData();
+    formData.append("avatar", file);
+    const data = await apiFetch("/api/auth/avatar", { method: "POST", body: formData });
+    setUser(data.user);
+    return data.user;
+  }, []);
+
+  const removeAvatar = useCallback(async () => {
+    const data = await apiFetch("/api/auth/avatar", { method: "DELETE" });
+    setUser(data.user);
+    return data.user;
+  }, []);
+
+  // Keeps the current device signed in and revokes every other active
+  // session — see the backend's POST /sessions/revoke-others for why this
+  // is a separate endpoint from logout({everywhere: true}).
+  const revokeOtherSessions = useCallback(async () => {
+    return apiFetch("/api/auth/sessions/revoke-others", { method: "POST" });
+  }, []);
+
   const changePassword = useCallback(async ({ currentPassword, newPassword }) => {
     const data = await apiFetch("/api/auth/change-password", {
       method: "POST",
@@ -88,7 +129,21 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, logout, completeProfile, changePassword, deleteAccount, refreshUser }}
+      value={{
+        user,
+        loading,
+        login,
+        register,
+        logout,
+        completeProfile,
+        updateProfile,
+        uploadAvatar,
+        removeAvatar,
+        revokeOtherSessions,
+        changePassword,
+        deleteAccount,
+        refreshUser,
+      }}
     >
       {children}
     </AuthContext.Provider>

@@ -13,13 +13,14 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { cn } from "@/lib/utils";
 import styles from "./public-header.module.scss";
 
-// `appMode` is used by the (app) layout (dashboard/timeline/settings/etc.) —
-// same nav items, logo, and mobile drawer as the public marketing header,
-// but the CTA slot becomes the full account menu (profile/settings/logout)
-// instead of a "Dashboard"/"Log in" link, since every appMode caller is
-// already behind the login redirect in that layout and a "Dashboard" link
-// would be a no-op link to the page you're already on.
-export function PublicHeader({ navItems, user, appMode = false }) {
+// The CTA slot shows the full account menu (avatar, profile/settings/
+// logout) whenever a user is logged in, regardless of which layout rendered
+// this header — it used to only appear behind an explicit `appMode` flag
+// that only the (app) layout passed, so a logged-in visitor on any public/
+// marketing route (homepage, pricing, a CMS page) saw a plain "Dashboard"
+// text link instead of their own avatar. Logged-out visitors still get the
+// Log in/Sign up links.
+export function PublicHeader({ navItems, user }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { logout } = useAuth();
   const router = useRouter();
@@ -86,24 +87,16 @@ export function PublicHeader({ navItems, user, appMode = false }) {
         <div className={styles.actions}>
           <CreditsBadge className={styles.desktopOnly} />
           <ThemeToggle />
-          {appMode ? (
+          {user ? (
             <UserMenu />
           ) : (
             <div className={styles.desktopOnly}>
-              {user ? (
-                <Link href="/dashboard" className={styles.ctaLink}>
-                  Dashboard
-                </Link>
-              ) : (
-                <>
-                  <Link href="/login" className={styles.ctaLink}>
-                    Log in
-                  </Link>
-                  <Link href="/register" className={styles.ctaLinkPrimary}>
-                    Sign up
-                  </Link>
-                </>
-              )}
+              <Link href="/login" className={styles.ctaLink}>
+                Log in
+              </Link>
+              <Link href="/register" className={styles.ctaLinkPrimary}>
+                Sign up
+              </Link>
             </div>
           )}
           <button
@@ -160,8 +153,11 @@ export function PublicHeader({ navItems, user, appMode = false }) {
               ))}
             </nav>
             <div className={styles.mobileActions}>
-              {appMode ? (
+              {user ? (
                 <>
+                  <Link href="/dashboard" className={styles.ctaLink} onClick={() => setMobileOpen(false)}>
+                    Dashboard
+                  </Link>
                   <Link href="/dashboard/profile" className={styles.ctaLink} onClick={() => setMobileOpen(false)}>
                     Profile
                   </Link>
@@ -172,10 +168,6 @@ export function PublicHeader({ navItems, user, appMode = false }) {
                     Log out
                   </button>
                 </>
-              ) : user ? (
-                <Link href="/dashboard" className={styles.ctaLinkPrimary} onClick={() => setMobileOpen(false)}>
-                  Dashboard
-                </Link>
               ) : (
                 <>
                   <Link href="/login" className={styles.ctaLink} onClick={() => setMobileOpen(false)}>

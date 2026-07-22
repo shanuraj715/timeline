@@ -33,19 +33,29 @@
   }
 }
 
-.accountContent {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
-  font-size: rem(14);
+.rowValue {
+  font-weight: 500;
 }
 
-.row {
+.avatarRow {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: rem(16);
 }
 
-.rowLabel {
+.avatarLarge {
+  width: rem(64);
+  height: rem(64);
+
+  :global(img),
+  :global(span) {
+    font-size: rem(20);
+  }
+}
+
+.avatarHint {
+  margin-top: rem(6);
+  font-size: rem(12);
   color: var(--color-ink-muted);
 
   :global([data-theme="dark"]) & {
@@ -53,8 +63,12 @@
   }
 }
 
-.rowValue {
-  font-weight: 500;
+.hiddenInput {
+  display: none;
+}
+
+.accountDivider {
+  margin-block: rem(20);
 }
 
 .form {
@@ -63,10 +77,21 @@
   gap: rem(16);
 }
 
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: rem(12);
+}
+
 .field {
   display: flex;
   flex-direction: column;
   gap: rem(6);
+}
+
+.fieldError {
+  font-size: rem(12);
+  color: var(--color-danger);
 }
 
 .errorText {
@@ -80,6 +105,107 @@
 
 .spinIcon {
   @include spin;
+}
+
+.genderGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: rem(8);
+}
+
+.genderPill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: rem(6);
+  border-radius: rem(10);
+  border: 1px solid color-mix(in srgb, black 10%, transparent);
+  background: color-mix(in srgb, white 60%, transparent);
+  padding: rem(10) rem(12);
+  font-size: rem(13);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  transition:
+    border-color duration(fast) var(--ease-apple),
+    background-color duration(fast) var(--ease-apple),
+    color duration(fast) var(--ease-apple);
+
+  &:hover {
+    color: var(--color-ink);
+  }
+
+  :global([data-theme="dark"]) & {
+    border-color: color-mix(in srgb, white 15%, transparent);
+    background: color-mix(in srgb, white 5%, transparent);
+    color: var(--color-ink-muted-dark);
+  }
+
+  :global([data-theme="dark"]) &:hover {
+    color: var(--color-ink-dark);
+  }
+}
+
+// Fixed footprint so the plain-text gender symbols (♂ ♀ ⚧) and the EyeOff
+// SVG icon line up identically — both inherit `color` from
+// .genderPill/.genderPillActive already, so no color rule needed here.
+.genderIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: rem(16);
+  height: rem(16);
+  font-size: rem(15);
+  line-height: 1;
+}
+
+.genderPillActive {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
+
+  &:hover {
+    color: var(--color-accent);
+  }
+
+  :global([data-theme="dark"]) & {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+    color: var(--color-accent);
+  }
+
+  :global([data-theme="dark"]) &:hover {
+    color: var(--color-accent);
+  }
+}
+
+// The doubled selector isn't a stylistic tic — it's load-bearing, see
+// (auth)/complete-profile/page.module.scss's identical rule for why:
+// select.module.scss's own `.trigger > span` rule otherwise outranks a
+// single-class `.selectValueGroup` and reverts to stacking the icon above
+// the text instead of placing them side by side.
+.selectValueGroup.selectValueGroup {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.selectIcon {
+  flex-shrink: 0;
+  margin-right: rem(8);
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.sessionsHeader {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: rem(12);
 }
 
 .sessionsContent {
