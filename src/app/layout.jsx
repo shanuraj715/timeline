@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import Script from "next/script";
 import "./globals.css";
 import { Providers } from "./providers";
-import { getPublicBranding, getPublicAds, getPublicAnalytics } from "@/lib/backendClient";
+import { getPublicBranding, getPublicAds, getPublicAnalytics, getCurrentUserFromBackend } from "@/lib/backendClient";
 
 // Re-checked here, right before interpolating into an inline <script> —
 // the public backend route already only ever emits a validated ID (see
@@ -61,7 +61,21 @@ export default async function RootLayout({ children }) {
   // each needing its own fetch — see components/providers/branding-provider.jsx.
   // `ads` is fetched the same way for every <AdSlot>/<AdblockGate> — see
   // components/providers/ads-provider.jsx.
-  const [branding, ads, analytics] = await Promise.all([getPublicBranding(), getPublicAds(), getPublicAnalytics()]);
+  // getCurrentUserFromBackend() is also called by the (app)/(public) layouts
+  // further down the tree for their own route-protection logic — Next's
+  // automatic fetch request memoization dedupes identical fetches within a
+  // single render pass, so this doesn't add a second real network round
+  // trip. Seeding AuthProvider with this means the header's UserMenu (see
+  // components/shared/user-menu.jsx) already knows the user on first paint
+  // instead of rendering signed-out for a moment until its own client-side
+  // /api/auth/me call resolves — that flash was easy to mistake for "the
+  // avatar is missing."
+  const [branding, ads, analytics, initialUser] = await Promise.all([
+    getPublicBranding(),
+    getPublicAds(),
+    getPublicAnalytics(),
+    getCurrentUserFromBackend(),
+  ]);
   // Next's own auto-nonce-detection (see middleware.js's CSP comment) only
   // covers Next's own framework-injected scripts, not hand-authored ones —
   // this has to be read and passed explicitly.
@@ -87,7 +101,7 @@ export default async function RootLayout({ children }) {
             </Script>
           </>
         )}
-        <Providers branding={branding} ads={ads}>
+        <Providers branding={branding} ads={ads} initialUser={initialUser}>
           {children}
         </Providers>
       </body>

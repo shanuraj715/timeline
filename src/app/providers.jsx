@@ -14,13 +14,13 @@ import { ScrollToTop } from "@/components/providers/scroll-to-top";
 import { GlobalUploadWidget } from "@/components/upload/global-upload-widget";
 import { AdsenseLoader } from "@/components/shared/adsense-loader";
 
-export function Providers({ branding, ads, children }) {
+export function Providers({ branding, ads, initialUser, children }) {
   return (
     <ThemeProvider>
       <BrandingProvider branding={branding}>
         <AdsProvider ads={ads}>
           <QueryProvider>
-            <AuthProvider>
+            <AuthProvider initialUser={initialUser}>
               <UploadProvider>
                 {/* Fires on every Link click / router.push, independent of what the
                     destination page does — gives instant feedback the moment a

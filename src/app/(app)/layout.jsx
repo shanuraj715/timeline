@@ -27,7 +27,7 @@ export default async function AppLayout({ children }) {
     // the adblock check lives here once rather than on each subpage.
     <AdblockGate>
       <div className={styles.page}>
-        <PublicHeader navItems={navItems} user={user} appMode />
+        <PublicHeader navItems={navItems} user={user} />
         {!user.emailVerified && <VerifyEmailBanner />}
         {/* AD: dashboard_banner — see components/shared/ad-slot.jsx for the full placement map */}
         <AdSlot placement="dashboard_banner" className={styles.adSlot} />

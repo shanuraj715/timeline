@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Calendar, EyeOff, Globe, Loader2, Phone } from "lucide-react";
+import { Calendar, Globe, Loader2, Phone } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { COUNTRIES } from "@/lib/countries";
+import { GENDERS } from "@/lib/genderOptions";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/shared/logo";
 import { Card } from "@/components/ui/card";
@@ -14,20 +15,6 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import styles from "./page.module.scss";
-
-// lucide-react has no Mars/Venus/gender-symbol glyphs (checked — this
-// version doesn't ship any), so male/female/other use the actual
-// astrological gender symbols as plain text instead of a mismatched
-// stand-in icon; they inherit the pill's own text color automatically,
-// same as an SVG icon would via currentColor. "Prefer not to say" isn't a
-// gender symbol to begin with, so it gets an actual icon (EyeOff, for
-// "kept private") rather than a symbol of its own.
-const GENDERS = [
-  { value: "male", label: "Male", symbol: "♂" },
-  { value: "female", label: "Female", symbol: "♀" },
-  { value: "other", label: "Other", symbol: "⚧" },
-  { value: "prefer_not_to_say", label: "Prefer not to say", icon: EyeOff },
-];
 
 // Matches register/page.jsx's own entrance curve/timing.
 const EASE = [0.32, 0.72, 0, 1];
