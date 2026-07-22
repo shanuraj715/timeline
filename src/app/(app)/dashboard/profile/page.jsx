@@ -11,6 +11,7 @@ import { COUNTRIES } from "@/lib/countries";
 import { initials } from "@/lib/initials";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AvatarCropDialog } from "@/components/shared/avatar-crop-dialog";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,26 +20,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import styles from "./page.module.scss";
-
-// Checked entirely client-side before ever uploading anything — the
-// backend (see timeline-backend's lib/media/avatar.js) rejects a non-square
-// image outright rather than auto-cropping it, so catching this here saves
-// a round trip for the common case of picking the wrong file by mistake.
-function isImageSquare(file) {
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve(img.naturalWidth === img.naturalHeight);
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      resolve(false);
-    };
-    img.src = url;
-  });
-}
 
 function toDateInputValue(date) {
   if (!date) return "";
@@ -69,6 +50,7 @@ function AccountCard({ user }) {
   const { updateProfile, uploadAvatar } = useAuth();
   const fileInputRef = useRef(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [cropImageSrc, setCropImageSrc] = useState(null);
 
   const [form, setForm] = useState({ firstName: "", lastName: "", dob: "", gender: "", phone: "", country: "" });
   const [error, setError] = useState(null);
@@ -97,20 +79,27 @@ function AccountCard({ user }) {
     fileInputRef.current?.click();
   }
 
-  async function handleAvatarChange(e) {
+  // Opens the crop dialog instead of uploading directly — every selection
+  // goes through it, square or not, so there's no separate "please pick a
+  // square image" rejection path anymore (see avatar-crop-dialog.jsx).
+  function handleAvatarChange(e) {
     const file = e.target.files?.[0];
-    e.target.value = ""; // lets the same file be re-picked later (e.g. after fixing it elsewhere)
+    e.target.value = ""; // lets the same file be re-picked later (e.g. to crop it differently)
     if (!file) return;
+    setCropImageSrc(URL.createObjectURL(file));
+  }
 
-    if (!(await isImageSquare(file))) {
-      toast.error("Please choose a square image — equal width and height.");
-      return;
-    }
+  function closeCropDialog() {
+    if (cropImageSrc) URL.revokeObjectURL(cropImageSrc);
+    setCropImageSrc(null);
+  }
 
+  async function handleCropConfirm(blob) {
     setUploadingAvatar(true);
     try {
-      await uploadAvatar(file);
+      await uploadAvatar(blob);
       toast.success("Profile photo updated");
+      closeCropDialog();
     } catch (err) {
       toast.error(err.message || "Couldn't upload that image");
     } finally {
@@ -168,6 +157,12 @@ function AccountCard({ user }) {
             accept="image/png,image/jpeg,image/webp,image/gif"
             className={styles.hiddenInput}
             onChange={handleAvatarChange}
+          />
+          <AvatarCropDialog
+            open={Boolean(cropImageSrc)}
+            imageSrc={cropImageSrc}
+            onCancel={closeCropDialog}
+            onConfirm={handleCropConfirm}
           />
         </div>
 
