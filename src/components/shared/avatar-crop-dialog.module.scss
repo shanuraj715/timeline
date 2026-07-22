@@ -1,0 +1,40 @@
+@use "mixins" as *;
+
+.content {
+  max-width: 26rem;
+}
+
+// react-easy-crop absolutely positions itself to fill this container —
+// it needs an explicit position + height, not just "grow to fit content".
+.cropArea {
+  position: relative;
+  width: 100%;
+  height: rem(320);
+  border-radius: rem(12);
+  overflow: hidden;
+  background: color-mix(in srgb, black 85%, transparent);
+}
+
+.zoomRow {
+  display: flex;
+  align-items: center;
+  gap: rem(10);
+}
+
+.zoomIcon {
+  flex-shrink: 0;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.zoomSlider {
+  flex: 1;
+  accent-color: var(--color-accent);
+}
+
+.spinIcon {
+  @include spin;
+}

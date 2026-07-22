@@ -88,9 +88,13 @@ export function AuthProvider({ initialUser = null, children }) {
     return data.user;
   }, []);
 
+  // Accepts either a File (unused today, kept for flexibility) or a plain
+  // Blob — the profile page always passes a Blob now, the canvas output
+  // from cropping (see avatar-crop-dialog.jsx), which has no filename of
+  // its own unless one is given here.
   const uploadAvatar = useCallback(async (file) => {
     const formData = new FormData();
-    formData.append("avatar", file);
+    formData.append("avatar", file, file.name || "avatar.webp");
     const data = await apiFetch("/api/auth/avatar", { method: "POST", body: formData });
     setUser(data.user);
     return data.user;
