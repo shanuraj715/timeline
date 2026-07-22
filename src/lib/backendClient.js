@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { recordFetch } from "@/lib/cacheTracker";
 
 // Server components that need auth/membership data call the backend
 // directly over HTTP instead of touching MongoDB in-process, forwarding
@@ -7,6 +8,12 @@ import { redirect } from "next/navigation";
 // doesn't do that automatically the way credentials:"include" does
 // client-side. Only used by server components — never imported client-side.
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:4000";
+
+// Safety-net TTL for the public-content cache below — on top of this,
+// saving changes in the admin panel can purge the specific tag instantly
+// (see app/api/cache/route.js); this is just the ceiling on how stale
+// things can ever get if a purge is missed. 5 minutes.
+const DEFAULT_REVALIDATE_SECONDS = 300;
 
 // Mirrors the client-side interception in lib/apiClient.js, but for the
 // server-rendered path: a server component hitting this during maintenance
@@ -60,30 +67,47 @@ export async function getTimelineThemeFromBackend(slug) {
 // The public-content fetches below carry no cookie — they're intentionally
 // unauthenticated data (nav/footer/pages/pricing/flags/gateways), same as
 // the backend's own /api/public/* routes.
-async function publicFetch(path) {
-  const res = await fetch(`${BACKEND_URL}${path}`, { cache: "no-store" });
+//
+// Passing `tag` opts into Next's fetch (Data) cache instead of `no-store`:
+// this content is identical for every visitor and only changes when an
+// admin edits it, so re-fetching + re-querying Mongo on every single page
+// view was pure waste. `revalidate` is the safety-net TTL; the admin
+// panel's Cache page (backed by app/api/cache/route.js) can purge or warm
+// a specific tag on demand for instant invalidation. Auth/session/IP-
+// specific calls (getCurrentUserFromBackend, timeline membership, currency
+// detection) deliberately do NOT take a tag and stay `no-store` — caching
+// those would leak one visitor's data to another.
+async function publicFetch(path, { tag, revalidate = DEFAULT_REVALIDATE_SECONDS } = {}) {
+  const start = Date.now();
+  const res = await fetch(
+    `${BACKEND_URL}${path}`,
+    tag ? { next: { revalidate, tags: [tag] } } : { cache: "no-store" }
+  );
+  if (tag) recordFetch(tag, Date.now() - start, revalidate);
   const data = await res.json().catch(() => null);
   maybeRedirectToMaintenance(res, data);
   return { res, data };
 }
 
 export async function getPublicNav() {
-  const { res, data } = await publicFetch("/api/public/nav");
+  const { res, data } = await publicFetch("/api/public/nav", { tag: "nav" });
   return res.ok ? data.items : [];
 }
 
 export async function getPublicFooter() {
-  const { res, data } = await publicFetch("/api/public/footer");
+  const { res, data } = await publicFetch("/api/public/footer", { tag: "footer" });
   return res.ok ? data.columns : [];
 }
 
 export async function getPublicPage(slug) {
-  const { res, data } = await publicFetch(`/api/public/pages/${encodeURIComponent(slug)}`);
+  const { res, data } = await publicFetch(`/api/public/pages/${encodeURIComponent(slug)}`, {
+    tag: `page:${slug}`,
+  });
   return res.ok ? data.page : null;
 }
 
 export async function getPublicBranding() {
-  const { res, data } = await publicFetch("/api/public/branding");
+  const { res, data } = await publicFetch("/api/public/branding", { tag: "branding" });
   return res.ok ? data.branding : null;
 }
 
@@ -97,7 +121,7 @@ const EMPTY_ADS = {
 };
 
 export async function getPublicAds() {
-  const { res, data } = await publicFetch("/api/public/ads");
+  const { res, data } = await publicFetch("/api/public/ads", { tag: "ads" });
   if (!res.ok || !data?.settings) return EMPTY_ADS;
   return { settings: data.settings, placements: data.placements || [] };
 }
@@ -107,33 +131,33 @@ export async function getPublicAds() {
 const EMPTY_ANALYTICS = { enabled: false, measurementId: null };
 
 export async function getPublicAnalytics() {
-  const { res, data } = await publicFetch("/api/public/analytics-settings");
+  const { res, data } = await publicFetch("/api/public/analytics-settings", { tag: "analytics" });
   if (!res.ok || !data?.enabled) return EMPTY_ANALYTICS;
   return { enabled: true, measurementId: data.measurementId };
 }
 
 export async function getPublicHomepage() {
-  const { res, data } = await publicFetch("/api/public/homepage");
+  const { res, data } = await publicFetch("/api/public/homepage", { tag: "homepage" });
   return res.ok ? data.homepage : null;
 }
 
 export async function getPublicWhyChooseUs() {
-  const { res, data } = await publicFetch("/api/public/why-choose-us");
+  const { res, data } = await publicFetch("/api/public/why-choose-us", { tag: "why-choose-us" });
   return res.ok ? data.whyChooseUs : null;
 }
 
 export async function getPublicPricingPlans() {
-  const { res, data } = await publicFetch("/api/public/pricing");
+  const { res, data } = await publicFetch("/api/public/pricing", { tag: "pricing" });
   return res.ok ? data.plans : [];
 }
 
 export async function getPublicFeatureFlags() {
-  const { res, data } = await publicFetch("/api/public/feature-flags");
+  const { res, data } = await publicFetch("/api/public/feature-flags", { tag: "feature-flags" });
   return res.ok ? data.flags : {};
 }
 
 export async function getPublicPaymentGateways() {
-  const { res, data } = await publicFetch("/api/public/payment-gateways");
+  const { res, data } = await publicFetch("/api/public/payment-gateways", { tag: "payment-gateways" });
   return res.ok ? data.gateways : [];
 }
 
