@@ -4,13 +4,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Eye, EyeOff, Loader2, Mail, Lock, User, Calendar, Phone, Globe, ArrowRight, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, Loader2, Mail, Lock, User, Phone, Globe, ArrowRight, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { getRecaptchaToken } from "@/lib/recaptcha";
 import { COUNTRIES } from "@/lib/countries";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/shared/logo";
 import { BackToHomeLink } from "@/components/shared/back-to-home-link";
+import { DatePicker } from "@/components/shared/date-picker";
 import { GoogleSignInButton } from "@/components/shared/google-signin-button";
 import { useGoogleSignInEnabled } from "@/lib/googleAuth";
 import { AdSlot } from "@/components/shared/ad-slot";
@@ -242,14 +243,7 @@ export default function RegisterPage() {
             >
               <div className={styles.field}>
                 <Label htmlFor="dob">Date of birth</Label>
-                <Input
-                  id="dob"
-                  type="date"
-                  required
-                  icon={<Calendar size={16} />}
-                  value={form.dob}
-                  onChange={(e) => setField("dob", e.target.value)}
-                />
+                <DatePicker id="dob" value={form.dob} onChange={(v) => setField("dob", v)} />
                 {fieldErrors.dob && <p className={styles.fieldError}>{fieldErrors.dob[0]}</p>}
               </div>
 

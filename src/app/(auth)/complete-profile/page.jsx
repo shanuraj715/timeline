@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Calendar, Globe, Loader2, Phone } from "lucide-react";
+import { Globe, Loader2, Phone } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { COUNTRIES } from "@/lib/countries";
 import { GENDERS } from "@/lib/genderOptions";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/shared/logo";
+import { DatePicker } from "@/components/shared/date-picker";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -86,14 +87,7 @@ export default function CompleteProfilePage() {
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className={styles.field}>
             <Label htmlFor="dob">Date of birth</Label>
-            <Input
-              id="dob"
-              type="date"
-              required
-              icon={<Calendar size={16} />}
-              value={form.dob}
-              onChange={(e) => setField("dob", e.target.value)}
-            />
+            <DatePicker id="dob" value={form.dob} onChange={(v) => setField("dob", v)} />
             {fieldErrors.dob && <p className={styles.fieldError}>{fieldErrors.dob[0]}</p>}
           </div>
 

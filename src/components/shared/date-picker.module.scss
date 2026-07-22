@@ -1,0 +1,214 @@
+@use "mixins" as *;
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: rem(44);
+  width: 100%;
+  border-radius: rem(12);
+  padding: 0 14px;
+  font-size: rem(14);
+  color: var(--color-ink);
+  text-align: left;
+  transition:
+    border-color duration(fast) var(--ease-apple),
+    box-shadow duration(fast) var(--ease-apple);
+  @include glass(20px, 1.4, 60%, 40%);
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--color-ink) 25%, transparent);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 20%, transparent);
+  }
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.triggerIcon {
+  flex-shrink: 0;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.triggerPlaceholder {
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.content {
+  z-index: z(popover);
+  width: rem(272);
+  border-radius: rem(18);
+  padding: 14px;
+  color: var(--color-ink);
+  box-shadow: var(--shadow-lifted);
+  outline: none;
+  @include glass(36px, 1.8, 90%, 82%);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+  }
+}
+
+.navRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.viewLabel {
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: rem(13);
+  font-weight: 600;
+  transition: background-color duration(fast) var(--ease-apple);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  :global([data-theme="dark"]) & {
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, white 12%, transparent);
+    }
+  }
+}
+
+.navButton {
+  display: flex;
+  height: 26px;
+  width: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--color-ink-muted);
+  transition:
+    background-color duration(fast) var(--ease-apple),
+    color duration(fast) var(--ease-apple);
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    color: var(--color-ink);
+  }
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+
+    &:hover {
+      background: color-mix(in srgb, white 12%, transparent);
+      color: var(--color-ink-dark);
+    }
+  }
+}
+
+.weekdayRow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 2px;
+}
+
+.weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  font-size: rem(11);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.dayGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.gridGeneric {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: rem(13);
+  color: var(--color-ink);
+  transition:
+    background-color duration(fast) var(--ease-apple),
+    color duration(fast) var(--ease-apple);
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  }
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-dark);
+
+    &:hover {
+      background: color-mix(in srgb, white 14%, transparent);
+    }
+  }
+}
+
+.day {
+  height: 30px;
+  width: 30px;
+}
+
+.gridGeneric .cell {
+  height: 34px;
+  border-radius: rem(10);
+}
+
+.dayOutside {
+  color: var(--color-ink-muted);
+  opacity: 0.55;
+
+  :global([data-theme="dark"]) & {
+    color: var(--color-ink-muted-dark);
+  }
+}
+
+.cellToday:not(.cellSelected) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 30%, transparent);
+
+  :global([data-theme="dark"]) & {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, white 35%, transparent);
+  }
+}
+
+.cellSelected {
+  background: var(--color-accent);
+  color: white;
+  font-weight: 600;
+
+  &:hover {
+    background: var(--color-accent);
+  }
+}

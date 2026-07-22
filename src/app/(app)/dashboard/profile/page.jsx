@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Calendar, Globe, LogOut, Loader2, MonitorSmartphone, Phone, ShieldAlert } from "lucide-react";
+import { Globe, LogOut, Loader2, MonitorSmartphone, Phone, ShieldAlert } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { apiFetch, ApiError } from "@/lib/apiClient";
 import { GENDERS } from "@/lib/genderOptions";
@@ -12,6 +12,7 @@ import { initials } from "@/lib/initials";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AvatarCropDialog } from "@/components/shared/avatar-crop-dialog";
+import { DatePicker } from "@/components/shared/date-picker";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -199,13 +200,7 @@ function AccountCard({ user }) {
 
           <div className={styles.field}>
             <Label htmlFor="dob">Date of birth</Label>
-            <Input
-              id="dob"
-              type="date"
-              icon={<Calendar size={16} />}
-              value={form.dob}
-              onChange={(e) => setField("dob", e.target.value)}
-            />
+            <DatePicker id="dob" value={form.dob} onChange={(v) => setField("dob", v)} />
             {fieldErrors.dob && <p className={styles.fieldError}>{fieldErrors.dob[0]}</p>}
           </div>
 
